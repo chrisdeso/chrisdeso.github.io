@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-14",
+  "generated": "2026-11-15",
   "ghost_days": 30,
   "applications": [
     {
@@ -230,7 +230,7 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
+      "outcome": "Ghosted",
       "via": null,
       "applied": "2026-10-11",
       "updated": "2026-10-11"
@@ -246,6 +246,18 @@
       "via": null,
       "applied": "2026-11-05",
       "updated": "2026-11-05"
+    },
+    {
+      "company": "Cloudflare",
+      "role": "Technical Support Engineer, Developer Platform",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-11-15",
+      "updated": "2026-11-15"
     }
   ]
 }
