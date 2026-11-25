@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-16",
+  "generated": "2026-11-24",
   "ghost_days": 30,
   "applications": [
     {
@@ -33,7 +33,7 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
+      "outcome": "Ghosted",
       "via": null,
       "applied": "2026-10-20",
       "updated": "2026-10-20"
@@ -134,7 +134,7 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
+      "outcome": "Ghosted",
       "via": null,
       "applied": "2026-10-21",
       "updated": "2026-10-21"
@@ -270,6 +270,18 @@
       "via": null,
       "applied": "2026-11-16",
       "updated": "2026-11-16"
+    },
+    {
+      "company": "Exa",
+      "role": "Support Engineer",
+      "lane": "Support",
+      "stages": [
+        "Recruiter outreach"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": null,
+      "updated": "2026-11-24"
     }
   ]
 }
