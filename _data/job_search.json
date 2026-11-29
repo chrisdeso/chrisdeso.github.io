@@ -45,10 +45,10 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Auto-rejected",
-      "via": "email",
+      "outcome": "Pending",
+      "via": null,
       "applied": "2026-11-10",
-      "updated": "2026-11-24"
+      "updated": "2026-11-10"
     },
     {
       "company": "Agave",
@@ -345,6 +345,18 @@
       "via": null,
       "applied": null,
       "updated": "2026-11-25"
+    },
+    {
+      "company": "Stripe",
+      "role": "Technical Solutions Consultant, Crypto",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Auto-rejected",
+      "via": "email",
+      "applied": null,
+      "updated": "2026-11-24"
     }
   ]
 }
