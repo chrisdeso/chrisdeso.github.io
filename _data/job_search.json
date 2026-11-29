@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-24",
+  "generated": "2026-11-29",
   "ghost_days": 30,
   "applications": [
     {
@@ -45,10 +45,10 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
-      "via": null,
+      "outcome": "Auto-rejected",
+      "via": "email",
       "applied": "2026-11-10",
-      "updated": "2026-11-10"
+      "updated": "2026-11-24"
     },
     {
       "company": "Agave",
@@ -120,12 +120,13 @@
       "stages": [
         "Applied",
         "Recruiter screen",
-        "Hiring manager screen"
+        "Hiring manager screen",
+        "Assessment"
       ],
       "outcome": "Pending",
       "via": null,
       "applied": "2026-10-20",
-      "updated": "2026-11-13"
+      "updated": "2026-11-23"
     },
     {
       "company": "Brivo",
@@ -230,10 +231,10 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Ghosted",
-      "via": null,
+      "outcome": "Auto-rejected",
+      "via": "email",
       "applied": "2026-10-11",
-      "updated": "2026-10-11"
+      "updated": "2026-11-22"
     },
     {
       "company": "Agave",
@@ -242,10 +243,10 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
-      "via": null,
+      "outcome": "Auto-rejected",
+      "via": "email",
       "applied": "2026-11-05",
-      "updated": "2026-11-05"
+      "updated": "2026-11-18"
     },
     {
       "company": "Cloudflare",
@@ -272,16 +273,78 @@
       "updated": "2026-11-16"
     },
     {
+      "company": "Buildertrend",
+      "role": "Developer Support Engineer, Open API",
+      "lane": "Support",
+      "stages": [
+        "Applied",
+        "Recruiter screen"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-11-16",
+      "updated": "2026-11-25"
+    },
+    {
+      "company": "DTCC",
+      "role": "Application Support Engineering - SRE",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Auto-rejected",
+      "via": "email",
+      "applied": "2026-11-22",
+      "updated": "2026-11-24"
+    },
+    {
+      "company": "DoorDash",
+      "role": "Technical Support Engineer (SevenRooms)",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-11-22",
+      "updated": "2026-11-22"
+    },
+    {
+      "company": "Spreedly",
+      "role": "Support Engineer",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-11-22",
+      "updated": "2026-11-22"
+    },
+    {
+      "company": "Amazon",
+      "role": "SDE (Database) Early Career 2027",
+      "lane": "SWE",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-11-27",
+      "updated": "2026-11-27"
+    },
+    {
       "company": "Exa",
       "role": "Support Engineer",
       "lane": "Support",
       "stages": [
-        "Recruiter outreach"
+        "Recruiter outreach",
+        "Recruiter screen"
       ],
       "outcome": "Pending",
       "via": null,
       "applied": null,
-      "updated": "2026-11-24"
+      "updated": "2026-11-25"
     }
   ]
 }
