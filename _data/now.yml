@@ -7,12 +7,14 @@ sections:
     items:
       - text: rtpscope — a WebRTC call that explains its own quality drops (CS 4372)
         url: /projects/rtpscope/
+      - text: BirdCLEF 2026+ @ Kaggle 
       - text: this site
   - label: studying
     items:
+      - text: /@ Texas State University
       - text: CS 4372 Multimedia Systems
       - text: CS 4347 Machine Learning
-      - text: MATH 3398 Discrete Math 2
+      - text: MATH 3398 Discrete Math II
   - label: looking for
     items:
       - text: Software / Support Engineering roles starting January 2027 — say hi on
