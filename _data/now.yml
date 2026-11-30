@@ -11,7 +11,8 @@ sections:
       - text: this site
   - label: studying
     items:
-      - text: @ Texas State University
+      - text: Texas State University
+        url: https://cs.txst.edu
       - text: CS 4372 Multimedia Systems
       - text: CS 4347 Machine Learning
       - text: MATH 3398 Discrete Math II
