@@ -9,6 +9,7 @@ order: 1
 stack: [WebRTC, RTP, Python, JavaScript]
 links:
   brief: /rtpscope/
+  talk: /rtpscope/talk/
 ---
 A browser client plus a small Python signaling server. When the network gets
 worse, rtpscope lowers video quality (1080p → 720p → 480p) and attributes each

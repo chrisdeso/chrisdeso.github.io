@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rtpscope final talk</title>
+<meta name="description" content="Final presentation for rtpscope, CS 4372 Multimedia Systems, Texas State, Fall 2026, Group 5. Reads as a post; press Present to run it as slides.">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>
+(function () {
+  var t = new URLSearchParams(location.search).get("theme");
+  try { t = t || localStorage.getItem("rtpscope-talk-theme"); } catch (e) {}
+  if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<style>
+:root {
+  --bg: #fbfaf7;
+  --surface: #f2f0ea;
+  --raised: #ffffff;
+  --text: #1d1c19;
+  --text-2: #55524a;
+  --text-3: #7d796f;
+  --line: #e2ded3;
+  --line-2: #c9c4b6;
+  --accent: #0e7c66;
+  --accent-2: #0a5c4c;
+  --accent-soft: rgba(14, 124, 102, .1);
+  --fault: #b5651d;
+  --fault-soft: rgba(181, 101, 29, .12);
+  --stage: #e9e6de;
+  --hud-bg: #0d1110;
+  --hud-text: #e6ece9;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121311; --surface: #1b1d1a; --raised: #202320; --text: #e8e6df; --text-2: #aaa69b; --text-3: #85827a;
+    --line: #2c2e2a; --line-2: #3d403b; --accent: #4fd1ae; --accent-2: #8ee5cd; --accent-soft: rgba(79, 209, 174, .12);
+    --fault: #f0a35e; --fault-soft: rgba(240, 163, 94, .13); --stage: #080908; --hud-bg: #070908; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121311; --surface: #1b1d1a; --raised: #202320; --text: #e8e6df; --text-2: #aaa69b; --text-3: #85827a;
+  --line: #2c2e2a; --line-2: #3d403b; --accent: #4fd1ae; --accent-2: #8ee5cd; --accent-soft: rgba(79, 209, 174, .12);
+  --fault: #f0a35e; --fault-soft: rgba(240, 163, 94, .13); --stage: #080908; --hud-bg: #070908; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 var(--sans); -webkit-font-smoothing: antialiased; font-variant-ligatures: no-contextual; }
+svg text, code, kbd, .hud { font-variant-ligatures: none; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, kbd { font-family: var(--mono); font-size: .86em; }
+:not(pre) > code { background: var(--surface); padding: 1px 5px; border-radius: 4px; }
+kbd { border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: .78em; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+.site-header { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: baseline; padding-bottom: 16px; margin-bottom: 40px; border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; color: var(--text); text-decoration: none; font-size: 17px; }
+.site-nav { display: flex; gap: 20px; font-size: 15px; }
+.site-nav a { color: var(--text-2); text-decoration: none; }
+.site-nav a[aria-current] { color: var(--accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.site-footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-3); }
+.site-footer a { color: var(--text-2); }
+.meta { font-size: 13px; color: var(--text-3); margin: 0; }
+.meta a { color: var(--text-2); }
+.page-title { font-size: 34px; line-height: 1.15; margin: 6px 0 12px; letter-spacing: -.02em; font-weight: 650; }
+.lede { font-size: 19px; color: var(--text-2); margin: 0 0 20px; }
+
+.present-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 8px; }
+.btn { font: 500 14px/1 var(--sans); color: var(--text); background: var(--raised); border: 1px solid var(--line-2); border-radius: 8px; padding: 9px 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn.primary:hover { background: var(--accent-2); border-color: var(--accent-2); color: var(--bg); }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.hint { font-size: 13px; color: var(--text-3); margin: 0 0 8px; }
+
+.kicker { display: flex; gap: 12px; align-items: baseline; font: 500 12.5px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); margin: 0 0 8px; }
+.kicker .num { color: var(--accent); font-weight: 600; }
+.kicker .who { margin-left: auto; text-transform: none; letter-spacing: 0; color: var(--text-2); }
+section.slide { margin: 64px 0 0; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+section.slide h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.015em; font-weight: 650; margin: 0 0 16px; text-wrap: balance; }
+section.slide h1 { margin: 0; }
+.slide-only { display: none; }
+.notes { display: none; }
+body.show-notes .notes { display: block; margin: 20px 0 0; padding: 12px 16px; border-left: 3px solid var(--line-2); background: var(--surface); border-radius: 0 8px 8px 0; font-size: 15px; color: var(--text-2); }
+body.show-notes .notes::before { content: "Speaker notes"; display: block; font: 600 11px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); margin-bottom: 4px; }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li + li { margin-top: 4px; }
+.post-only p, .post p { margin: 14px 0; }
+.muted { color: var(--text-2); }
+.small { font-size: 14px; color: var(--text-3); }
+
+.points { list-style: none; padding: 0; margin: 0 0 16px; }
+.points li { position: relative; padding-left: 22px; }
+.points li + li { margin-top: 8px; }
+.points li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+.points.plain li::before { background: var(--line-2); }
+
+figure { margin: 20px 0; }
+figcaption { font-size: 13.5px; color: var(--text-3); margin-top: 8px; }
+.fig-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--mono); font-size: 15px; fill: var(--text-2); }
+.dg .t { font-family: var(--sans); font-weight: 600; font-size: 20px; fill: var(--text); }
+.dg .s { font-size: 13.5px; fill: var(--text-3); }
+.dg .a { fill: var(--accent); }
+.dg .f { fill: var(--fault); }
+.dg .bx { fill: var(--raised); stroke: var(--line-2); stroke-width: 1.5; }
+.dg .bx.hi { stroke: var(--accent); stroke-width: 2; fill: var(--accent-soft); }
+.dg .zone { fill: none; stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 6 6; }
+.dg .ar { fill: none; stroke: var(--text-2); stroke-width: 1.8; }
+.dg .ar.acc { stroke: var(--accent); stroke-width: 3; }
+.dg .ar.dash { stroke-dasharray: 6 5; }
+.dg .ar.dot { stroke-dasharray: 2 5; stroke-linecap: round; }
+.dg .ar.f { stroke: var(--fault); }
+.dg .life { stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 4 6; }
+.dg .mk { fill: var(--text-2); }
+.dg .mk.acc { fill: var(--accent); }
+.dg .faultband { fill: var(--fault-soft); }
+.dg .lab-bg { fill: var(--bg); }
+
+.chart text { font-family: var(--mono); font-size: 14px; fill: var(--text-3); }
+.chart .ttl { font-family: var(--sans); font-size: 15px; font-weight: 500; fill: var(--text-2); }
+.chart .lab { font-family: var(--sans); font-size: 17px; fill: var(--text-2); }
+.chart .lab.hi { fill: var(--text); font-weight: 600; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .fault { fill: var(--fault-soft); }
+.chart .band { fill: var(--fault); font-size: 13px; }
+.chart .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.chart .ln.acc { stroke: var(--accent); }
+.chart .ln.ink { stroke: var(--text-2); }
+.chart .ln.ghost { stroke: var(--line-2); stroke-width: 2; }
+.chart .rng { stroke-width: 4; stroke-linecap: round; opacity: .35; }
+.chart .rng.acc { stroke: var(--accent); }
+.chart .rng.ink { stroke: var(--text-2); }
+.chart .dot.acc { fill: var(--accent); }
+.chart .dot.ink { fill: var(--text-2); }
+.chart .val { font-size: 15px; font-weight: 500; }
+.chart .val.acc, .chart .end.acc { fill: var(--accent); }
+.chart .val.ink, .chart .end.ink { fill: var(--text-2); }
+.chart .end { font-size: 14px; }
+.chart .ph { stroke: var(--text); stroke-width: 1.5; }
+.trace { width: 100%; height: 110px; }
+.trace .fault { fill: var(--fault-soft); }
+.trace .ln { fill: none; stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--text-3); }
+td.n, th.n { text-align: right; font-family: var(--mono); font-size: .92em; }
+tr.hi td { color: var(--text); font-weight: 600; }
+.table-scroll { overflow-x: auto; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+.stat { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--raised); }
+.stat b { display: block; font: 600 28px/1.1 var(--mono); letter-spacing: -.02em; color: var(--text); }
+.stat b.acc { color: var(--accent); }
+.stat span { display: block; font-size: 13.5px; color: var(--text-2); margin-top: 4px; line-height: 1.35; }
+
+.ladder { display: grid; gap: 6px; margin: 8px 0 16px; }
+.rung { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; font-family: var(--mono); font-size: 14px; }
+.rung .bar { height: 14px; border-radius: 3px; background: var(--accent); }
+.rung .bar.r1 { width: 50%; opacity: .7; } .rung .bar.r2 { width: 25%; opacity: .45; }
+.rung small { color: var(--text-3); font-size: 13px; }
+
+.callout { border: 1px solid var(--line); border-left: 3px solid var(--fault); border-radius: 0 8px 8px 0; padding: 10px 14px; background: var(--fault-soft); font-size: 15px; color: var(--text); }
+.callout.ok { border-left-color: var(--accent); background: var(--accent-soft); }
+.rules { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--raised); font-size: 15px; }
+.rules h3, .card h3 { font: 600 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); margin: 0 0 8px; }
+.rules p { margin: 6px 0; }
+.rules code { background: none; padding: 0; color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--text-2); margin: 6px 0; }
+.legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; background: var(--accent); border-radius: 2px; }
+.legend i.ink { background: var(--text-2); } .legend i.ghost { background: var(--line-2); } .legend i.fault { height: 12px; background: var(--fault-soft); border: 1px solid var(--fault); }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--text-3) 0 5px, transparent 5px 9px); }
+.matrix { width: auto; }
+.matrix td, .matrix th { text-align: center; padding: 8px 16px; }
+.matrix td.cell { font: 600 22px/1 var(--mono); color: var(--fault); background: var(--fault-soft); }
+.grid-2, .grid-75, .grid-57 { display: grid; gap: 20px; }
+
+.title-slide .wordmark { font-size: 54px; font-weight: 700; letter-spacing: -.035em; line-height: 1; margin: 8px 0 12px; }
+.title-slide .sub { font-size: 20px; color: var(--text-2); max-width: 34em; margin: 0 0 18px; }
+.title-slide .names { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 16px; margin: 14px 0 0; }
+.title-slide .names .person { display: flex; flex-direction: column; font-weight: 600; }
+.title-slide .names small { color: var(--text-3); font: 500 12.5px var(--mono); font-weight: 500; }
+.trace-cap { font: 12.5px var(--mono); color: var(--text-3); margin: 4px 0 0; }
+
+.demo-frame { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.demo-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; display: none; }
+.demo.live .demo-frame iframe { display: block; }
+.demo.live .demo-fallback { display: none; }
+.demo-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 6% 8%; gap: 10px; }
+.demo-fallback .state { font: 600 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); display: flex; align-items: center; gap: 10px; }
+.demo-fallback .state::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--line-2); }
+.demo[data-state="checking"] .state::before { background: var(--accent); animation: pulse 1s infinite alternate; }
+.demo[data-state="down"] .state::before { background: var(--fault); }
+@keyframes pulse { to { opacity: .25; } }
+.demo-fallback h3 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.demo-fallback p { margin: 0; color: var(--text-2); font-size: 15px; max-width: 40em; }
+.demo-fallback ol { margin: 0; padding-left: 20px; color: var(--text-2); font-size: 15px; }
+.demo-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.demo-url { font-size: 13px; color: var(--text-2); word-break: break-all; }
+
+.replay { --hud-font: 13px; }
+.replay-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.replay-grid > div, .grid-2 > *, .grid-75 > *, .grid-57 > * { min-width: 0; }
+.replay .chart { background: var(--raised); border: 1px solid var(--line); border-radius: 10px; }
+.replay-ctl { display: flex; gap: 12px; align-items: center; margin: 10px 0 0; }
+.replay-ctl input[type=range] { flex: 1; accent-color: var(--accent); min-width: 0; }
+.replay-ctl .t { font: 500 14px var(--mono); color: var(--text-2); min-width: 72px; text-align: right; font-variant-numeric: tabular-nums; }
+.replay-ctl select { font: 13px var(--mono); background: var(--raised); color: var(--text); border: 1px solid var(--line-2); border-radius: 6px; padding: 6px; }
+.play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--bg); cursor: pointer; display: grid; place-items: center; flex: none; }
+.play svg { width: 16px; height: 16px; fill: currentColor; }
+.hud { background: var(--hud-bg); color: var(--hud-text); border-radius: 10px; padding: 14px 16px; font: var(--hud-font)/1.55 var(--mono); white-space: pre; overflow-x: auto; min-height: 7.6em; }
+.hud-cap { font: 12px var(--mono); color: var(--text-3); margin: 6px 0 12px; }
+.side-ladder { display: grid; gap: 6px; }
+.side-ladder div { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; font: 13px var(--mono); color: var(--text-3); }
+.side-ladder div i { height: 22px; border-radius: 4px; border: 1.5px solid var(--line-2); display: flex; align-items: center; padding: 0 8px; font-style: normal; font-size: 12px; transition: background .15s; }
+.side-ladder div.on { color: var(--text); }
+.side-ladder div.on i { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.verdict { font: 13px/1.5 var(--mono); color: var(--text-2); margin: 10px 0 0; }
+.verdict b { color: var(--accent); font-weight: 600; }
+
+.appendix h2 { font-size: 24px; margin: 0 0 12px; }
+.appendix { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); }
+.src td { width: 50%; word-break: break-word; } .src td code { word-break: break-all; }
+
+.course { font: 500 13.5px/1.45 var(--mono); color: var(--text-2); margin: 10px 0 0; }
+.course span { color: var(--accent); font-weight: 600; margin-right: 8px; }
+.course span::after { content: ":"; }
+.ladder.big { gap: 12px; }
+.title-top { display: grid; gap: 20px; align-items: center; }
+.join { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.qr { width: 200px; background: #fff; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
+.qr svg { display: block; width: 100%; height: auto; }
+.join-url { margin: 4px 0 0; font: 600 15px/1.3 var(--mono); color: var(--text); }
+.join-url span { white-space: nowrap; }
+.join-note { margin: 0; font-size: 14px; color: var(--text-2); }
+.join.slide-only { display: none; }
+body.presenting .join.slide-only { display: flex; }
+body.qr-off .qr-block { display: none !important; }
+.demo-grid { display: grid; gap: 20px; }
+.demo-grid > * { min-width: 0; }
+.concepts td.n { white-space: nowrap; }
+@media (min-width: 700px) {
+  .title-top { grid-template-columns: minmax(0, 1fr) auto; }
+  .demo-grid { grid-template-columns: minmax(0, 1fr) 200px; align-items: start; }
+}
+
+@media (min-width: 900px) {
+  .wide { margin-left: -100px; margin-right: -100px; }
+}
+@media (min-width: 700px) {
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .replay-grid { grid-template-columns: minmax(0, 1fr) 300px; }
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .page-title { font-size: 28px; }
+  .fig-scroll > svg { min-width: 640px; }
+  .title-slide .wordmark { font-size: 44px; }
+  .demo-frame { aspect-ratio: auto; min-height: 380px; }
+  .demo-fallback { position: relative; padding: 20px; }
+  .present-bar .hint-keys { display: none; }
+}
+
+/* present mode */
+body.presenting { overflow: hidden; background: var(--stage); }
+body.presenting .site-header, body.presenting .site-footer, body.presenting .prose > :not(section.slide), body.presenting .post-only { display: none !important; }
+body.presenting .wrap { max-width: none; padding: 0; }
+body.presenting section.slide { display: none; }
+body.presenting section.slide.current {
+  display: flex; flex-direction: column; position: fixed; left: 50%; top: 50%; width: 1600px; height: 900px; margin: 0;
+  transform: translate(-50%, -50%) scale(var(--s, 1)); transform-origin: center; padding: 56px 96px 0; border: 0;
+  background: var(--bg); font-size: 28px; line-height: 1.45; overflow: hidden;
+}
+body.presenting .slide-only { display: block; }
+body.presenting .slide .kicker { font-size: 18px; margin-bottom: 18px; }
+body.presenting .slide h2 { font-size: 58px; line-height: 1.08; letter-spacing: -.03em; margin: 0 0 30px; max-width: 24ch; }
+body.presenting .slide .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; padding-bottom: 20px; gap: 24px; }
+body.presenting .slide .body > * { flex-shrink: 0; }
+body.presenting .slide .body.grid-2, body.presenting .slide .body.grid-75, body.presenting .slide .body.grid-57 { display: grid; align-content: safe center; }
+body.presenting .slide .dg, body.presenting .slide .chart { max-height: var(--h, 560px); }
+body.presenting .slide h2 { max-width: 40ch; }
+body.presenting .slide .wide { margin-left: 0; margin-right: 0; }
+body.presenting .slide .points li { padding-left: 34px; }
+body.presenting .slide .points li::before { width: 12px; height: 12px; top: .55em; border-radius: 3px; }
+body.presenting .slide .points li + li { margin-top: 16px; }
+body.presenting .slide .grid-2 { grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+body.presenting .slide .grid-75 { grid-template-columns: 7fr 5fr; gap: 56px; align-items: center; }
+body.presenting .slide .grid-57 { grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
+body.presenting .slide .fig-scroll > svg { min-width: 0; }
+body.presenting .slide figure { margin: 0; }
+body.presenting .slide figcaption { font-size: 18px; }
+body.presenting .slide table { font-size: 24px; }
+body.presenting .slide th { font-size: 15px; }
+body.presenting .slide .stat b { font-size: 50px; }
+body.presenting .slide .stat span { font-size: 19px; }
+body.presenting .slide .stat { padding: 18px 20px; }
+body.presenting .slide .rules { font-size: 22px; padding: 20px 24px; }
+body.presenting .slide .rules h3, body.presenting .slide .card h3 { font-size: 15px; }
+body.presenting .slide .callout { font-size: 22px; padding: 14px 20px; }
+body.presenting .slide .legend { font-size: 19px; }
+body.presenting .slide .rung { font-size: 21px; grid-template-columns: 90px 1fr auto; }
+body.presenting .slide .rung .bar { height: 22px; }
+body.presenting .slide .rung small { font-size: 18px; }
+body.presenting .slide .small { font-size: 19px; }
+body.presenting .slide .matrix td.cell { font-size: 40px; }
+body.presenting .title-slide .wordmark { font-size: 150px; margin: 30px 0 20px; }
+body.presenting .title-slide .sub { font-size: 34px; }
+body.presenting .title-slide .names { font-size: 26px; gap: 10px 48px; margin-top: 30px; }
+body.presenting .title-slide .names small { font-size: 17px; }
+body.presenting .trace { height: 170px; }
+body.presenting .trace-cap { font-size: 16px; }
+body.presenting .demo-frame { aspect-ratio: auto; height: 560px; }
+body.presenting .demo-fallback h3 { font-size: 40px; }
+body.presenting .demo-fallback p, body.presenting .demo-fallback ol { font-size: 23px; }
+body.presenting .demo-fallback .state { font-size: 16px; }
+body.presenting .demo-url { font-size: 18px; }
+body.presenting .btn { font-size: 19px; padding: 12px 18px; }
+body.presenting .replay { --hud-font: 16.5px; }
+body.presenting .replay-grid { grid-template-columns: 1fr 470px; gap: 28px; }
+body.presenting .replay-ctl .t { font-size: 20px; }
+body.presenting .replay-ctl select { font-size: 18px; }
+body.presenting .play { width: 52px; height: 52px; }
+body.presenting .hud-cap, body.presenting .verdict { font-size: 16px; }
+body.presenting .side-ladder div { font-size: 18px; grid-template-columns: 80px 1fr; }
+body.presenting .side-ladder div i { height: 34px; font-size: 16px; }
+body.presenting .slide .course { font-size: 21px; margin-top: 4px; }
+body.presenting .slide .ladder.big { gap: 22px; }
+body.presenting .slide .ladder.big .rung { font-size: 30px; grid-template-columns: 110px 1fr auto; }
+body.presenting .slide .ladder.big .rung .bar { height: 44px; border-radius: 6px; }
+body.presenting .slide .ladder.big .rung small { font-size: 26px; color: var(--text-2); }
+body.presenting .title-top { grid-template-columns: minmax(0, 1fr) 250px; gap: 48px; }
+body.presenting .title-top .qr { width: 230px; }
+body.presenting .title-top .join-url { font-size: 18px; }
+body.presenting .slide .body.demo-grid { display: grid; align-content: safe center; }
+body.presenting .demo-grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 44px; align-items: center; }
+body.presenting .demo-grid .qr { width: 360px; border-radius: 14px; }
+body.presenting .demo-grid .join-url { font-size: 24px; margin-top: 10px; }
+body.presenting .demo-grid .join-note { font-size: 23px; }
+body.presenting .demo-url { display: none; }
+body.presenting .slide .concepts { font-size: 25px; }
+body.presenting .slide .concepts td, body.presenting .slide .concepts th { padding: 9px 14px; }
+body.presenting .slide .concepts td:nth-child(2) { color: var(--text-2); }
+body.presenting .slide .rules p { margin: 0; }
+body.presenting .slide .chart .band { font-size: 16px; }
+body.presenting .slide .matrix th { font-size: 20px; padding: 14px 24px; }
+body.presenting .slide .matrix td.cell { font-size: 96px; padding: 28px 48px; }
+.closing { margin: 0; font-weight: 500; }
+.s-foot { margin-top: auto; height: 84px; display: none; align-items: center; gap: 28px; border-top: 1px solid var(--line); font: 500 16px var(--mono); color: var(--text-3); }
+body.presenting .s-foot { display: flex; }
+.s-foot .brandmark { font-family: var(--sans); font-weight: 700; color: var(--text-2); letter-spacing: -.01em; }
+.s-foot .ticks { flex: 1; display: flex; gap: 22px; align-items: flex-end; }
+.s-foot .grp { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.s-foot .grp b { font: 500 13px var(--mono); color: var(--text-3); }
+.s-foot .grp.cur b { color: var(--accent); }
+.s-foot .tk { display: flex; gap: 5px; align-items: flex-end; height: 12px; }
+.s-foot .tk i { flex: 1; height: 4px; border-radius: 2px; background: var(--line-2); }
+.s-foot .tk i.on { background: var(--accent); height: 12px; }
+.s-foot .count { font-variant-numeric: tabular-nums; }
+body.presenting.hide-steps [data-step].hidden-step, body.presenting [data-step].hidden-step { visibility: hidden; }
+
+.slide-ui { display: none; }
+body.presenting .slide-ui { display: block; }
+.slide-toolbar { position: fixed; top: 14px; right: 14px; display: flex; gap: 6px; z-index: 20; transition: opacity .3s; }
+.slide-toolbar button { width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--raised); color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.slide-toolbar button:hover { color: var(--accent); border-color: var(--accent); }
+.slide-toolbar svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+body.slides-idle .slide-toolbar, body.slides-idle .slide-help { opacity: 0; pointer-events: none; }
+body.slides-idle.presenting { cursor: none; }
+.slide-help { position: fixed; left: 14px; top: 10px; font: 12px var(--mono); color: var(--text-3); z-index: 20; transition: opacity .3s; }
+.slide-notes { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(1000px, 92vw); max-height: 42vh; overflow: auto; background: var(--raised); color: var(--text); border: 1px solid var(--line-2); border-radius: 12px; padding: 16px 22px; font-size: 17px; line-height: 1.5; z-index: 30; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.slide-notes ul { margin: 0; padding-left: 20px; }
+
+@media print {
+  .site-header, .site-footer, .present-bar, .hint, .slide-ui, .replay-ctl { display: none !important; }
+  section.slide { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site-header">
+  <a class="brand" href="/">chrisdeso</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/blog/">Blog</a>
+    <a href="/projects/" aria-current="page">Projects</a>
+    <a href="/now/">Now</a>
+  </nav>
+</header>
+<main>
+<article class="prose">
+<p class="meta"><a href="/projects/rtpscope/">rtpscope</a> / <a href="/rtpscope/">project brief</a> / final presentation, Mon 7 Dec 2026</p>
+<h1 class="page-title">rtpscope, the final talk</h1>
+<p class="lede">CS 4372 Multimedia Systems at Texas State, Fall 2026, Group 5. This page is the talk: read it as a post, or press Present to run the same sections as slides.</p>
+<div class="present-bar">
+  <button type="button" class="btn primary" id="present-btn" aria-pressed="false">&#9654; Present</button>
+  <button type="button" class="btn" id="notes-btn" aria-pressed="false">Speaker notes</button>
+  <button type="button" class="btn" id="theme-btn">Light / dark</button>
+</div>
+<p class="hint"><span class="hint-keys"><kbd>Shift</kbd>+<kbd>F</kbd> present, arrow keys move, <kbd>N</kbd> notes, <kbd>S</kbd> speaker window, <kbd>F</kbd> full screen, <kbd>T</kbd> theme, <kbd>Esc</kbd> leave.</span> Every number on the slides is traced to a file in the <a href="#sources">sources</a> table at the end.</p>
+
+<section class="slide title-slide" data-part="Intro" data-who="Chris">
+<p class="kicker"><span class="num">01</span><span class="part">Intro</span><span class="who">Chris</span></p>
+
+<div class="body">
+  <div class="title-top">
+    <div>
+      <p class="wordmark">rtpscope</p>
+      <p class="sub">A video call that steps its own quality down when the network gets worse, and a testbed that measures what that costs.</p>
+    </div>
+    <div class="join slide-only qr-block">
+      <div class="qr" role="img" aria-label="QR code for call.chrisdeso.com, room talk"><svg viewBox="0 0 37 37" aria-hidden="true" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#000" d="M4 4.5h7m2 0h1m1 0h5m1 0h4m1 0h7m-29 1h1m5 0h1m3 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m2 0h4m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h5m4 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m3 0h4m1 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h2m2 0h6m1 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h1m4 0h5m-20 1h1m2 0h1m1 0h2m1 0h1m1 0h1m5 0h1m3 0h2m1 0h1m-23 1h2m1 0h1m3 0h3m5 0h1m3 0h4m1 0h1m2 0h1m-29 1h2m4 0h1m1 0h2m1 0h2m4 0h1m1 0h1m1 0h2m1 0h4m-26 1h1m1 0h2m2 0h1m1 0h1m3 0h3m1 0h2m1 0h4m1 0h2m-28 1h1m3 0h1m1 0h2m3 0h1m5 0h1m2 0h3m2 0h1m1 0h2m-29 1h1m1 0h1m1 0h2m1 0h1m1 0h2m8 0h3m-22 1h1m1 0h2m1 0h8m4 0h1m4 0h7m-28 1h1m1 0h1m6 0h1m2 0h8m1 0h1m1 0h2m1 0h1m-23 1h17m5 0h1m-26 1h2m1 0h1m1 0h1m1 0h1m7 0h1m3 0h3m1 0h1m2 0h1m-29 1h1m3 0h1m1 0h1m2 0h5m3 0h1m5 0h2m2 0h2m-27 1h2m3 0h1m1 0h1m2 0h2m1 0h1m1 0h3m1 0h3m3 0h2m-29 1h1m2 0h1m1 0h2m2 0h1m1 0h1m2 0h3m1 0h1m1 0h5m1 0h1m-19 1h1m1 0h4m2 0h1m1 0h1m1 0h1m3 0h1m1 0h3m-29 1h7m2 0h1m2 0h3m1 0h2m2 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h3m2 0h1m2 0h1m1 0h1m1 0h1m3 0h3m-27 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h4m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h4m1 0h2m2 0h3m2 0h6m-28 1h1m1 0h3m1 0h1m2 0h5m4 0h1m1 0h2m2 0h3m1 0h1m-29 1h1m5 0h1m3 0h1m3 0h1m1 0h2m1 0h3m2 0h1m2 0h1m-28 1h7m1 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1"/></svg></div>
+      <p class="join-url"><span>call.chrisdeso.com,</span> <span>room talk</span></p>
+      <p class="join-note">Join early. Mic and camera start off.</p>
+    </div>
+  </div>
+  <figure>
+    <svg class="trace" viewBox="0 0 1400 150" preserveAspectRatio="none" aria-hidden="true">
+<rect class="fault" x="505.7" y="0" width="332.9" height="150"/>
+<polyline class="ln acc" points="11.1,116.7 22.2,110.9 33.3,117.1 44.4,116.8 55.6,117.1 66.7,96.0 77.8,87.1 88.9,87.1 100.0,87.8 111.1,85.7 122.2,88.0 133.3,59.5 144.4,40.3 155.6,50.9 166.7,47.9 177.8,50.1 188.9,47.9 200.0,37.6 211.1,44.9 222.2,46.1 233.3,47.3 244.4,48.1 255.6,32.4 266.7,58.0 277.8,18.9 288.9,34.4 300.0,36.1 311.1,28.0 322.2,34.8 333.3,37.2 344.4,38.2 355.6,39.6 366.7,36.3 377.8,32.3 388.9,34.8 400.0,38.2 411.1,38.2 422.2,37.9 433.3,28.7 444.4,39.9 455.6,37.8 466.7,38.2 477.8,39.3 488.9,26.8 500.0,36.4 516.7,35.8 531.1,77.1 538.9,114.2 546.7,120.0 555.6,129.3 566.7,129.8 577.8,126.2 588.9,121.2 600.0,121.6 611.1,127.3 622.2,125.3 633.3,121.0 644.4,115.3 655.6,116.7 666.7,117.6 677.8,127.4 688.9,128.5 700.0,125.6 711.1,122.3 722.2,113.1 733.3,121.0 744.4,121.8 755.6,122.0 766.7,120.1 777.8,118.2 788.9,114.8 800.0,122.0 811.1,118.8 822.2,115.8 833.3,115.2 844.4,116.7 855.6,119.5 866.7,123.5 877.8,119.5 888.9,117.0 900.0,109.4 911.1,109.1 922.2,101.4 933.3,106.4 944.4,106.0 955.6,102.2 966.7,113.7 977.8,104.9 988.9,94.1 1000.0,96.4 1011.1,101.9 1022.2,103.3 1033.3,102.2 1044.4,98.7 1055.6,96.3 1066.7,99.3 1077.8,96.1 1088.9,76.5 1100.0,61.9 1111.1,56.1 1122.2,50.0 1133.3,64.6 1144.4,65.6 1155.6,59.2 1166.7,56.1 1177.8,54.8 1188.9,46.9 1200.0,52.1 1211.1,19.5 1222.2,22.7 1233.3,31.4 1244.4,34.5 1255.6,28.5 1266.7,34.1 1277.8,36.9 1288.9,38.7 1300.0,37.5 1311.1,23.6 1322.2,39.7 1333.3,37.2 1344.4,37.6 1355.6,38.4 1366.7,30.6 1377.8,32.7 1388.9,37.9"/>
+</svg>
+    <figcaption class="trace-cap">Send bitrate in one recorded run. Shaded: a 500 kbit/s cap.</figcaption>
+  </figure>
+  <p class="names"><span class="person">Chris de Sousa<small>call, adaptation</small></span><span class="person">Harrison Crabb<small>testbed, fault table</small></span><span class="person">Caleb Webster<small>receiver, buffer, sync</small></span></p>
+</div>
+<p class="post-only">Project 5 of the course asks for a real-time audio and video conference with QoS: capture, buffering, sync and network statistics, with injected bandwidth limits, delay, jitter and loss, and measured latency, A/V sync, frame rate and quality. Each section below is one slide. Each result names the course idea it shows, and the sources list at the end gives the file behind every number.</p>
+<div class="notes"><ul>
+<li>About 20 seconds.</li>
+<li>We are Group 5. Project 5 asked for a real-time audio and video call with QoS, and for measurements of what a bad network does to it.</li>
+<li>The line is the send bitrate from one of our recorded runs. The shaded part is a 500 kbit/s cap. You will see this run again in the replay.</li>
+<li>If you want to join the live demo, scan the code now. Your mic and camera start off. A room holds up to 10 people.</li>
+<li>Order: I cover the call and the adaptation, Harrison the testbed and results, Caleb the receiver, the buffer and lip sync.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">01 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Problem" data-who="Chris">
+<p class="kicker"><span class="num">02</span><span class="part">Problem</span><span class="who">Chris</span></p>
+
+<h2>When the link shrinks, the call has to give something up</h2>
+<div class="body">
+  <ul class="points">
+    <li>Keep sending 720p: frames queue up, video freezes, delay grows</li>
+    <li>Send less: a softer picture that keeps moving</li>
+    <li>We test whether a simple rule of our own beats Chrome's built-in one</li>
+  </ul>
+  <p class="course"><span>course</span> streaming when bandwidth changes over time (11/11 lecture)</p>
+</div>
+<p class="post-only">The browser hides most of the media pipeline, so the project has two halves. In the browser we control what the sender encodes and read the statistics Chrome reports. In a separate Python receiver we control playout, so the jitter buffer and lip sync are there.</p>
+<div class="notes"><ul>
+<li>About 30 seconds.</li>
+<li>The 11/11 lecture listed this problem for streaming: bandwidth changes over time, and congestion either delays playout or lowers quality.</li>
+<li>A call has two choices when the link shrinks. Hold the resolution, and frames back up behind the bottleneck, so the picture freezes and delay climbs to seconds. Or send fewer bits and accept a softer picture that keeps moving.</li>
+<li>Our objectives come from the assignment. Step quality down within seconds with our own rule and compare it with Chrome's. Inject bandwidth caps, delay, jitter and loss. Measure latency, A/V sync, frame rate and quality. Run our own jitter buffer and lip sync in a receiver we control. From our proposal we added one more: name the cause of each quality drop.</li>
+<li>Chrome does not let us replace its jitter buffer, so buffering and sync are in Caleb's Python receiver.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">02 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Architecture" data-who="Chris">
+<p class="kicker"><span class="num">03</span><span class="part">Architecture</span><span class="who">Chris</span></p>
+
+<h2>Media goes browser to browser. The server only sets up the call.</h2>
+<div class="body">
+  <figure class="fig-scroll">
+  <svg class="dg" style="--h:470px" viewBox="0 0 1000 500" role="img" aria-label="Three browsers send video and audio straight to each other as RTP over UDP, and RTCP reports come back. Each browser also has a link to a small server that sets up the call and logs stats; no media goes through the server.">
+    <defs>
+      <marker id="arch-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+    <line class="ar acc" x1="300" y1="80" x2="700" y2="80"/>
+    <line class="ar acc" x1="210" y1="130" x2="410" y2="230"/>
+    <line class="ar acc" x1="790" y1="130" x2="590" y2="230"/>
+    <rect class="lab-bg" x="330" y="56" width="340" height="22"/>
+    <text class="a" x="500" y="72" text-anchor="middle">video + audio: RTP over UDP</text>
+    <text class="s" x="500" y="108" text-anchor="middle">RTCP reports come back</text>
+    <rect class="bx" x="40" y="30" width="260" height="100" rx="10"/><text class="t" x="170" y="87" text-anchor="middle">Browser A</text>
+    <rect class="bx" x="700" y="30" width="260" height="100" rx="10"/><text class="t" x="830" y="87" text-anchor="middle">Browser B</text>
+    <rect class="bx" x="370" y="230" width="260" height="80" rx="10"/><text class="t" x="500" y="277" text-anchor="middle">Browser C</text>
+    <path class="ar dash" d="M120,130 C120,330 250,430 364,445" marker-end="url(#arch-a)"/>
+    <path class="ar dash" d="M880,130 C880,330 750,430 636,445" marker-end="url(#arch-a)"/>
+    <line class="ar dash" x1="500" y1="310" x2="500" y2="394" marker-end="url(#arch-a)"/>
+    <rect class="lab-bg" x="60" y="286" width="150" height="24"/>
+    <text x="70" y="304">setup, stats</text>
+    <rect class="bx hi" x="370" y="400" width="260" height="90" rx="10"/>
+    <text class="t" x="500" y="438" text-anchor="middle">Server</text>
+    <text class="s" x="500" y="466" text-anchor="middle">no media passes through</text>
+  </svg>
+  </figure>
+  <p class="course"><span>course</span> RTP over UDP for real-time media (11/11 lecture, transport protocols)</p>
+</div>
+<p class="post-only">The server is a small aiohttp app. It relays the setup messages (SDP and ICE) between browsers in a room over a WebSocket and writes each browser's once-a-second stats row to a CSV. A TURN relay (coturn) forwards media only when two browsers cannot reach each other directly.</p>
+<div class="notes"><ul>
+<li>About 40 seconds.</li>
+<li>The 11/11 lecture's table puts Internet telephony on RTP over UDP. WebRTC does the same: video (VP8) and audio (Opus) go in RTP packets over UDP, encrypted with SRTP.</li>
+<li>RTCP runs next to RTP. Receivers send reports back with loss, jitter and round-trip time, and our adaptation reads them every second.</li>
+<li>Our server passes the setup messages (SDP offers and answers, ICE candidates) between browsers in the same room. It never touches media.</li>
+<li>If two browsers cannot reach each other, a TURN relay (coturn) forwards the packets. Each join gets a TURN login that expires after 12 hours.</li>
+<li>Every browser sends one stats row per second to the server, which writes it to a CSV. All our browser results come from those rows.</li>
+<li>It is a mesh: each browser sends its own stream to every other browser. A room holds up to 10 people, and each person who joins adds one more upload for everyone.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">03 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Adaptation" data-who="Chris">
+<p class="kicker"><span class="num">04</span><span class="part">Adaptation</span><span class="who">Chris</span></p>
+
+<h2>Like DASH, send the highest quality the bandwidth allows</h2>
+<div class="body grid-2">
+  <div class="ladder big" aria-label="The ladder: 720p at 1.2 Mb/s, 480p at 0.6 Mb/s, 360p at 0.3 Mb/s">
+    <div class="rung"><span>720p</span><span class="bar"></span><small>1.2 Mb/s</small></div>
+    <div class="rung"><span>480p</span><span class="bar r1"></span><small>0.6 Mb/s</small></div>
+    <div class="rung"><span>360p</span><span class="bar r2"></span><small>0.3 Mb/s</small></div>
+  </div>
+  <div>
+    <ul class="points">
+      <li>Chrome estimates the bandwidth every second</li>
+      <li>We pick a rung and cap the encoder's bitrate and resolution to it</li>
+    </ul>
+    <p class="course"><span>course</span> DASH rate selection (11/11); a max-bitrate cap like ffmpeg's maxrate (Class 10)</p>
+  </div>
+</div>
+<p class="post-only">Halving the bitrate goes with roughly halving the pixel count, so bits per pixel stay between 0.043 and 0.049 at 30 fps. We compare four strategies: S0 holds 720p, S1 leaves the choice to Chrome, S2 is our ladder, and S3 adds a rule on rising round-trip time.</p>
+<div class="notes"><ul>
+<li>About 45 seconds.</li>
+<li>In DASH, from the 11/11 lecture, the client estimates bandwidth and asks for the highest encoding rate it can sustain. We do the same live: the sender has three rungs and picks one each second.</li>
+<li>Each rung is a resolution and a bitrate cap: 720p at 1.2 Mb/s, 480p at 0.6, 360p at 0.3. The cap works like ffmpeg's maxrate from the Class 10 rate-control slides.</li>
+<li>Halving the bitrate goes with roughly halving the pixels, so bits per pixel stay between 0.043 and 0.049 at 30 fps. The top rung is 720p because our source is 720p.</li>
+<li>The cap goes to the encoder through setParameters, so the call does not renegotiate.</li>
+<li>Four strategies in the results: S0 holds 720p, S1 leaves it to Chrome, S2 is our ladder, S3 adds a rule on rising round-trip time.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">04 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Adaptation" data-who="Chris">
+<p class="kicker"><span class="num">05</span><span class="part">Adaptation</span><span class="who">Chris</span></p>
+
+<h2>decide() drops fast and climbs slowly</h2>
+<div class="body">
+  <figure class="fig-scroll">
+  <svg class="dg" style="--h:200px" viewBox="0 0 1000 160" role="img" aria-label="Every second: read the stats (bandwidth estimate, round-trip time, loss), decide() picks a rung, and the encoder is capped to it.">
+    <defs><marker id="ad-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    <rect class="bx" x="10" y="50" width="240" height="90" rx="10"/><text class="t" x="130" y="88" text-anchor="middle">read stats</text><text class="s" x="130" y="116" text-anchor="middle">estimate, RTT, loss</text>
+    <rect class="bx hi" x="380" y="50" width="240" height="90" rx="10"/><text class="t" x="500" y="88" text-anchor="middle">decide()</text><text class="s" x="500" y="116" text-anchor="middle">picks a rung</text>
+    <rect class="bx" x="750" y="50" width="240" height="90" rx="10"/><text class="t" x="870" y="88" text-anchor="middle">cap the encoder</text><text class="s" x="870" y="116" text-anchor="middle">bitrate, resolution</text>
+    <line class="ar" x1="250" y1="95" x2="376" y2="95" marker-end="url(#ad-a)"/>
+    <line class="ar" x1="620" y1="95" x2="746" y2="95" marker-end="url(#ad-a)"/>
+    <path class="ar dash" d="M870,50 C870,8 130,8 130,46" marker-end="url(#ad-a)"/>
+    <rect class="lab-bg" x="430" y="6" width="140" height="24"/>
+    <text x="500" y="23" text-anchor="middle">every 1 s</text>
+  </svg>
+  </figure>
+  <ul class="points" data-step="1">
+    <li>Drop one rung if the estimate is under 90 % of the rung or loss is over 5 %</li>
+    <li>Climb after 5 good seconds with 10 % to spare</li>
+    <li>A failed climb doubles the wait: 5, 10, 20, 40 s</li>
+  </ul>
+  <p class="course"><span>course</span> UDP leaves congestion control to the application (11/11)</p>
+</div>
+<p class="post-only"><code>decide()</code> in <code>adapt.js</code> is a pure function: it takes the estimate, round-trip time and loss and returns a rung and a reason, so <code>tests/adapt.test.mjs</code> runs it on made-up traces without a browser.</p>
+<div class="notes"><ul>
+<li>About 45 seconds.</li>
+<li>decide() is a pure function. It takes the bandwidth estimate, round-trip time and loss, and returns a rung and a reason. 12 of our 17 node tests drive it with made-up traces.</li>
+<li>The estimate is Chrome's own bandwidth estimate. RTT and loss come from the RTCP receiver reports.</li>
+<li>Dropping is fast because a wrong drop costs a little sharpness, while staying too high costs freezes and seconds of delay.</li>
+<li>Climbing is slow, and a failed climb doubles the wait, so the call does not flap on a link that sits between two rungs.</li>
+<li>S3 adds one more drop rule: round-trip time more than 60 ms above its minimum.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">05 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Demo" data-who="Chris">
+<p class="kicker"><span class="num">06</span><span class="part">Demo</span><span class="who">Chris</span></p>
+
+<h2>Live: join the call from your phone</h2>
+<div class="body demo-grid">
+  <div class="demo" data-state="idle" data-noadvance>
+    <div class="demo-frame">
+      <iframe title="rtpscope call app" allow="camera; microphone; autoplay; display-capture" referrerpolicy="no-referrer"></iframe>
+      <div class="demo-fallback">
+        <p class="state"><span class="state-text">Not loaded yet</span></p>
+        <h3 class="fb-title">The call loads here when its server answers</h3>
+        <p class="fb-text">Join with any name and turn on Stats to see each second's numbers.</p>
+      </div>
+    </div>
+    <div class="demo-bar">
+      <button type="button" class="btn" data-demo-load>Load the call here</button>
+      <a class="btn" data-demo-open target="_blank" rel="noopener">Open in a new tab</a>
+      <code class="demo-url"></code>
+    </div>
+  </div>
+  <div class="join qr-block">
+    <div class="qr" role="img" aria-label="QR code for call.chrisdeso.com, room talk"><svg viewBox="0 0 37 37" aria-hidden="true" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#000" d="M4 4.5h7m2 0h1m1 0h5m1 0h4m1 0h7m-29 1h1m5 0h1m3 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m2 0h4m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h5m4 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m3 0h4m1 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h2m2 0h6m1 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h1m4 0h5m-20 1h1m2 0h1m1 0h2m1 0h1m1 0h1m5 0h1m3 0h2m1 0h1m-23 1h2m1 0h1m3 0h3m5 0h1m3 0h4m1 0h1m2 0h1m-29 1h2m4 0h1m1 0h2m1 0h2m4 0h1m1 0h1m1 0h2m1 0h4m-26 1h1m1 0h2m2 0h1m1 0h1m3 0h3m1 0h2m1 0h4m1 0h2m-28 1h1m3 0h1m1 0h2m3 0h1m5 0h1m2 0h3m2 0h1m1 0h2m-29 1h1m1 0h1m1 0h2m1 0h1m1 0h2m8 0h3m-22 1h1m1 0h2m1 0h8m4 0h1m4 0h7m-28 1h1m1 0h1m6 0h1m2 0h8m1 0h1m1 0h2m1 0h1m-23 1h17m5 0h1m-26 1h2m1 0h1m1 0h1m1 0h1m7 0h1m3 0h3m1 0h1m2 0h1m-29 1h1m3 0h1m1 0h1m2 0h5m3 0h1m5 0h2m2 0h2m-27 1h2m3 0h1m1 0h1m2 0h2m1 0h1m1 0h3m1 0h3m3 0h2m-29 1h1m2 0h1m1 0h2m2 0h1m1 0h1m2 0h3m1 0h1m1 0h5m1 0h1m-19 1h1m1 0h4m2 0h1m1 0h1m1 0h1m3 0h1m1 0h3m-29 1h7m2 0h1m2 0h3m1 0h2m2 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h3m2 0h1m2 0h1m1 0h1m1 0h1m3 0h3m-27 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h4m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h4m1 0h2m2 0h3m2 0h6m-28 1h1m1 0h3m1 0h1m2 0h5m4 0h1m1 0h2m2 0h3m1 0h1m-29 1h1m5 0h1m3 0h1m3 0h1m1 0h2m1 0h3m2 0h1m2 0h1m-28 1h7m1 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1"/></svg></div>
+    <p class="join-url"><span>call.chrisdeso.com,</span> <span>room talk</span></p>
+    <p class="join-note">Up to 10 people. Mic and camera start off.</p>
+  </div>
+</div>
+<div class="notes"><ul>
+<li>Hard stop at 2:00. If nothing loads within 20 seconds, go to the next slide. The replay works offline.</li>
+<li>Say: scan the code to join. Up to 10 people fit in the room. Your mic and camera start off; press Mic or Cam to turn them on.</li>
+<li>The frame here joins with camera and mic on (cam=on, mic=on) and S2. Switch the laptop to the test pattern and turn Stats on. Watch the laptop's tile on a phone.</li>
+<li>Run sudo scripts/throttle.sh bw wlan0. That caps the uplink at 500 kbit/s. The tile steps 720p, 480p, 360p within about 2 seconds and keeps moving.</li>
+<li>Run sudo scripts/throttle.sh off wlan0. It climbs back one rung every 5 seconds or more.</li>
+<li>Always finish with throttle.sh off.</li>
+<li>The call is a mesh, so each phone that joins adds one more upload from the laptop. If the laptop's tile drops before the cap goes on, that is why.</li>
+<li>Backup if the deployed app is down: on the laptop run deploy/demo.sh with its IP (coturn and the server on port 8087), open this page with ?demo=https://localhost:8087, accept the certificate once in a new tab, then press Retry. The QR code hides itself then, because it points to the deployed app.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">06 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Demo" data-who="Chris">
+<p class="kicker"><span class="num">07</span><span class="part">Demo</span><span class="who">Chris</span></p>
+
+<h2>Replay: one recorded run under a 500 kbit/s cap</h2>
+<div class="body">
+  <div class="replay" data-noadvance>
+    <div class="replay-grid">
+      <div>
+        <svg class="chart replay-chart" viewBox="0 0 1000 470" role="img" aria-label="Replay chart of one recorded run with our ladder: bandwidth estimate and send bitrate, the rung chosen by decide(), and received frame rate, with the frame rate of a fixed-720p run for comparison."></svg>
+        <div class="replay-ctl">
+          <button type="button" class="play" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg></button>
+          <input type="range" min="0" max="125" step="0.1" value="0" aria-label="Time in the run">
+          <span class="t">0.0 s</span>
+          <select aria-label="Speed"><option value="4">4x</option><option value="8" selected>8x</option><option value="16">16x</option></select>
+        </div>
+      </div>
+      <div>
+        <div class="hud" aria-live="off"></div>
+        <p class="hud-cap">stats overlay, browser A</p>
+        <div class="side-ladder"><div data-r="0"><span>rung 0</span><i>720p</i></div><div data-r="1"><span>rung 1</span><i>480p</i></div><div data-r="2"><span>rung 2</span><i>360p</i></div></div>
+        <p class="verdict"></p>
+      </div>
+    </div>
+    <div class="legend"><span><i></i>estimate</span><span><i class="ink"></i>send kb/s</span><span><i class="dash"></i>rung cap</span><span><i class="ghost"></i>fixed 720p fps</span><span><i class="fault"></i>500 kbit/s cap</span></div>
+    <p class="course"><span>course</span> DASH-style rate switching, one decision per second</p>
+  </div>
+</div>
+<p class="post-only">This player runs the real <code>decide()</code>, copied unchanged from <code>adapt.js</code>, on the bandwidth estimate, RTT and loss that browser A logged each second in run <code>final-bw-1/S2</code>. Its rung and reason match the logged ones on every tick. The other values (send rate, received fps, latency, PSNR-lite) are the recorded ones. The bottom panel adds received fps from the fixed-720p run (S0) of the same batch. Press <kbd>A</kbd> in present mode to play or pause.</p>
+<div class="notes"><ul>
+<li>About 50 seconds.</li>
+<li>This is the real decide() from adapt.js, running in this page on the logged stats. It reproduces the logged rung and reason on all 126 ticks.</li>
+<li>At 45.5 seconds the cap goes on. The estimate falls from 2211 to 253 kbit/s, and decide() steps to 480p at 47.8 seconds and to 360p at 48.5, about 2 seconds after the fault.</li>
+<li>Below our bottom rung Chrome still scales the picture down to 180p by itself, through its "balanced" degradation preference.</li>
+<li>At 85 seconds the first climb to 480p fails a second later, so the wait doubles to 10 ticks. The next climbs hold: 480p at 96 seconds, 720p at 108.</li>
+<li>The grey line is the fixed-720p run from the same batch. It drops to 3 to 5 fps early in the cap and stays below 30 fps until the cap ends.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">07 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Testbed" data-who="Harrison">
+<p class="kicker"><span class="num">08</span><span class="part">Testbed</span><span class="who">Harrison</span></p>
+
+<h2>We break the network on purpose and measure the call</h2>
+<div class="body">
+  <figure class="fig-scroll">
+  <svg class="dg" style="--h:430px" viewBox="0 0 1000 340" role="img" aria-label="On one laptop, two headless browsers in a private network namespace send media through a shaped link. Each 125 s run is 45 s clean, 30 s with one fault, and 50 s clean. Faults: a 500 kbit/s cap, delay rising from 40 to 240 ms, 30 ms jitter, or 8 % loss.">
+    <defs><marker id="tb-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="mk acc" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    <rect class="zone" x="10" y="10" width="980" height="190" rx="14"/>
+    <text class="s" x="30" y="38">one laptop, private network namespace, no sudo</text>
+    <rect class="bx" x="40" y="60" width="260" height="110" rx="10"/><text class="t" x="170" y="106" text-anchor="middle">Browser A</text><text class="s" x="170" y="134" text-anchor="middle">headless, test pattern</text>
+    <rect class="bx hi" x="370" y="75" width="260" height="80" rx="10"/><text class="t" x="500" y="110" text-anchor="middle">shaped link</text><text class="s" x="500" y="136" text-anchor="middle">tc + netem, UDP only</text>
+    <rect class="bx" x="700" y="60" width="260" height="110" rx="10"/><text class="t" x="830" y="106" text-anchor="middle">Browser B</text><text class="s" x="830" y="134" text-anchor="middle">stats every second</text>
+    <line class="ar acc" x1="304" y1="115" x2="366" y2="115" marker-start="url(#tb-a)" marker-end="url(#tb-a)"/>
+    <line class="ar acc" x1="634" y1="115" x2="696" y2="115" marker-start="url(#tb-a)" marker-end="url(#tb-a)"/>
+    <rect class="bx" x="10" y="232" width="352" height="44" rx="6"/><text x="26" y="260">clean 0-45 s</text>
+    <rect class="faultband" x="362" y="232" width="236" height="44"/><text class="f" x="378" y="260">fault 45-75 s</text>
+    <rect class="bx" x="598" y="232" width="392" height="44" rx="6"/><text x="614" y="260">clean 75-125 s</text>
+    <text x="10" y="320">faults: 500 kbit/s cap; delay 40 to 240 ms; 30 ms jitter; 8 % loss</text>
+  </svg>
+  </figure>
+  <p class="course"><span>course</span> QoS: bandwidth, delay, jitter and loss (Class 1, 11/11)</p>
+</div>
+<p class="post-only">The testbed's logger does not touch the call app. A script injected before the page's own scripts records every peer connection, and each second the runner pulls <code>getStats()</code> from both browsers into one CSV. Loopback carries both directions, so a 500 kbit/s cap is shared by A to B and B to A.</p>
+<div class="notes"><ul>
+<li>About 1 minute.</li>
+<li>One command runs a whole test on one laptop, with no sudo. unshare -rn gives us a private network namespace where we may run tc on its own loopback.</li>
+<li>tc with tbf caps the rate. netem adds delay, jitter and loss. Only UDP goes through it, so media is shaped and the setup messages are not.</li>
+<li>Two headless Chromium tabs join the same room. A hook records getStats() from both into one CSV, one row per second.</li>
+<li>Each run is 125 seconds: 45 clean, 30 with the fault, 50 clean.</li>
+<li>Bandwidth cap: all four strategies, 3 runs each. Delay, jitter and loss: S2 and S3, one run each.</li>
+<li>Loopback carries both directions, so the 500 kbit/s cap is shared by A to B and B to A.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:4"><b>Harrison</b><span class="tk"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">08 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Results" data-who="Harrison">
+<p class="kicker"><span class="num">09</span><span class="part">Results</span><span class="who">Harrison</span></p>
+
+<h2>Under a 500 kbit/s cap, stepping down early keeps the video moving</h2>
+<div class="body">
+  <figure class="fig-scroll">
+    <svg class="chart" style="--h:290px" viewBox="0 0 1000 300" role="img" aria-label="During the cap, medians over 3 runs with min-max ranges: ; frames per second: fixed 720p 14.6, Chrome alone 22.4, our ladder 27.3, ladder + delay 27.0; freezes 16, 9, 6, 4; p95 latency 3.5 s, 3.5 s, 0.49 s, 0.49 s.">
+<text class="lab" x="0" y="77">fixed 720p</text>
+<text class="lab" x="0" y="129">Chrome alone</text>
+<text class="lab hi" x="0" y="181">our ladder</text>
+<text class="lab" x="0" y="233">ladder + delay</text>
+<text class="ttl" x="150" y="22">frames per second</text>
+<line class="grid" x1="150.0" x2="150.0" y1="40" y2="254"/>
+<text class="tick" x="150.0" y="276" text-anchor="middle">0</text>
+<line class="grid" x1="236.9" x2="236.9" y1="40" y2="254"/>
+<text class="tick" x="236.9" y="276" text-anchor="middle">10</text>
+<line class="grid" x1="323.8" x2="323.8" y1="40" y2="254"/>
+<text class="tick" x="323.8" y="276" text-anchor="middle">20</text>
+<line class="grid" x1="410.7" x2="410.7" y1="40" y2="254"/>
+<text class="tick" x="410.7" y="276" text-anchor="middle">30</text>
+<line class="rng ink" x1="261.2" x2="279.5" y1="72.0" y2="72.0"/>
+<circle class="dot ink" cx="276.9" cy="72.0" r="7"/>
+<text class="val ink" x="291.5" y="77.0" text-anchor="start">14.6</text>
+<line class="rng ink" x1="342.9" x2="345.5" y1="124.0" y2="124.0"/>
+<circle class="dot ink" cx="344.6" cy="124.0" r="7"/>
+<text class="val ink" x="357.5" y="129.0" text-anchor="start">22.4</text>
+<line class="rng acc" x1="383.7" x2="399.4" y1="176.0" y2="176.0"/>
+<circle class="dot acc" cx="387.2" cy="176.0" r="7"/>
+<text class="val acc" x="371.7" y="181.0" text-anchor="end">27.3</text>
+<line class="rng ink" x1="378.5" x2="392.4" y1="228.0" y2="228.0"/>
+<circle class="dot ink" cx="384.6" cy="228.0" r="7"/>
+<text class="val ink" x="366.5" y="233.0" text-anchor="end">27.0</text>
+<text class="ttl" x="445" y="22">freezes</text>
+<line class="grid" x1="444.7" x2="444.7" y1="40" y2="254"/>
+<text class="tick" x="444.7" y="276" text-anchor="middle">0</text>
+<line class="grid" x1="496.8" x2="496.8" y1="40" y2="254"/>
+<text class="tick" x="496.8" y="276" text-anchor="middle">5</text>
+<line class="grid" x1="548.9" x2="548.9" y1="40" y2="254"/>
+<text class="tick" x="548.9" y="276" text-anchor="middle">10</text>
+<line class="grid" x1="601.1" x2="601.1" y1="40" y2="254"/>
+<text class="tick" x="601.1" y="276" text-anchor="middle">15</text>
+<line class="grid" x1="653.2" x2="653.2" y1="40" y2="254"/>
+<text class="tick" x="653.2" y="276" text-anchor="middle">20</text>
+<line class="grid" x1="705.3" x2="705.3" y1="40" y2="254"/>
+<text class="tick" x="705.3" y="276" text-anchor="middle">25</text>
+<line class="rng ink" x1="611.5" x2="684.5" y1="72.0" y2="72.0"/>
+<circle class="dot ink" cx="611.5" cy="72.0" r="7"/>
+<text class="val ink" x="599.5" y="77.0" text-anchor="end">16</text>
+<line class="rng ink" x1="528.1" x2="611.5" y1="124.0" y2="124.0"/>
+<circle class="dot ink" cx="538.5" cy="124.0" r="7"/>
+<text class="val ink" x="623.5" y="129.0" text-anchor="start">9</text>
+<line class="rng acc" x1="486.4" x2="507.2" y1="176.0" y2="176.0"/>
+<circle class="dot acc" cx="507.2" cy="176.0" r="7"/>
+<text class="val acc" x="519.2" y="181.0" text-anchor="start">6</text>
+<line class="rng ink" x1="486.4" x2="496.8" y1="228.0" y2="228.0"/>
+<circle class="dot ink" cx="486.4" cy="228.0" r="7"/>
+<text class="val ink" x="508.8" y="233.0" text-anchor="start">4</text>
+<text class="ttl" x="739" y="22">p95 latency, s</text>
+<line class="grid" x1="739.3" x2="739.3" y1="40" y2="254"/>
+<text class="tick" x="739.3" y="276" text-anchor="middle">0</text>
+<line class="grid" x1="804.5" x2="804.5" y1="40" y2="254"/>
+<text class="tick" x="804.5" y="276" text-anchor="middle">1</text>
+<line class="grid" x1="869.7" x2="869.7" y1="40" y2="254"/>
+<text class="tick" x="869.7" y="276" text-anchor="middle">2</text>
+<line class="grid" x1="934.8" x2="934.8" y1="40" y2="254"/>
+<text class="tick" x="934.8" y="276" text-anchor="middle">3</text>
+<line class="grid" x1="1000.0" x2="1000.0" y1="40" y2="254"/>
+<text class="tick" x="1000.0" y="276" text-anchor="middle">4</text>
+<line class="rng ink" x1="941.2" x2="990.2" y1="72.0" y2="72.0"/>
+<circle class="dot ink" cx="970.2" cy="72.0" r="7"/>
+<text class="val ink" x="929.2" y="77.0" text-anchor="end">3.54 s</text>
+<line class="rng ink" x1="801.2" x2="992.8" y1="124.0" y2="124.0"/>
+<circle class="dot ink" cx="970.0" cy="124.0" r="7"/>
+<text class="val ink" x="789.2" y="129.0" text-anchor="end">3.54 s</text>
+<line class="rng acc" x1="767.2" x2="771.1" y1="176.0" y2="176.0"/>
+<circle class="dot acc" cx="771.0" cy="176.0" r="7"/>
+<text class="val acc" x="783.1" y="181.0" text-anchor="start">0.49 s</text>
+<line class="rng ink" x1="769.4" x2="771.4" y1="228.0" y2="228.0"/>
+<circle class="dot ink" cx="771.3" cy="228.0" r="7"/>
+<text class="val ink" x="783.4" y="233.0" text-anchor="start">0.49 s</text>
+</svg>
+    <figcaption>During the cap, median of 3 runs, bar = min to max. Before it, all four ran near 30 fps with no freezes.</figcaption>
+  </figure>
+  <div class="stats" data-step="1">
+    <div class="stat"><b class="acc">2.0 s</b><span>our first step down (Chrome alone: 8.5 s)</span></div>
+    <div class="stat"><b>28.3 dB</b><span>our PSNR during the cap (fixed 720p: 38.5)</span></div>
+  </div>
+  <p class="course"><span>course</span> trading spatial quality (PSNR, Class 10) for smooth playout</p>
+</div>
+<p class="post-only">Our ladder pays for this in sharpness. Fixed 720p keeps the highest PSNR-lite but drops to about half the frame rate and queues frames for seconds. Part of the PSNR gap is baseline: before the fault the S2 runs sat at 540p (36.0 dB) while S0 was pinned at 720p (38.5 dB), because the pre-fault median includes Chrome's start-up ramp. Full table: <code>results/bw-n3.md</code>.</p>
+<div class="notes"><ul>
+<li>About 1 minute 15 seconds.</li>
+<li>Fixed 720p (S0): 14.6 fps, 16 freezes, p95 latency 3.5 seconds. Frames queue behind the cap.</li>
+<li>Our ladder (S2): 27.3 fps, 6 freezes, p95 latency 0.49 seconds. Ranges if asked: S2 fps 26.9 to 28.7, S0 freezes 16 to 23.</li>
+<li>Our first step down came 2.0 seconds after the cap went on. Chrome alone took 8.5. Back to 720p after the cap: 35.5 seconds for us, 48.5 for Chrome.</li>
+<li>The cost is sharpness: PSNR on the test pattern is 28.3 dB for our ladder and 38.5 dB for fixed 720p. In course terms we gave up spatial quality to keep the frame rate.</li>
+<li>Part of that gap was there before the fault. S2 sat at 540p (36.0 dB) during Chrome's start-up ramp while S0 was pinned at 720p (38.5 dB).</li>
+<li>Latency here is Chrome's estimate: half the RTT plus jitter-buffer delay. Caleb measures delay directly.</li>
+<li>The 180p received height is Chrome scaling below our 360p rung on its own.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">09 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Results" data-who="Harrison">
+<p class="kicker"><span class="num">10</span><span class="part">Results</span><span class="who">Harrison</span></p>
+
+<h2>To Chrome, added delay looks like lost bandwidth</h2>
+<div class="body grid-57">
+  <div>
+    <ul class="points">
+      <li>We added delay only, with no rate limit</li>
+      <li>Chrome's estimate still fell from 2247 to 373 kbit/s within a second</li>
+      <li>So the bandwidth rule fired first, and our delay rule added little</li>
+    </ul>
+    <p class="course"><span>course</span> congestion control: rising delay reads as congestion (11/11)</p>
+  </div>
+  <figure class="fig-scroll">
+    <svg class="chart" style="--h:350px" viewBox="0 0 1000 250" role="img" aria-label="Bandwidth estimate for stream A to B: 2247 kbit/s clean, falls to 373 kbit/s one second after 150 ms of delay is added at 15 s, though no bandwidth limit was set.">
+<rect class="fault" x="239.3" y="34" width="232.8" height="176"/>
+<text class="band" x="247.3" y="112">laggy</text>
+<rect class="fault" x="472.0" y="34" width="233.1" height="176"/>
+<text class="band" x="480.0" y="112">jittery</text>
+<line class="grid" x1="64" x2="880" y1="210.0" y2="210.0"/>
+<text class="tick" x="54" y="215.0" text-anchor="end">0</text>
+<line class="grid" x1="64" x2="880" y1="139.6" y2="139.6"/>
+<text class="tick" x="54" y="144.6" text-anchor="end">1000</text>
+<line class="grid" x1="64" x2="880" y1="69.2" y2="69.2"/>
+<text class="tick" x="54" y="74.2" text-anchor="end">2000</text>
+<text class="tick" x="64.0" y="238" text-anchor="middle">0</text>
+<text class="tick" x="180.6" y="238" text-anchor="middle">10</text>
+<text class="tick" x="297.1" y="238" text-anchor="middle">20</text>
+<text class="tick" x="413.7" y="238" text-anchor="middle">30</text>
+<text class="tick" x="530.3" y="238" text-anchor="middle">40</text>
+<text class="tick" x="646.9" y="238" text-anchor="middle">50</text>
+<text class="tick" x="763.4" y="238" text-anchor="middle">60</text>
+<text class="tick" x="880.0" y="238" text-anchor="middle">70</text>
+<text class="tick" x="888" y="238">s</text>
+<text class="ttl" x="64" y="18">Chrome's bandwidth estimate, kbit/s</text>
+<polyline class="ln acc" points="64.0,51.8 75.7,51.8 87.3,51.8 99.0,51.8 110.6,51.8 122.3,51.8 133.9,51.8 145.6,51.8 157.3,51.8 168.9,51.8 180.6,51.8 192.2,51.8 203.9,51.8 215.5,51.8 227.2,51.8 238.9,51.8 250.5,183.7 262.2,183.1 273.8,183.1 285.5,183.1 297.1,183.1 308.8,183.1 320.5,183.1 332.1,143.8 343.8,143.8 355.4,143.8 367.1,143.8 378.7,143.8 390.4,50.1 402.1,50.1 413.7,50.1 425.4,50.1 437.0,50.1 448.7,50.1 460.3,50.1 472.0,50.1 483.7,50.1 495.3,50.1 507.0,50.1 518.6,50.1 530.3,50.1 541.9,50.1 553.6,50.1 565.3,50.1 576.9,50.1 588.6,50.1 600.2,50.1 611.9,50.1 623.5,50.1 635.2,50.1 646.9,50.1 658.5,50.1 670.2,50.1 681.8,50.1 693.5,50.1 705.1,50.1 716.8,50.1 728.5,50.1 740.1,50.1 751.8,50.1 763.4,50.1 775.1,50.1 786.7,50.1 798.4,50.1 810.1,50.1 821.7,50.1 833.4,50.1 845.0,50.1 856.7,50.1 868.3,50.1"/>
+<text class="end acc" x="878.3" y="55.1">estimate</text>
+</svg>
+<svg class="chart" style="--h:294px" viewBox="0 0 1000 210" role="img" aria-label="Round-trip time for A to B: 1 ms clean, about 300 to 330 ms in the laggy step, about 190 to 250 ms in the jittery step.">
+<rect class="fault" x="239.3" y="34" width="232.8" height="136"/>
+<rect class="fault" x="472.0" y="34" width="233.1" height="136"/>
+<line class="grid" x1="64" x2="880" y1="170.0" y2="170.0"/>
+<text class="tick" x="54" y="175.0" text-anchor="end">0</text>
+<line class="grid" x1="64" x2="880" y1="102.0" y2="102.0"/>
+<text class="tick" x="54" y="107.0" text-anchor="end">200</text>
+<line class="grid" x1="64" x2="880" y1="34.0" y2="34.0"/>
+<text class="tick" x="54" y="39.0" text-anchor="end">400</text>
+<text class="tick" x="64.0" y="198" text-anchor="middle">0</text>
+<text class="tick" x="180.6" y="198" text-anchor="middle">10</text>
+<text class="tick" x="297.1" y="198" text-anchor="middle">20</text>
+<text class="tick" x="413.7" y="198" text-anchor="middle">30</text>
+<text class="tick" x="530.3" y="198" text-anchor="middle">40</text>
+<text class="tick" x="646.9" y="198" text-anchor="middle">50</text>
+<text class="tick" x="763.4" y="198" text-anchor="middle">60</text>
+<text class="tick" x="880.0" y="198" text-anchor="middle">70</text>
+<text class="tick" x="888" y="198">s</text>
+<text class="ttl" x="64" y="18">round-trip time, ms</text>
+<polyline class="ln ink" points="64.0,169.7 75.7,169.7 87.3,169.7 99.0,169.7 110.6,169.7 122.3,169.7 133.9,169.7 145.6,169.7 157.3,169.7 168.9,169.7 180.6,169.7 192.2,169.7 203.9,169.7 215.5,169.7 227.2,169.7 238.9,114.9 250.5,60.2 262.2,60.2 273.8,68.7 285.5,68.3 297.1,59.2 308.8,57.8 320.5,63.6 332.1,58.8 343.8,62.6 355.4,66.6 367.1,69.0 378.7,63.2 390.4,67.0 402.1,68.0 413.7,61.2 425.4,65.3 437.0,60.9 448.7,62.2 460.3,59.8 472.0,84.0 483.7,90.1 495.3,96.6 507.0,96.6 518.6,88.7 530.3,104.7 541.9,91.1 553.6,91.1 565.3,84.3 576.9,88.1 588.6,104.4 600.2,95.2 611.9,94.5 623.5,107.4 635.2,94.2 646.9,104.0 658.5,68.7 670.2,86.4 681.8,86.4 693.5,93.5 705.1,106.8 716.8,169.7 728.5,169.7 740.1,169.7 751.8,169.7 763.4,169.7 775.1,169.7 786.7,169.7 798.4,169.7 810.1,169.7 821.7,169.7 833.4,169.7 845.0,169.7 856.7,169.7 868.3,169.7"/>
+<text class="end ink" x="878.3" y="174.7">RTT</text>
+</svg>
+  </figure>
+</div>
+<p class="post-only">Chrome's congestion control (Google Congestion Control) is delay-based: it watches how one-way delay changes between packet groups and lowers its estimate when queues seem to build. A sudden 150 ms of added delay looks like that, so the estimate drops even with spare capacity. With one run each, S3 matched S2 under the delay ramp (27.3 fps and 11 freezes for S2, 26.3 and 6 for S3, both stepping down 0.6 s after the ramp began). Both held 29.6 fps with no freezes under 30 ms jitter, and 30 fps with no freezes under 8 % loss. Retransmission requests (NACK) and keyframe requests (PLI) are the likely reason the loss run held up, but we did not count them. RTCP reported about 13 % loss for 8 % netem loss, because netem drops packets in both directions and the reports get lost too.</p>
+<div class="notes"><ul>
+<li>About 1 minute.</li>
+<li>Testbed scenario: clean, then 150 ms delay with 10 ms jitter at 15 seconds, then 60 ms with 40 ms jitter at 35, clean again at 55.</li>
+<li>Chrome's congestion control watches how one-way delay changes between packet groups. A sudden jump in delay looks like a queue building, so the estimate drops even though capacity is free.</li>
+<li>With one run each, S3 and S2 look the same: both stepped down 0.6 seconds after the delay ramp started. Under the ramp S2 had 27.3 fps and 11 freezes, S3 26.3 fps and 6 freezes.</li>
+<li>Under 30 ms jitter both held 29.6 fps with no freezes.</li>
+<li>Under 8 % loss both held 30 fps with no freezes. Retransmission requests (NACK) and keyframe requests (PLI) are the likely reason, but we did not count them. RTCP reported 12.8 and 13.8 % loss, more than 8 %, because netem drops in both directions.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">10 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Results" data-who="Harrison">
+<p class="kicker"><span class="num">11</span><span class="part">Results</span><span class="who">Harrison</span></p>
+
+<h2>The fault table blamed bandwidth for all 3 delay drops</h2>
+<div class="body grid-2">
+  <div>
+    <table class="matrix">
+      <thead><tr><th>injected</th><th>blamed: bandwidth</th></tr></thead>
+      <tbody><tr><th>delay</th><td class="cell">3</td></tr></tbody>
+    </table>
+  </div>
+  <div>
+    <ul class="points">
+      <li>Each drop lists the numbers behind its label</li>
+      <li>0 of 3 matched the injected cause, in the one scenario we ran</li>
+    </ul>
+    <p class="course"><span>course</span> QoS monitoring: which parameter caused the drop</p>
+  </div>
+</div>
+<div class="post-only">
+<p>The three drops from the delay scenario, as the table lists them:</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>stream</th><th>seconds</th><th>worst</th><th>blamed</th><th>injected</th></tr></thead>
+  <tbody>
+    <tr><td>A->B</td><td class="n">17-42</td><td>720p -> 180p</td><td>bandwidth</td><td>delay</td></tr>
+    <tr><td>B->A</td><td class="n">17-34</td><td>720p -> 270p</td><td>bandwidth</td><td>delay</td></tr>
+    <tr><td>B->A</td><td class="n">43-50</td><td>720p -> 360p</td><td>bandwidth</td><td>delay</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The rules in <code>testbed/analyze.py</code> are ordered so a network cause wins over the side effect it produces: loss, then bandwidth, then delay, then sender CPU, sender source, receiver. A drop is a tick where fps falls below 70 % of the clean baseline, resolution falls, bitrate halves, or a freeze appears. The rules fired as written; the wrong label comes from the estimator effect on the previous slide.</p>
+</div>
+<div class="notes"><ul>
+<li>About 45 seconds.</li>
+<li>A drop is a second where fps falls below 70 % of the clean baseline, resolution falls, bitrate halves, or a freeze appears.</li>
+<li>The rules check causes in order: loss, bandwidth, delay, then sender CPU, sender source, receiver. A network cause outranks the side effect it produces.</li>
+<li>Thresholds: loss over 1 %, estimate under half the baseline, RTT over twice the baseline and 50 ms above it, jitter buffer over twice and 20 ms above.</li>
+<li>Evidence for the first drop: estimate 2247 to 373 kbit/s, RTT 1 to 330 ms, jitter buffer 37 to 245 ms. Bandwidth outranks delay, so the label is bandwidth.</li>
+<li>The rules did what they say. The wrong label comes from the estimator effect on the previous slide.</li>
+<li>Fix: when the estimate falls while RTT rises and no rate limit is set, call it delay. We ran one scenario; the testbed also has loss and bandwidth scenarios.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">11 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Receiver" data-who="Caleb">
+<p class="kicker"><span class="num">12</span><span class="part">Receiver</span><span class="who">Caleb</span></p>
+
+<h2>Our receiver holds each frame until its play time</h2>
+<div class="body">
+  <figure class="fig-scroll">
+  <svg class="dg" style="--h:300px" viewBox="0 0 1000 230" role="img" aria-label="Frames arrive at uneven times, wait in the playout buffer, and play at a steady rate with audio in sync. The buffer is in a Python receiver that joins the same room.">
+    <defs><marker id="rx-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    <text class="s" x="20" y="40">frames arrive with jitter</text>
+    <line class="life" x1="20" y1="130" x2="300" y2="130"/>
+    <rect class="mk" x="28" y="80" width="8" height="50"/><rect class="mk" x="66" y="80" width="8" height="50"/><rect class="mk" x="84" y="80" width="8" height="50"/><rect class="mk" x="148" y="80" width="8" height="50"/><rect class="mk" x="166" y="80" width="8" height="50"/><rect class="mk" x="224" y="80" width="8" height="50"/><rect class="mk" x="282" y="80" width="8" height="50"/>
+    <line class="ar" x1="306" y1="110" x2="366" y2="110" marker-end="url(#rx-a)"/>
+    <rect class="bx hi" x="370" y="55" width="260" height="110" rx="10"/>
+    <text class="t" x="500" y="100" text-anchor="middle">playout buffer</text>
+    <text class="s" x="500" y="130" text-anchor="middle">waits the target delay</text>
+    <line class="ar" x1="634" y1="110" x2="694" y2="110" marker-end="url(#rx-a)"/>
+    <text class="s" x="710" y="40">steady playout, audio in sync</text>
+    <line class="life" x1="710" y1="130" x2="990" y2="130"/>
+    <rect class="mk acc" x="714" y="80" width="8" height="50"/><rect class="mk acc" x="754" y="80" width="8" height="50"/><rect class="mk acc" x="794" y="80" width="8" height="50"/><rect class="mk acc" x="834" y="80" width="8" height="50"/><rect class="mk acc" x="874" y="80" width="8" height="50"/><rect class="mk acc" x="914" y="80" width="8" height="50"/><rect class="mk acc" x="954" y="80" width="8" height="50"/>
+    <text class="s" x="500" y="215" text-anchor="middle">a Python receiver that joins the same room</text>
+  </svg>
+  </figure>
+  <div class="rules" data-step="1">
+    <p>target = 95th percentile of delay variation over the last 10 s, + 10 ms</p>
+  </div>
+  <p class="course"><span>course</span> client-side playout buffer and playout delay (11/11)</p>
+</div>
+<p class="post-only">aiortc has a class called JitterBuffer, but it only reorders packets into frames and hands each frame on the moment it is complete, which plays the network's jitter straight to the screen. Caleb's buffer decides when each decoded frame plays. Transit time includes the unknown clock difference between the machines, but that is the same for every frame, so only its spread matters. The target stays between 20 ms and 1 s. More delay is taken at once; delay is given back at 1 % per second so audio can absorb it by skipping samples and playback never jumps.</p>
+<div class="notes"><ul>
+<li>About 1 minute.</li>
+<li>Browsers do not let us replace their jitter buffer, so this is a receive-only Python client, built on aiortc, that joins the same room with the same signaling.</li>
+<li>The 11/11 lecture said network delay varies, so the client buffers and plays out after a delay to keep playout continuous. Caleb built that buffer.</li>
+<li>aiortc's own JitterBuffer only reorders packets into frames. Ours decides when each decoded frame plays.</li>
+<li>The rule: transit is arrival time minus media time. The base is the smallest transit in the last 10 seconds. The target is the 95th percentile of transit minus base, plus 10 ms, kept between 20 ms and 1 second.</li>
+<li>The textbook adaptive playout rule (Kurose and Ross) uses the mean plus 4 times the deviation. We use a percentile of the spread instead.</li>
+<li>A late frame arrived after its play time. A higher target gives fewer late frames and more delay for everything. The next slide measures that trade.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:3"><b>Caleb</b><span class="tk"><i class="on"></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">12 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Receiver" data-who="Caleb">
+<p class="kicker"><span class="num">13</span><span class="part">Receiver</span><span class="who">Caleb</span></p>
+
+<h2>Under jitter the buffer grows, and delay grows with it</h2>
+<div class="body">
+  <figure class="fig-scroll">
+    <svg class="chart" style="--h:330px" viewBox="0 0 1000 300" role="img" aria-label="Measured end-to-end delay and the receiver's buffer target over 125 s. During 40 ms delay with 30 ms jitter (45 to 75 s) the target rises from 20 ms to about 140 ms and end-to-end delay from about 114 ms to about 214 ms.">
+<rect class="fault" x="358.0" y="34" width="195.9" height="226"/>
+<text class="band" x="366.0" y="54">30 ms jitter</text>
+<line class="grid" x1="64" x2="880" y1="260.0" y2="260.0"/>
+<text class="tick" x="54" y="265.0" text-anchor="end">0</text>
+<line class="grid" x1="64" x2="880" y1="195.4" y2="195.4"/>
+<text class="tick" x="54" y="200.4" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="880" y1="130.9" y2="130.9"/>
+<text class="tick" x="54" y="135.9" text-anchor="end">200</text>
+<line class="grid" x1="64" x2="880" y1="66.3" y2="66.3"/>
+<text class="tick" x="54" y="71.3" text-anchor="end">300</text>
+<text class="tick" x="64.0" y="288" text-anchor="middle">0</text>
+<text class="tick" x="227.2" y="288" text-anchor="middle">25</text>
+<text class="tick" x="390.4" y="288" text-anchor="middle">50</text>
+<text class="tick" x="553.6" y="288" text-anchor="middle">75</text>
+<text class="tick" x="716.8" y="288" text-anchor="middle">100</text>
+<text class="tick" x="880.0" y="288" text-anchor="middle">125</text>
+<text class="tick" x="888" y="288">s</text>
+<text class="ttl" x="64" y="18">ms</text>
+<polyline class="ln ink" points="67.3,207.7 73.8,198.0 80.3,185.1 86.8,186.4 93.4,185.7 99.9,185.7 106.4,186.4 113.0,186.4 119.5,185.7 126.0,185.7 132.5,185.1 139.1,185.1 145.6,185.1 152.1,184.5 158.7,185.1 165.2,185.1 171.7,185.1 178.2,185.1 184.8,185.1 191.3,186.4 197.8,186.4 204.4,187.0 210.9,187.0 217.4,187.0 224.6,187.0 231.1,187.0 237.6,187.0 244.2,187.0 250.7,187.0 257.2,187.0 263.8,187.0 270.3,187.0 276.8,186.4 283.3,186.4 289.9,185.7 296.4,185.7 302.9,186.4 309.5,186.4 316.0,186.4 322.5,186.4 329.0,186.4 335.6,186.4 342.1,187.0 348.6,187.7 355.1,188.3 361.7,188.3 368.2,154.1 374.7,137.3 381.3,129.6 387.8,127.6 394.3,125.7 400.8,123.8 407.4,122.5 413.9,121.8 420.4,121.2 427.0,121.2 433.5,116.7 440.0,117.9 446.5,121.8 453.1,120.5 459.6,120.5 466.1,121.2 472.7,121.2 479.2,121.8 485.7,118.6 492.9,116.0 499.4,116.7 505.9,119.9 512.5,121.2 519.0,121.8 525.5,121.8 532.1,121.8 538.6,121.8 545.1,121.8 551.6,121.8 558.2,121.8 564.7,76.0 571.2,68.2 577.8,67.6 584.3,66.9 590.8,66.9 597.3,66.9 603.9,66.9 610.4,66.9 616.9,67.6 623.4,66.9 630.0,66.9 636.5,67.6 643.0,68.2 649.6,70.2 656.1,70.2 662.6,70.2 669.1,70.2 675.7,70.2 682.2,70.2 688.7,70.2 695.3,70.2 701.8,69.5 708.3,68.9 714.8,67.6 721.4,66.9 727.9,67.6 734.4,66.9 741.0,66.3 747.5,66.9 754.0,66.3 760.5,65.6 767.1,66.3 773.6,65.6 780.1,65.6 786.6,65.6 793.2,66.3 800.4,65.6 806.9,66.3 813.4,65.6 819.9,66.3 826.5,66.3 833.0,66.3 839.5,66.3 846.1,66.3 852.6,66.3 859.1,66.3 865.6,66.3 872.2,66.3 878.7,66.9"/>
+<text class="end ink" x="888.7" y="71.9">end-to-end delay</text>
+<polyline class="ln acc" points="67.3,247.1 73.8,247.1 80.3,247.1 86.8,247.1 93.4,247.1 99.9,247.1 106.4,247.1 113.0,247.1 119.5,247.1 126.0,247.1 132.5,247.1 139.1,247.1 145.6,247.1 152.1,247.1 158.7,247.1 165.2,247.1 171.7,247.1 178.2,247.1 184.8,247.1 191.3,247.1 197.8,247.1 204.4,247.1 210.9,247.1 217.4,247.1 224.6,247.1 231.1,247.1 237.6,247.1 244.2,247.1 250.7,247.1 257.2,247.1 263.8,247.1 270.3,247.1 276.8,247.1 283.3,247.1 289.9,247.1 296.4,247.1 302.9,247.1 309.5,247.1 316.0,247.1 322.5,247.1 329.0,247.1 335.6,247.1 342.1,247.1 348.6,247.1 355.1,247.1 361.7,230.3 368.2,207.7 374.7,198.7 381.3,197.4 387.8,196.7 394.3,194.1 400.8,192.2 407.4,190.3 413.9,189.6 420.4,189.0 427.0,194.8 433.5,179.3 440.0,169.0 446.5,169.0 453.1,167.7 459.6,175.4 466.1,171.5 472.7,163.8 479.2,163.1 485.7,159.9 492.9,157.3 499.4,160.6 505.9,161.9 512.5,161.9 519.0,162.5 525.5,161.9 532.1,161.9 538.6,167.7 545.1,169.0 551.6,183.2 558.2,197.4 564.7,189.0 571.2,189.0 577.8,188.3 584.3,190.3 590.8,193.5 597.3,196.1 603.9,201.9 610.4,203.8 616.9,218.7 623.4,230.3 630.0,229.7 636.5,229.7 643.0,229.7 649.6,229.7 656.1,229.7 662.6,229.7 669.1,229.7 675.7,229.7 682.2,229.7 688.7,229.7 695.3,229.7 701.8,229.7 708.3,229.7 714.8,229.7 721.4,229.7 727.9,229.7 734.4,229.7 741.0,229.0 747.5,229.0 754.0,229.0 760.5,229.0 767.1,209.6 773.6,209.6 780.1,209.6 786.6,209.6 793.2,229.0 800.4,229.0 806.9,229.7 813.4,229.7 819.9,229.7 826.5,229.7 833.0,229.7 839.5,229.7 846.1,230.3 852.6,230.3 859.1,230.3 865.6,229.7 872.2,226.4 878.7,226.4"/>
+<text class="end acc" x="888.7" y="231.4">buffer target</text>
+</svg>
+    <figcaption>Video, browser to our receiver. Delay is read from a barcode of the sender's clock on each frame.</figcaption>
+  </figure>
+  <div class="stats">
+    <div class="stat"><b class="acc">20 to 141 ms</b><span>buffer target, clean vs 30 ms jitter</span></div>
+    <div class="stat"><b>114 to 214 ms</b><span>end-to-end delay</span></div>
+    <div class="stat"><b>11</b><span>late frames in 30 s of jitter</span></div>
+  </div>
+  <p class="course"><span>course</span> playout buffer: more delay buys smoother playout (11/11)</p>
+</div>
+<p class="post-only">Values are medians. Under 8 % loss the same receiver measured 616 ms median and 1196 ms p95 end-to-end with a 442 ms target and 58 late frames. Under the 500 kbit/s cap the receiver barely saw a change (122 ms median), because aiortc's own bandwidth estimate (REMB) already held the sender near 240 kb/s, so the cap hardly bound. After a fault the delay decays at 1 % per second, which is why the after phase of the jitter run still reads 299 ms.</p>
+<div class="notes"><ul>
+<li>About 1 minute.</li>
+<li>With 40 ms delay and 30 ms jitter, the target rises from 20 to 141 ms (median), and measured end-to-end delay from 114 to 214 ms. The p95 goes from 116 to 222 ms.</li>
+<li>About 100 ms more delay bought smooth playout, with 11 late frames in the 30 seconds of jitter.</li>
+<li>End-to-end delay comes from a barcode of the sender's clock drawn on each frame. Both ends ran on one machine, so the clocks agree.</li>
+<li>Under 8 % loss: 616 ms median, 1196 ms p95, target 442 ms, 58 late frames, 12.3 seconds of audio concealed.</li>
+<li>Under the 500 kbit/s cap the receiver barely changed, 122 ms, because aiortc's own estimate (REMB) already held the sender near 240 kb/s.</li>
+<li>Delay decays slowly on purpose so playback never jumps. The cost is the after-fault reading of 299 ms.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class="on"></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">13 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Receiver" data-who="Caleb">
+<p class="kicker"><span class="num">14</span><span class="part">Receiver</span><span class="who">Caleb</span></p>
+
+<h2>Audio and video stayed within 53&nbsp;ms of each other (p95) in every test</h2>
+<div class="body grid-2">
+  <div>
+    <ul class="points">
+      <li>RTCP sender reports tie each stream's clock to the sender's wall clock</li>
+      <li>Both streams then play with the same delay</li>
+      <li>A flash and a beep each second measure the offset at the output</li>
+    </ul>
+    <p class="course"><span>course</span> A/V sync; the McGurk effect (Class 13)</p>
+  </div>
+  <div>
+    <table>
+      <thead><tr><th>test, 1 run</th><th class="n">median</th><th class="n">p95</th></tr></thead>
+      <tbody>
+        <tr><td>clean</td><td class="n">+3 ms</td><td class="n">21 ms</td></tr>
+        <tr class="hi"><td>30 ms jitter</td><td class="n">+11 ms</td><td class="n">53 ms</td></tr>
+        <tr><td>8 % loss</td><td class="n">+1 ms</td><td class="n">51 ms</td></tr>
+        <tr><td>500 kbit/s cap</td><td class="n">+11 ms</td><td class="n">33 ms</td></tr>
+      </tbody>
+    </table>
+    <p class="small">+ means video late. ITU-R BT.1359: noticeable from 45 ms (audio early) or 125 ms (audio late).</p>
+  </div>
+</div>
+<p class="post-only">The p95 column is the absolute offset. The browsers also report their own estimate through <code>estimatedPlayoutTimestamp</code>. In the bandwidth runs (fault phase, median of 3) that estimate put audio behind video by 74 ms for S2 and 108 ms for fixed 720p, against about 15 ms in the clean phases. Those numbers are Chrome's estimate; the table above is measured at the output.</p>
+<div class="notes"><ul>
+<li>About 1 minute.</li>
+<li>Audio and video have separate RTP clocks, 48 kHz and 90 kHz, that start at random values. Each RTCP sender report pairs an RTP timestamp with the sender's wall clock, so every frame and every sample maps to sender time.</li>
+<li>Both streams play sender time t at our time t plus the larger of the two buffer delays. Until both sender reports arrive, each stream plays on its own clock.</li>
+<li>The sender flashes a square and beeps at 1 kHz for the first 100 ms of each second. The receiver times both on what it plays. The beep detector is a Goertzel filter at 1 kHz.</li>
+<li>Class 13 showed the McGurk effect: what we see changes what we hear, so sync matters. BT.1359 puts the noticeable point at 45 ms audio early or 125 ms audio late, and the acceptable limit at 90 ms early or 185 ms late. Our worst p95 is 53 ms.</li>
+<li>Chrome's own estimate in the bandwidth fault, median: S0 -108, S1 -138, S2 -74, S3 -70 ms, against about -15 ms clean. Negative means audio plays the older instant.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class="on"></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">14 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Course" data-who="Chris">
+<p class="kicker"><span class="num">15</span><span class="part">Course</span><span class="who">Chris</span></p>
+
+<h2>Course concepts in this project</h2>
+<div class="body">
+  <div class="table-scroll">
+  <table class="concepts">
+    <thead><tr><th>concept</th><th>lecture</th><th class="n">slide</th></tr></thead>
+    <tbody>
+      <tr><td>RTP over UDP for real-time media</td><td>11/11</td><td class="n">3</td></tr>
+      <tr><td>DASH: highest rate the bandwidth allows</td><td>11/11</td><td class="n">4, 7, 9</td></tr>
+      <tr><td>Rate control with a max bitrate</td><td>Class 10</td><td class="n">4</td></tr>
+      <tr><td>Congestion control</td><td>11/11</td><td class="n">5, 10</td></tr>
+      <tr><td>QoS: bandwidth, delay, jitter, loss</td><td>Class 1</td><td class="n">8, 11</td></tr>
+      <tr><td>Playout buffer: delay vs smoothness</td><td>11/11</td><td class="n">12, 13</td></tr>
+      <tr><td>A/V sync, McGurk effect</td><td>Class 13</td><td class="n">14</td></tr>
+      <tr><td>PSNR (SSIM not done)</td><td>Class 9, 10</td><td class="n">9</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+<div class="notes"><ul>
+<li>About 40 seconds. Read down the table quickly; each row was named on its slide.</li>
+<li>The 11/11 lecture summed up streaming as encoding, plus DASH, plus playout buffering. Our call has all three in real time: the encoder cap, the ladder, and Caleb's buffer.</li>
+<li>Some of what we used was not in the lectures: RTCP reports, NACK and PLI, and Chrome's congestion control. We named them where they came up.</li>
+<li>We measured QoS and objective quality. We did not run a viewer study, so we have no subjective scores.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:2"><b>Chris</b><span class="tk"><i class="on"></i><i class=""></i></span></span></span><span class="count">15 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Conclusions" data-who="Chris">
+<p class="kicker"><span class="num">16</span><span class="part">Conclusions</span><span class="who">Chris</span></p>
+
+<h2>Stepping down early beat holding 720p and beat Chrome alone</h2>
+<div class="body">
+  <div class="stats">
+    <div class="stat"><b class="acc">27.3 vs 14.6 fps</b><span>under the cap, our ladder vs fixed 720p</span></div>
+    <div class="stat"><b>+100 ms</b><span>buffer delay that absorbed 30 ms of jitter</span></div>
+  </div>
+  <ul class="points plain">
+    <li>Limits: one laptop, 1 to 3 runs per test, PSNR on the test pattern only</li>
+    <li>Next: a 180p rung, SSIM, more fault types, real Wi-Fi</li>
+  </ul>
+  <p class="closing">github.com/chrisdeso/rtpscope. Questions?</p>
+</div>
+<p class="post-only">PSNR-lite compares the colour bars at 320x180 in RGB, so it mostly tracks resolution and misses freezes; we did not compute SSIM or PSNR on luma. The fault table rests on one scenario and 3 drops. Bandwidth tests have 3 runs per strategy; delay, jitter, loss and the receiver tests have one, all on one laptop over loopback. Headless runs use Chrome's fake microphone, and latency in browser runs is Chrome's estimate.</p>
+<div class="notes"><ul>
+<li>About 40 seconds, then questions.</li>
+<li>Reacting in 2 seconds on Chrome's own estimate beat holding 720p: 27.3 against 14.6 fps, 6 against 16 freezes, p95 latency 0.49 against 3.5 seconds. It also beat leaving the choice to Chrome.</li>
+<li>Chrome's estimator reads added delay as lost bandwidth. That made our RTT rule redundant and fooled the fault table.</li>
+<li>Limits: PSNR-lite compares the colour bars at 320x180 in RGB, so it mostly tracks resolution and misses freezes. No SSIM, no PSNR on luma. The fault table has one scenario and 3 drops. Bandwidth has 3 runs per strategy, the rest one run, all on one laptop over loopback. Clean latency varied across days, so absolute latency is for this laptop only.</li>
+<li>Next: maintain-resolution with a 180p rung, SSIM on luma, CPU-load faults, NACK and PLI counts, real Wi-Fi traces.</li>
+<li>Backup answers. Why fast down, slow up: a wrong climb costs a freeze and another step down. Why 720, 480, 360: a 720p source and constant bits per pixel. Why 180p shows up: Chrome scales below our bottom rung by itself.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class="on"></i></span></span></span><span class="count">16 / 16</span></footer>
+</section>
+
+<section class="post-only appendix" id="who">
+<h2>Who did what</h2>
+<div class="table-scroll">
+<table>
+<thead><tr><th>who</th><th>what</th></tr></thead>
+<tbody>
+<tr><td>Chris</td><td>Repo scaffold and CI. Call v1: aiohttp signaling server, browser client (mesh, test pattern, mic and camera), coturn TURN with HMAC logins, VPS deploy scripts. H1 adaptation: S0 to S3, the ladder and <code>decide()</code> with tests, stats CSV logging, PSNR-lite, the no-sudo eval harness and analysis. Integration: merged the testbed, ported the receiver and pattern, the jitter profile, the receiver A/V runs, aggregation, figures, final eval runs.</td></tr>
+<tr><td>Harrison</td><td>Testbed v1: netem fake network and scenarios, getStats logger with both sides in one CSV, headless Chrome runner, tests. Testbed analysis: fault table with blame, evidence and a check against the injected condition, timeline plots, per-step summary.</td></tr>
+<tr><td>Caleb</td><td>Python receiver that joins a call room, with its own jitter buffer (adaptive playout delay). A/V lip sync from RTCP sender reports. Test pattern markers (barcode, flash, beep) and the receiver side that measures end-to-end delay and A/V offset, with tests.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">From <code>CONTRIBUTIONS.md</code> in the repo.</p>
+</section>
+
+<section class="post-only appendix" id="sources">
+<h2>Sources</h2>
+<p>Paths are in the <a href="https://github.com/chrisdeso/rtpscope">rtpscope repo</a> unless marked. Files under <code>runs/</code> are the raw per-run CSVs on the laptop that made them; that folder is gitignored, and <code>results/</code> holds the committed summaries. The charts on this page are redrawn from these files. Runs were made at commit <code>d7b475f</code>; <code>adapt.js</code> is unchanged between that commit and the one the replay copies. The same table is in <a href="SOURCES.md">SOURCES.md</a> next to this page.</p>
+<div class="table-scroll">
+<table class="src">
+<thead><tr><th>number</th><th>file</th></tr></thead>
+<tbody>
+<tr><td>Ladder 720p/480p/360p, 1.2/0.6/0.3 Mb/s, scale 1/1.5/2; 0.9, 1.1, 5 %, 5 ticks, 40 ticks, 60 ms</td><td><code>src/rtpscope/call/static/adapt.js</code> (LADDER, TUNING)</td></tr>
+<tr><td>Room cap of 10 people (MAX_PEERS), TURN login 12 h, HMAC-SHA1; mic and camera start off unless the link has mic=on or cam=on</td><td><code>src/rtpscope/call/server.py</code>, <code>src/rtpscope/call/static/call.js</code> (rtpscope commit <code>f6aefd9</code>)</td></tr>
+<tr><td>Bits per pixel 0.043 to 0.049</td><td>course folder <code>AUDIT_2026-12-01.md</code> section 2a</td></tr>
+<tr><td>17 node tests</td><td><code>tests/adapt.test.mjs</code> (12), <code>tests/hud.test.mjs</code> (2), <code>tests/pattern.test.mjs</code> (3)</td></tr>
+<tr><td>Title trace, replay data, 126/126 ticks match, 2211 -> 253 kbit/s, steps at 47.8 s and 48.5 s, climbs at 85, 96, 108 s</td><td><code>runs/final-bw-1/S2/S2.csv</code>, <code>runs/final-bw-1/S2/faults.csv</code>; S0 fps from <code>runs/final-bw-1/S0/S0.csv</code></td></tr>
+<tr><td>Run length 125 s, fault 45 to 75 s; profiles tbf 500 kbit, delay 40 -> 240 ms, 40 ms with 30 ms jitter, 8 % loss</td><td><code>scripts/run_eval.py</code> (PROFILES), <code>results/README.md</code></td></tr>
+<tr><td>Bandwidth fault fps 14.6/22.4/27.3/27.0, freezes 16/9/6/4, p95 latency 3543/3539/486/491 ms, PSNR-lite 38.5/36.3/28.3/28.4, ranges, step-down 2.0 vs 8.5 s, back to 720p 35.5 vs 48.5 s, before-fault 30 fps</td><td><code>results/bw-n3.md</code></td></tr>
+<tr><td>Pre-fault PSNR 38.5 vs 36.0 dB, 540p baseline caveat</td><td><code>results/bw-n3.md</code>; course folder <code>AUDIT_2026-12-01.md</code> section 3c item 6</td></tr>
+<tr><td>Delay, jitter, loss S2 vs S3 fps, freezes, step-down 0.6 s, RTCP loss 12.8 % and 13.8 %</td><td><code>results/delay/summary.md</code>, <code>results/jitter/summary.md</code>, <code>results/loss/summary.md</code></td></tr>
+<tr><td>Testbed estimate 2247 -> 373 kbit/s, RTT 1 -> 330 ms, jitter buffer 37 -> 245 ms, 0/3, 1x1 matrix, scenario steps</td><td><code>results/testbed-delay-jitter/faults.md</code>; chart from <code>runs/harrison/20261129-125307-delay-jitter/timeline.csv</code> and <code>network.csv</code></td></tr>
+<tr><td>Blame thresholds and cause order</td><td><code>src/rtpscope/testbed/analyze.py</code> (THRESHOLDS, CAUSES)</td></tr>
+<tr><td>Buffer rule: 10 s window, p95, 10 ms margin, 20 ms to 1 s, 1 %/s decay</td><td><code>src/rtpscope/receiver/buffer.py</code>, <code>src/rtpscope/receiver/player.py</code> (PlayoutConfig)</td></tr>
+<tr><td>Target 20 -> 141 ms, e2e 114/116 -> 214/222 ms (+100 ms at the median), 11 late frames, after 299 ms; A/V +3, +11 ms, p95 21, 53 ms</td><td><code>results/rx-jitter/summary.md</code>; chart from <code>runs/final-rx-jitter/S2/rx.csv</code></td></tr>
+<tr><td>Loss 616/1196 ms, target 442 ms, 58 late, 12.3 s concealed, A/V +1, p95 51 ms</td><td><code>results/rx-loss/summary.md</code></td></tr>
+<tr><td>Cap 122/123 ms, A/V +11, p95 33 ms; REMB about 240 kb/s</td><td><code>results/rx-bw/summary.md</code>, <code>results/README.md</code></td></tr>
+<tr><td>Browser A/V estimate -74, -108, -138, -70 ms, clean about -15 ms</td><td><code>results/bw-n3.md</code> (A/V p50 column)</td></tr>
+<tr><td>BT.1359 thresholds 45/125 ms detectable, 90/185 ms acceptable</td><td>course folder <code>AUDIT_2026-12-01.md</code> section 2b, G4</td></tr>
+<tr><td>Flash and beep: 1 kHz, 100 ms each second; barcode 42 data bits + CRC-8</td><td><code>src/rtpscope/call/static/pattern.js</code>, <code>src/rtpscope/receiver/pattern.py</code></td></tr>
+<tr><td>Kurose and Ross playout rule (mean + 4 x deviation); clean latency varied across days</td><td>course folder <code>AUDIT_2026-12-01.md</code> section 2b G5 and section 4 R6</td></tr>
+<tr><td>PSNR-lite 320x180, RGB, bar rows</td><td><code>src/rtpscope/call/static/quality.js</code></td></tr>
+<tr><td>Course concepts per slide: RTP over UDP, DASH, playout buffering and delay, congestion control (11/11); rate control with maxrate, PSNR and SSIM (Class 10); PSNR (Class 9); QoS (Class 1); McGurk effect (Class 13)</td><td>course folder <code>Lectures/2026-11-11-multimedia-class.pdf</code>, <code>Class01_MM.pdf</code>, <code>Class09_MM.pdf</code>, <code>Class10_MM.pdf</code>, <code>Class13_MM.pdf</code>; <code>AUDIT_2026-12-01.md</code> section 2a</td></tr>
+<tr><td>Who did what</td><td><code>CONTRIBUTIONS.md</code></td></tr>
+<tr><td>Join link on the title and demo slides: <code>https://call.chrisdeso.com/?room=talk</code>, QR drawn offline with segno 1.6.6 (error correction M, 4-module quiet zone)</td><td><code>src/rtpscope/call/static/call.js</code> (room and strategy parameters)</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</article>
+</main>
+<footer class="site-footer">
+  <span>&copy; 2026 Chris de Sousa</span>
+  <span><a href="https://github.com/chrisdeso">github</a> &middot; <a href="/blog/feed.xml">rss</a></span>
+</footer>
+</div>
+
+<div class="slide-ui">
+  <div class="slide-toolbar" role="toolbar" aria-label="Presentation controls">
+    <button type="button" data-act="prev" aria-label="Previous slide" title="Previous"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" data-act="next" aria-label="Next slide" title="Next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" data-act="notes" aria-label="Notes" title="Notes (N)"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 10h14M5 15h9"/></svg></button>
+    <button type="button" data-act="fs" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" data-act="exit" aria-label="Exit presentation" title="Exit (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="slide-help">arrows move / N notes / S speaker / F full screen / T theme / A replay / Esc exit</div>
+  <div class="slide-notes" hidden></div>
+</div>
+
+<script>
+var REPLAY = {"cols":["t","est","rtt","loss","send","sfps","sh","rh","rfps","frz","psnr","lat","rung","reason","s0fps","s0frz","arh","arfps","alat","apsnr","ajit","ajb","aav"],"fault":[45.5,75.5],"rows":[[0.0,2210818,1.0,0.0,null,31,180,180,31,0,27.2,0,0,"ok",30,0,180,31,0,27.1,1,null,null],[1.0,2210818,1.0,0.0,170,29,180,180,29,0,27.1,3,0,"ok",30,0,180,31,2,27.1,0,1,null],[2.0,2210818,1.0,0.0,209,30,180,180,30,0,27.1,5,0,"ok",30,0,180,30,5,27.1,0,4,null],[3.0,2210818,1.0,0.0,167,30,180,180,30,0,27.1,1,0,"ok",30,0,180,29,1,27.1,0,1,null],[4.0,2210818,1.0,0.0,169,29,180,180,30,0,27.1,2,0,"ok",30,0,180,31,1,27.1,0,0,null],[5.0,2210818,1.0,0.0,167,30,180,180,30,0,27.1,7,0,"ok",30,0,180,30,5,27.1,0,5,null],[6.0,2210818,1.0,0.0,309,30,270,270,30,0,29.2,1,0,"ok",30,0,270,29,3,29.2,0,2,null],[7.0,2210818,1.0,0.0,369,29,270,270,30,0,29.2,1,0,"ok",30,0,270,30,2,29.2,0,2,null],[8.0,2210818,1.0,0.0,369,30,360,360,30,0,38.4,4,0,"ok",30,0,360,30,4,38.4,0,3,-64],[9.0,2210818,1.0,0.0,364,30,360,360,30,0,38.4,8,0,"ok",30,0,360,29,8,38.4,0,7,-65],[10.0,2210818,1.0,0.0,378,30,360,360,31,0,38.4,1,0,"ok",30,0,360,30,1,38.4,0,1,-66],[11.0,2210818,1.0,0.0,363,29,360,360,29,0,38.4,1,0,"ok",29,0,360,31,2,38.4,0,1,-69],[12.0,2210818,1.0,0.0,554,30,540,540,30,0,35.5,10,0,"ok",29,0,540,30,5,35.5,1,4,-61],[13.0,2210818,1.0,0.0,683,30,540,540,30,0,35.5,19,0,"ok",31,0,540,29,10,35.5,0,10,-61],[14.0,2210818,1.0,0.0,612,29,540,540,29,0,35.5,20,0,"ok",29,0,540,30,19,35.5,0,18,-46],[15.0,2210818,1.0,0.0,632,30,540,540,31,0,35.5,16,0,"ok",30,0,540,31,11,35.5,0,11,-47],[16.0,2210818,1.0,0.0,617,30,540,540,30,0,35.5,19,0,"ok",30,0,540,29,14,35.5,0,14,-46],[17.0,2210818,1.0,0.0,632,29,540,540,29,0,35.5,30,0,"ok",29,0,540,30,26,35.5,0,26,-31],[18.0,2210818,1.0,0.0,701,30,540,540,30,0,35.5,40,0,"ok",31,0,540,30,33,35.5,1,32,-30],[19.0,2210818,1.0,0.0,652,30,540,540,30,0,35.5,47,0,"ok",30,0,540,30,41,35.5,0,41,-35],[20.0,2210818,1.0,0.0,644,29,540,540,31,0,35.5,40,0,"ok",29,0,540,30,25,35.5,0,24,-37],[21.0,2210818,1.0,0.0,636,30,540,540,29,0,35.5,38,0,"ok",31,0,540,30,47,35.5,0,46,-22],[22.0,2210818,1.0,0.0,631,30,540,540,30,0,35.5,38,0,"ok",30,0,540,29,44,35.5,0,43,-23],[23.0,2210818,1.0,0.0,736,30,540,540,30,0,35.5,51,0,"ok",30,0,540,30,43,35.5,0,42,-21],[24.0,2210818,1.0,0.0,564,29,720,720,29,0,37.9,54,0,"ok",30,0,720,30,53,38.0,1,53,-24],[25.0,2210818,1.0,0.0,827,30,720,720,31,0,38.5,50,0,"ok",29,0,720,30,44,38.5,1,43,-24],[26.0,2210818,1.0,0.0,723,30,720,720,30,0,38.5,53,0,"ok",30,0,720,29,44,38.5,0,44,-25],[27.0,2210818,1.0,0.0,711,29,720,720,29,0,38.5,53,0,"ok",29,0,720,29,52,38.5,0,52,-24],[28.0,2210818,1.0,0.0,766,30,720,720,31,0,38.5,54,0,"ok",30,0,720,30,60,38.5,0,59,-5],[29.0,2210818,1.0,0.0,720,30,720,720,30,0,38.5,50,0,"ok",30,0,720,30,63,38.5,0,62,-2],[30.0,2210818,1.0,0.0,704,29,720,720,29,0,38.5,55,0,"ok",30,0,720,30,58,38.5,0,58,-4],[31.0,2210818,1.0,0.0,697,30,720,720,31,0,38.5,62,0,"ok",30,0,720,30,58,38.5,0,57,-2],[32.0,2210818,1.0,0.0,688,30,720,720,30,0,38.5,48,0,"ok",30,0,720,30,74,38.5,0,74,-4],[33.0,2210818,1.0,0.0,710,30,720,720,30,0,38.5,57,0,"ok",31,0,720,30,54,38.5,0,54,-7],[34.0,2210818,1.0,0.0,737,29,720,720,29,0,38.5,60,0,"ok",29,0,720,30,63,38.5,0,63,-7],[35.0,2210818,1.0,0.0,720,30,720,720,31,0,38.5,51,0,"ok",30,0,720,30,69,38.5,0,69,-7],[36.0,2210818,1.0,0.0,697,30,720,720,30,0,38.5,54,0,"ok",31,0,720,30,60,38.5,0,60,-6],[37.0,2210818,1.1,0.0,697,29,720,720,29,0,38.5,59,0,"ok",29,0,720,30,59,38.5,0,58,-6],[38.0,2210818,1.0,0.0,699,30,720,720,31,0,38.5,52,0,"ok",30,0,720,30,68,38.5,0,68,-8],[39.0,2210818,1.0,0.0,761,30,720,720,30,0,38.5,52,0,"ok",30,0,720,30,65,38.5,0,65,-8],[40.0,2210818,1.0,0.0,686,29,720,720,29,0,38.5,56,0,"ok",30,0,720,30,59,38.5,0,58,-9],[41.0,2210818,1.0,0.0,700,30,720,720,31,0,38.5,55,0,"ok",30,0,720,30,66,38.5,0,66,-7],[42.0,2210818,1.0,0.0,697,30,720,720,30,0,38.5,48,0,"ok",30,0,720,30,72,38.5,0,71,-5],[43.0,2210818,1.0,0.0,690,30,720,720,30,0,38.5,58,0,"ok",31,0,720,29,54,38.5,0,54,-4],[44.0,2210818,1.0,0.0,774,29,720,720,29,0,38.5,57,0,"ok",29,0,720,30,63,38.5,0,63,-4],[45.0,2210818,1.0,0.0,709,30,720,720,31,0,38.5,48,0,"ok",29,0,720,30,68,38.5,1,68,-2],[46.5,2210818,1.0,0.0,713,30,720,null,null,null,null,null,0,"ok",null,null,720,21,54,38.5,9,54,148],[47.8,252645,883.4,0.0,436,17,720,180,1,1,25.5,409,1,"bandwidth low",3,1,720,1,489,38.5,12,47,193],[48.5,224444,827.0,0.0,187,13,180,135,28,2,25.3,349,2,"bandwidth low",null,1,720,null,413,38.5,12,null,193],[49.2,237449,815.2,0.496,148,26,135,135,28,2,25.3,349,2,"bandwidth low (already lowest)",null,1,720,null,408,38.5,12,null,193],[50.0,257595,407.4,0.0,85,17,180,180,25,2,26.0,349,2,"bandwidth low (already lowest)",null,2,135,70,204,23.8,38,1,1209],[51.0,257595,1.0,0.0,82,30,180,180,29,2,26.8,72,2,"bandwidth low (already lowest)",3,3,180,29,1,25.7,910,0,310],[52.0,257596,1.0,0.0,106,30,180,180,29,2,27.0,114,2,"bandwidth low (already lowest)",3,4,180,35,1,26.7,472,1,-171],[53.0,187851,24.3,0.0,140,30,180,180,28,2,27.1,180,2,"bandwidth low (already lowest)",null,4,180,44,13,26.7,46,0,-591],[54.0,213220,1.0,0.0,137,30,180,180,28,2,27.1,223,2,"bandwidth low (already lowest)",40,7,180,30,2,26.8,8,1,-593],[55.0,246148,1.0,0.0,99,30,180,180,29,2,27.1,273,2,"bandwidth low (already lowest)",4,10,180,29,8,26.9,1,8,-551],[56.0,247318,1.0,0.0,112,31,180,180,30,2,27.1,295,2,"bandwidth low (already lowest)",5,11,180,29,41,27.0,0,40,-487],[57.0,282602,1.0,0.0,141,29,180,180,28,2,27.1,322,2,"holding (no headroom)",5,12,180,29,96,27.1,0,96,-428],[58.0,313209,1.0,0.0,179,30,180,180,30,2,27.1,342,2,"holding (no headroom)",7,12,180,28,164,27.2,1,163,-373],[59.0,196218,34.5,0.0,170,30,180,180,29,2,27.1,376,2,"bandwidth low (already lowest)",14,12,180,28,193,27.2,7,176,-333],[60.0,211744,17.5,0.0,164,29,180,180,30,2,27.1,304,2,"bandwidth low (already lowest)",14,12,180,29,202,27.2,31,193,-293],[61.0,189373,1.0,0.0,98,30,180,180,30,2,27.1,309,2,"bandwidth low (already lowest)",19,12,180,30,245,27.1,6,244,-254],[62.0,220874,1.0,0.0,91,30,180,180,30,2,27.1,386,2,"bandwidth low (already lowest)",25,12,180,28,309,27.1,1,309,-219],[63.0,252366,1.0,0.0,110,29,180,180,30,2,27.1,409,2,"bandwidth low (already lowest)",11,12,180,29,345,27.1,0,345,-138],[64.0,282959,1.0,0.0,132,30,180,180,29,2,27.1,402,2,"holding (no headroom)",8,13,180,30,362,27.1,0,362,-96],[65.0,201718,1.0,0.0,194,30,180,180,30,2,27.1,414,2,"bandwidth low (already lowest)",11,13,180,30,370,27.2,2,369,-102],[66.0,200615,37.0,0.0,141,30,180,180,30,2,27.1,408,2,"bandwidth low (already lowest)",12,13,180,29,381,27.2,1,362,-74],[67.0,226442,37.1,0.0,136,29,180,180,29,2,27.1,424,2,"bandwidth low (already lowest)",17,13,180,30,408,27.2,0,390,-71],[68.0,255176,1.0,0.0,134,30,180,180,31,2,27.1,433,2,"bandwidth low (already lowest)",26,13,180,30,396,27.2,0,395,-58],[69.0,297654,1.0,0.0,147,30,180,180,30,2,27.1,418,2,"holding (no headroom)",20,13,180,29,409,27.2,0,409,-53],[70.0,321524,1.0,0.0,160,29,270,270,29,2,26.9,426,2,"holding (no headroom)",12,13,180,30,414,27.2,0,413,11],[71.0,192637,1.0,0.0,183,30,270,270,31,2,28.9,395,2,"bandwidth low (already lowest)",23,13,180,30,428,27.2,3,427,68],[72.0,202892,19.9,0.0,134,30,270,270,30,2,29.0,411,2,"bandwidth low (already lowest)",10,13,180,30,397,27.2,1,387,122],[73.0,242072,1.0,0.0,156,29,270,270,32,2,29.0,369,2,"bandwidth low (already lowest)",12,13,180,31,391,27.2,0,391,132],[74.0,282346,1.0,0.0,176,30,270,270,29,2,29.0,370,2,"holding (no headroom)",13,13,270,31,398,27.2,1,397,147],[75.0,311305,1.0,0.0,180,29,270,270,30,2,29.1,346,2,"holding (no headroom)",19,13,270,30,359,29.0,1,358,178],[76.0,188038,54.3,0.496,170,30,270,270,31,2,29.1,271,2,"bandwidth low (already lowest)",23,13,270,29,339,29.1,3,311,163],[77.0,215025,1.0,0.0,151,29,270,270,30,2,29.1,110,2,"bandwidth low (already lowest)",27,13,270,31,321,29.0,0,321,140],[78.0,248233,1.0,0.0,124,30,270,270,31,2,29.1,283,2,"bandwidth low (already lowest)",28,13,270,31,301,29.0,0,300,161],[79.0,294039,1.0,0.0,151,31,270,270,31,2,29.1,264,2,"holding (no headroom)",31,13,270,30,282,29.1,0,281,141],[80.0,315998,1.0,0.0,168,29,270,270,29,2,29.1,263,2,"holding (no headroom)",29,13,270,29,288,29.1,0,288,144],[81.0,344647,1.0,0.0,219,29,270,270,30,2,29.1,248,2,"holding (1/5 good)",31,13,270,31,262,29.1,0,262,114],[82.0,368646,1.0,0.0,221,30,270,270,30,2,29.1,249,2,"holding (2/5 good)",30,13,270,30,261,29.1,0,261,115],[83.0,400051,1.0,0.0,273,29,270,270,30,2,29.2,229,2,"holding (3/5 good)",31,13,270,31,240,29.1,0,240,93],[84.0,427924,1.0,0.0,239,29,270,270,29,2,29.2,229,2,"holding (4/5 good)",30,13,270,30,234,29.2,0,233,95],[85.0,442580,1.0,0.0,242,30,270,270,31,2,29.2,214,1,"climbing",30,13,270,30,214,29.2,0,214,79],[86.0,480691,1.0,0.0,267,30,360,360,30,2,36.7,216,2,"bandwidth low",31,13,360,30,221,36.6,0,220,78],[87.0,487679,1.0,0.0,190,29,270,270,29,2,28.9,225,2,"holding (1/10 good)",29,13,270,31,221,29.0,0,221,75],[88.0,487679,1.0,0.0,249,30,270,270,31,2,29.2,200,2,"holding (2/10 good)",30,13,270,29,198,29.2,0,197,75],[89.0,522493,1.0,0.0,322,31,270,270,31,2,29.2,203,2,"holding (3/10 good)",30,13,270,29,207,29.2,0,207,77],[90.0,556220,1.0,0.0,306,29,270,270,29,2,29.2,198,2,"holding (4/10 good)",31,13,270,31,201,29.2,0,201,75],[91.0,567034,1.0,0.0,269,29,270,270,29,2,29.2,202,2,"holding (5/10 good)",30,13,270,31,181,29.2,0,180,56],[92.0,590486,1.0,0.0,260,29,270,270,30,2,29.2,215,2,"holding (6/10 good)",31,13,270,29,182,29.2,0,182,58],[93.0,590486,1.0,0.0,267,29,270,270,29,2,29.2,193,2,"holding (7/10 good)",29,13,270,30,186,29.2,0,186,59],[94.0,590486,1.0,0.0,291,30,270,270,31,2,29.2,194,2,"holding (8/10 good)",31,13,270,31,195,29.2,0,195,46],[95.0,590486,1.0,0.0,307,30,270,270,30,2,29.2,181,2,"holding (9/10 good)",30,13,270,29,163,29.2,0,163,43],[96.0,598278,1.0,0.0,287,29,360,360,30,2,30.0,189,1,"climbing",30,13,270,30,173,29.2,0,172,43],[97.0,598278,1.0,0.0,308,30,480,480,30,2,33.6,186,1,"holding (no headroom)",30,13,360,30,164,38.0,0,164,43],[98.0,630772,1.0,0.0,440,30,480,480,30,2,34.1,161,1,"holding (no headroom)",30,13,480,30,173,30.1,1,173,46],[99.0,687828,1.0,0.0,538,30,480,480,31,2,34.2,185,1,"holding (1/10 good)",30,13,480,29,175,34.2,0,175,71],[100.0,735749,1.0,0.0,577,29,480,480,29,2,34.2,164,1,"holding (2/10 good)",31,13,480,31,171,34.2,0,170,72],[101.0,798428,1.0,0.0,618,30,480,480,30,2,34.2,166,1,"holding (3/10 good)",30,13,480,31,154,34.2,0,153,52],[102.0,854059,1.0,0.0,520,30,480,480,30,2,34.2,182,1,"holding (4/10 good)",30,13,480,29,147,34.2,0,146,53],[103.0,905059,1.0,0.0,513,29,480,480,30,2,34.2,165,1,"holding (5/10 good)",30,13,480,30,156,34.2,0,155,51],[104.0,940850,1.0,0.0,556,30,480,480,30,2,34.2,166,1,"holding (6/10 good)",29,13,480,31,159,34.2,0,159,54],[105.0,1014346,1.0,0.0,577,30,480,480,30,2,34.2,175,1,"holding (7/10 good)",32,13,480,29,144,34.2,0,144,51],[106.0,1040104,1.0,0.0,586,29,480,480,31,2,34.2,162,1,"holding (8/10 good)",29,13,480,30,149,34.2,0,149,51],[107.0,1057792,1.0,0.0,639,30,480,480,30,2,34.2,158,1,"holding (9/10 good)",30,13,480,30,162,34.2,0,161,50],[108.0,1120648,1.0,0.0,604,30,480,480,30,2,34.2,145,0,"climbing",30,13,480,30,147,34.2,0,146,51],[109.0,2775152,1.0,0.0,823,30,720,720,30,2,38.2,146,0,"ok",30,13,480,30,149,34.2,0,148,52],[110.0,2775152,1.0,0.0,801,29,720,720,30,2,38.5,152,0,"ok",30,13,720,30,146,37.9,2,145,49],[111.0,2775152,1.0,0.0,743,30,720,720,30,2,38.5,140,0,"ok",30,13,720,31,140,38.5,0,139,34],[112.0,2775152,1.0,0.0,722,30,720,720,30,2,38.5,150,0,"ok",30,13,720,29,134,38.5,0,133,34],[113.0,2775152,1.0,0.0,762,29,720,720,29,2,38.5,157,0,"ok",30,13,720,31,128,38.5,0,127,35],[114.0,2775152,1.0,0.0,725,30,720,720,31,2,38.5,140,0,"ok",30,13,720,30,132,38.5,0,132,33],[115.0,2775152,1.0,0.0,706,30,720,720,30,2,38.5,138,0,"ok",30,13,720,29,133,38.5,0,133,34],[116.0,2775152,1.0,0.0,694,29,720,720,30,2,38.5,127,0,"ok",30,13,720,31,128,38.5,0,128,36],[117.0,2775152,1.0,0.0,702,30,720,720,31,2,38.5,124,0,"ok",31,13,720,30,130,38.5,0,130,38],[118.0,2775152,1.0,0.0,795,30,720,720,30,2,38.5,114,0,"ok",30,13,720,29,142,38.5,0,141,39],[119.0,2775152,1.0,0.0,687,30,720,720,30,2,38.5,122,0,"ok",30,13,720,31,133,38.5,0,133,41],[120.0,2775152,1.0,0.0,704,29,720,720,30,2,38.5,118,0,"ok",30,13,720,30,127,38.5,0,127,39],[121.0,2775152,1.0,0.0,701,30,720,720,30,2,38.5,108,0,"ok",30,13,720,30,137,38.5,0,136,40],[122.0,2775152,1.0,0.0,696,30,720,720,30,2,38.5,119,0,"ok",30,13,720,30,137,38.5,0,137,39],[123.0,2775152,1.0,0.0,748,29,720,720,29,2,38.5,120,0,"ok",29,13,720,30,124,38.5,0,124,40],[124.0,2775152,1.0,0.0,734,30,720,720,31,2,38.6,115,0,"ok",32,13,720,30,132,38.5,1,131,40],[125.0,2775152,1.0,0.0,699,30,720,720,29,2,38.6,115,0,"ok",29,13,720,29,141,38.5,0,141,38]]};
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var prose = document.querySelector(".prose");
+  var slides = Array.prototype.slice.call(prose.querySelectorAll(":scope > section.slide"));
+  var idx = 0, step = 0, presenting = false, speaker = null, startTime = null, idleTimer = null;
+  var ui = document.querySelector(".slide-ui");
+  var notesEl = ui.querySelector(".slide-notes");
+  var toolbar = ui.querySelector(".slide-toolbar");
+  var presentBtn = document.getElementById("present-btn");
+  var notesBtn = document.getElementById("notes-btn");
+  var hooks = [];
+
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function isDark() {
+    var t = root.getAttribute("data-theme");
+    return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function toggleTheme() {
+    var t = isDark() ? "light" : "dark";
+    root.setAttribute("data-theme", t);
+    store("rtpscope-talk-theme", t);
+  }
+  document.getElementById("theme-btn").addEventListener("click", toggleTheme);
+  notesBtn.addEventListener("click", function () {
+    var on = document.body.classList.toggle("show-notes");
+    notesBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  var fsOk = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+  function requestFs() {
+    try { var r = root.requestFullscreen ? root.requestFullscreen() : root.webkitRequestFullscreen(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+  }
+  function exitFs() {
+    try { var r = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+  }
+  function toggleFs() { if (fsEl()) exitFs(); else requestFs(); }
+  if (!fsOk) toolbar.querySelector('[data-act="fs"]').hidden = true;
+
+  function scale() {
+    root.style.setProperty("--s", Math.min(window.innerWidth / 1600, window.innerHeight / 900));
+  }
+  function steps(s) { return Array.prototype.slice.call(s.querySelectorAll("[data-step]")); }
+  function maxStep(s) { return steps(s).reduce(function (m, el) { return Math.max(m, +el.getAttribute("data-step")); }, 0); }
+  function notesHtml(s) { var n = s.querySelector(".notes"); return n ? n.innerHTML : "<p>No notes.</p>"; }
+  function title(s) { var h = s.querySelector("h2") || s.querySelector(".wordmark"); return h ? h.textContent : ""; }
+  function who(s) { return s.getAttribute("data-who") || ""; }
+
+  function render() {
+    slides.forEach(function (s, i) { s.classList.toggle("current", i === idx); });
+    var s = slides[idx];
+    steps(s).forEach(function (el) { el.classList.toggle("hidden-step", +el.getAttribute("data-step") > step); });
+    notesEl.innerHTML = notesHtml(s);
+    if (history.replaceState) history.replaceState(null, "", location.pathname + location.search + "#slide-" + (idx + 1));
+    hooks.forEach(function (h) { h(s, presenting); });
+    updateSpeaker();
+  }
+  function go(i, atEnd) {
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    step = atEnd ? maxStep(slides[idx]) : 0;
+    render();
+  }
+  function next() { if (step < maxStep(slides[idx])) { step++; render(); } else if (idx < slides.length - 1) go(idx + 1); }
+  function prev() { if (step > 0) { step--; render(); } else if (idx > 0) go(idx - 1, true); }
+  function firstVisible() {
+    for (var i = 0; i < slides.length; i++) if (slides[i].getBoundingClientRect().bottom > 80) return i;
+    return 0;
+  }
+  function enter(i, wantFs) {
+    presenting = true;
+    document.body.classList.add("presenting");
+    presentBtn.setAttribute("aria-pressed", "true");
+    scale();
+    if (!startTime) startTime = Date.now();
+    if (wantFs && fsOk && !fsEl()) requestFs();
+    go(i || 0);
+    showUi();
+  }
+  function exit() {
+    if (!presenting) return;
+    presenting = false;
+    document.body.classList.remove("presenting", "slides-idle");
+    presentBtn.setAttribute("aria-pressed", "false");
+    notesEl.hidden = true;
+    slides.forEach(function (s) { s.classList.remove("current"); });
+    document.querySelectorAll(".hidden-step").forEach(function (el) { el.classList.remove("hidden-step"); });
+    hooks.forEach(function (h) { h(null, false); });
+    if (fsEl()) exitFs();
+    if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+    slides[idx].scrollIntoView();
+    presentBtn.focus({ preventScroll: true });
+  }
+  presentBtn.addEventListener("click", function () { if (presenting) exit(); else enter(firstVisible(), true); });
+
+  function showUi() {
+    if (!presenting) return;
+    document.body.classList.remove("slides-idle");
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { if (!toolbar.contains(document.activeElement)) document.body.classList.add("slides-idle"); }, 2200);
+  }
+  ["mousemove", "pointerdown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, showUi, { passive: true }); });
+  toolbar.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]"); if (!b) return;
+    var act = b.getAttribute("data-act");
+    if (act === "prev") prev(); else if (act === "next") next(); else if (act === "fs") toggleFs();
+    else if (act === "notes") notesEl.hidden = !notesEl.hidden; else if (act === "exit") exit();
+    if (e.detail > 0) b.blur();
+  });
+
+  function openSpeaker() {
+    speaker = window.open("", "rtpscope-speaker", "width=820,height=620");
+    if (!speaker) return;
+    var d = speaker.document;
+    d.open();
+    d.write('<!doctype html><meta charset="utf-8"><title>Speaker notes</title><style>' +
+      'body{font:20px/1.5 system-ui,sans-serif;margin:24px 28px;background:#121311;color:#e8e6df}' +
+      '#bar{display:flex;gap:16px;align-items:baseline;font:14px ui-monospace,monospace;color:#aaa69b}' +
+      '#who{color:#4fd1ae;font-weight:600}#timer{margin-left:auto;font-size:30px;color:#4fd1ae;font-variant-numeric:tabular-nums}' +
+      'h1{font-size:28px;line-height:1.2;margin:10px 0 14px}ul{padding-left:22px}li+li{margin-top:8px}' +
+      '#next{margin-top:24px;padding-top:12px;border-top:1px solid #2c2e2a;color:#aaa69b;font-size:16px}' +
+      'button{font:14px system-ui;background:#1b1d1a;color:#e8e6df;border:1px solid #3d403b;border-radius:6px;padding:6px 12px;margin-right:6px;cursor:pointer}' +
+      '</style><div id="bar"><span id="pos"></span><span id="who"></span><span id="timer">0:00</span></div>' +
+      '<h1 id="ttl"></h1><div id="notes"></div><div id="next"></div>' +
+      '<p><button id="b-prev">Previous</button><button id="b-next">Next</button><button id="b-reset">Reset timer</button></p>');
+    d.close();
+    d.getElementById("b-prev").onclick = function () { prev(); };
+    d.getElementById("b-next").onclick = function () { next(); };
+    d.getElementById("b-reset").onclick = function () { startTime = Date.now(); };
+    d.addEventListener("keydown", onKey);
+    updateSpeaker();
+  }
+  function updateSpeaker() {
+    if (!speaker || speaker.closed) return;
+    var d = speaker.document, s = slides[idx], n = slides[idx + 1];
+    if (!d.getElementById("pos")) return;
+    d.getElementById("pos").textContent = "Slide " + (idx + 1) + " / " + slides.length + (maxStep(s) ? ", step " + step + " of " + maxStep(s) : "");
+    d.getElementById("who").textContent = who(s);
+    d.getElementById("ttl").textContent = title(s);
+    d.getElementById("notes").innerHTML = notesHtml(s);
+    d.getElementById("next").textContent = n ? "Next: " + title(n) + " (" + who(n) + ")" : "Last slide";
+  }
+  setInterval(function () {
+    if (!speaker || speaker.closed || !startTime) return;
+    var el = speaker.document.getElementById("timer"); if (!el) return;
+    var t = Math.floor((Date.now() - startTime) / 1000);
+    el.textContent = Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2);
+  }, 500);
+
+  function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+    var k = e.key;
+    if (k === "F" && e.shiftKey) { e.preventDefault(); if (presenting) exit(); else enter(firstVisible(), true); return; }
+    if (k === "t" || k === "T") { toggleTheme(); return; }
+    if (!presenting) return;
+    if ((k === " " || k === "Enter") && tag === "BUTTON") return;
+    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "ArrowDown") { e.preventDefault(); next(); }
+    else if (k === "ArrowLeft" || k === "PageUp" || k === "ArrowUp") { e.preventDefault(); prev(); }
+    else if (k === "Home") go(0);
+    else if (k === "End") go(slides.length - 1);
+    else if (k === "Escape") exit();
+    else if (k === "n" || k === "N") notesEl.hidden = !notesEl.hidden;
+    else if (k === "s" || k === "S") openSpeaker();
+    else if (k === "f") { if (fsOk) toggleFs(); }
+    else if (k === "a" || k === "A") { var r = slides[idx].querySelector(".replay"); if (r && r._toggle) r._toggle(); }
+  }
+  document.addEventListener("keydown", onKey);
+  document.addEventListener("click", function (e) {
+    if (!presenting || e.button !== 0 || e.defaultPrevented) return;
+    if (e.target.closest("a, button, input, select, textarea, label, iframe, [data-noadvance], .slide-toolbar, .slide-notes")) return;
+    var sel = window.getSelection && window.getSelection();
+    if (sel && !sel.isCollapsed) return;
+    next();
+  });
+  window.addEventListener("resize", scale);
+  document.addEventListener("fullscreenchange", function () { scale(); showUi(); });
+
+  window.rtpTalk = { hooks: hooks, go: go, next: next, prev: prev, enter: enter, exit: exit, slides: slides, state: function () { return { idx: idx, step: step, presenting: presenting }; } };
+
+  (function demo() {
+    var box = document.querySelector(".demo"); if (!box) return;
+    var q = new URLSearchParams(location.search);
+    var base = (q.get("demo") || "https://call.chrisdeso.com").replace(/\/+$/, "");
+    var room = q.get("room") || "talk";
+    var url = /\?/.test(base) ? base : base + "/?room=" + encodeURIComponent(room) + "&strategy=S2&cam=on&mic=on";
+    if (base !== "https://call.chrisdeso.com" || room !== "talk") document.body.classList.add("qr-off");
+    var origin; try { origin = new URL(url).origin; } catch (e) { origin = base; }
+    var frame = box.querySelector("iframe"), stateText = box.querySelector(".state-text");
+    var loadBtn = box.querySelector("[data-demo-load]");
+    box.querySelector("[data-demo-open]").href = url;
+    box.querySelector(".demo-url").textContent = url;
+    var state = "idle";
+    function set(s, text) { state = s; box.setAttribute("data-state", s); stateText.textContent = text; }
+    function load() {
+      if (state === "checking" || state === "live") return;
+      if (location.protocol === "https:" && /^http:/.test(url)) { set("down", "Blocked: an https page cannot frame an http address"); return; }
+      set("checking", "Checking " + origin);
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; fail(); } }, 5000);
+      fetch(origin + "/health", { mode: "no-cors", cache: "no-store" }).then(function () {
+        if (done) return; done = true; clearTimeout(timer);
+        frame.src = url; box.classList.add("live"); set("live", "Live"); loadBtn.textContent = "Reload";
+      }).catch(function () { if (!done) { done = true; clearTimeout(timer); fail(); } });
+    }
+    function fail() {
+      set("down", "No answer from " + origin);
+      box.querySelector(".fb-title").textContent = "The call server is not reachable from this browser";
+      box.querySelector(".fb-text").textContent = "Use the replay on the next slide.";
+      loadBtn.textContent = "Retry";
+    }
+    loadBtn.addEventListener("click", function () {
+      if (state === "live") { frame.src = url; return; }
+      state = "idle"; load();
+    });
+    hooks.push(function (s, on) { if (on && s && s.contains(box)) load(); });
+  })();
+
+  (function replay() {
+    var el = document.querySelector(".replay"); if (!el || !REPLAY) return;
+    var LADDER = [
+      { name: "720p", maxBitrate: 1200000, scaleResolutionDownBy: 1 },
+      { name: "480p", maxBitrate: 600000, scaleResolutionDownBy: 1.5 },
+      { name: "360p", maxBitrate: 300000, scaleResolutionDownBy: 2 }
+    ];
+    var TUNING = { downRatio: 0.9, lossDown: 0.05, upTicks: 5, upRatio: 1.1, maxUpTicks: 40, rttRiseMs: 60 };
+    function initialState() { return { rung: 0, goodTicks: 0, minRtt: null, wait: TUNING.upTicks, sinceUp: Infinity }; }
+    function decide(state, stats, strategy) {
+      if (strategy === "S0") return { state: Object.assign({}, state, { rung: 0 }), rung: 0, reason: "fixed" };
+      if (strategy === "S1") return { state: state, rung: null, reason: "browser decides" };
+      var rung = state.rung;
+      var minRtt = stats.rttMs == null ? state.minRtt : Math.min(state.minRtt == null ? Infinity : state.minRtt, stats.rttMs);
+      var sinceUp = state.sinceUp + 1;
+      var wait = state.wait;
+      var nxt = function (newRung, goodTicks, reason, climbed) {
+        return { state: { rung: newRung, goodTicks: goodTicks, minRtt: minRtt, wait: wait, sinceUp: climbed ? 0 : sinceUp }, rung: newRung, reason: reason };
+      };
+      var last = LADDER.length - 1;
+      var bad = null;
+      if (stats.estimate != null && stats.estimate < LADDER[rung].maxBitrate * TUNING.downRatio) bad = "bandwidth low";
+      else if (stats.loss != null && stats.loss > TUNING.lossDown) bad = "packet loss";
+      else if (strategy === "S3" && stats.rttMs != null && minRtt != null && stats.rttMs > minRtt + TUNING.rttRiseMs) bad = "delay rising";
+      if (bad) {
+        if (sinceUp <= wait) wait = Math.min(wait * 2, TUNING.maxUpTicks);
+        if (rung < last) return nxt(rung + 1, 0, bad);
+        return nxt(rung, 0, bad + " (already lowest)");
+      }
+      if (rung === 0) {
+        if (sinceUp > 2 * TUNING.maxUpTicks) wait = TUNING.upTicks;
+        return nxt(0, 0, "ok");
+      }
+      var headroom = stats.estimate == null || stats.estimate >= LADDER[rung].maxBitrate * TUNING.upRatio;
+      if (!headroom) return nxt(rung, 0, "holding (no headroom)");
+      var goodTicks = state.goodTicks + 1;
+      if (goodTicks >= wait) return nxt(rung - 1, 0, "climbing", true);
+      return nxt(rung, goodTicks, "holding (" + goodTicks + "/" + wait + " good)");
+    }
+    var fmt = function (v, d) { return v == null || v === "" || isNaN(Number(v)) ? "-" : Number(v).toFixed(d || 0); };
+    function hudText(row) {
+      return [
+        row.strategy + " send " + row.rungName + " " + fmt(row.sendBitrate != null ? row.sendBitrate / 1000 : null) + " kb/s " + fmt(row.sendFps) + " fps",
+        "  " + row.reason,
+        "recv " + fmt(row.recvHeight) + "p " + fmt(row.recvFps) + " fps  ~" + fmt(row.latencyMs) + " ms  " + fmt(row.psnr, 1) + " dB",
+        "loss " + fmt(row.loss != null ? row.loss * 100 : null, 1) + "%  jitter " + fmt(row.jitterMs) + " ms  " +
+          "buf " + fmt(row.jitterBufferMs) + " ms  a/v " + fmt(row.avSyncMs) + " ms"
+      ].join("\n");
+    }
+
+    var C = {}; REPLAY.cols.forEach(function (c, i) { C[c] = i; });
+    var rows = REPLAY.rows;
+    var st = initialState(), match = 0;
+    var ticks = rows.map(function (r) {
+      var stats = { estimate: r[C.est], rttMs: r[C.rtt], loss: r[C.loss] };
+      var d = decide(st, stats, "S2"); st = d.state;
+      var ok = d.rung === r[C.rung] && d.reason === r[C.reason];
+      if (ok) match++;
+      return { t: r[0], rung: d.rung, reason: d.reason, ok: ok, r: r };
+    });
+
+    var svg = el.querySelector(".replay-chart"), NS = "http://www.w3.org/2000/svg";
+    var W = 1000, L = 70, R = 24, XMAX = 126;
+    var fx = function (t) { return L + t / XMAX * (W - L - R); };
+    var panels = [
+      { y: 28, h: 150, max: 2500, ticks: [0, 1000, 2000], label: "kbit/s" },
+      { y: 222, h: 90, max: 2, ticks: [], label: "rung" },
+      { y: 352, h: 80, max: 35, ticks: [0, 15, 30], label: "fps at B" }
+    ];
+    function mk(tag, attrs, parent) {
+      var n = document.createElementNS(NS, tag);
+      for (var k in attrs) n.setAttribute(k, attrs[k]);
+      (parent || svg).appendChild(n); return n;
+    }
+    function txt(x, y, s, cls, anchor) { var n = mk("text", { x: x, y: y, class: cls || "", "text-anchor": anchor || "start" }); n.textContent = s; return n; }
+    var f0 = REPLAY.fault[0], f1 = REPLAY.fault[1];
+    panels.forEach(function (p) {
+      mk("rect", { class: "fault", x: fx(f0), y: p.y, width: fx(f1) - fx(f0), height: p.h });
+      p.ticks.forEach(function (v) {
+        var y = p.y + p.h - v / p.max * p.h;
+        mk("line", { class: "grid", x1: L, x2: W - R, y1: y, y2: y });
+        txt(L - 8, y + 5, String(v), "", "end");
+      });
+      txt(L, p.y - 8, p.label, "ttl");
+    });
+    [0, 1, 2].forEach(function (i) {
+      var y = panels[1].y + i / 2 * panels[1].h;
+      mk("line", { class: "grid", x1: L, x2: W - R, y1: y, y2: y });
+      txt(L - 8, y + 5, LADDER[i].name, "", "end");
+    });
+    [0, 25, 50, 75, 100, 125].forEach(function (t) { txt(fx(t), 462, t === 125 ? "125 s" : String(t), "", "middle"); });
+    
+
+    function path(get, p, step) {
+      var d = "", pen = false, prevY = null;
+      ticks.forEach(function (k) {
+        var v = get(k);
+        if (v == null) { pen = false; return; }
+        var y = p.y + p.h - Math.min(v, p.max) / p.max * p.h, x = fx(k.t);
+        if (!pen) { d += "M" + x.toFixed(1) + "," + y.toFixed(1); pen = true; }
+        else if (step) d += "H" + x.toFixed(1) + "V" + y.toFixed(1);
+        else d += "L" + x.toFixed(1) + "," + y.toFixed(1);
+        prevY = y;
+      });
+      return d;
+    }
+    var defs = mk("defs", {});
+    var clip = mk("clipPath", { id: "replay-clip" }, defs);
+    var clipRect = mk("rect", { x: 0, y: 0, width: L, height: 470 }, clip);
+    var dim = mk("g", { opacity: ".28" });
+    var live = mk("g", { "clip-path": "url(#replay-clip)" });
+    function series(g) {
+      mk("path", { class: "ln ghost", d: path(function (k) { return k.r[C.s0fps]; }, panels[2]) }, g);
+      mk("path", { class: "ln", style: "stroke:var(--text-3);stroke-width:2;stroke-dasharray:6 5", d: path(function (k) { return LADDER[k.rung].maxBitrate / 1000; }, panels[0], true) }, g);
+      mk("path", { class: "ln ink", d: path(function (k) { return k.r[C.send]; }, panels[0]) }, g);
+      mk("path", { class: "ln acc", d: path(function (k) { return k.r[C.est] == null ? null : k.r[C.est] / 1000; }, panels[0]) }, g);
+      mk("path", { class: "ln acc", style: "stroke-width:4", d: path(function (k) { return 2 - k.rung; }, { y: panels[1].y, h: panels[1].h, max: 2 }, true).replace(/^/, "") }, g);
+      mk("path", { class: "ln acc", d: path(function (k) { return k.r[C.rfps]; }, panels[2]) }, g);
+    }
+    series(dim); series(live);
+    var ph = mk("line", { class: "ph", x1: L, x2: L, y1: 20, y2: 440 });
+
+    var hud = el.querySelector(".hud"), verdict = el.querySelector(".verdict");
+    var range = el.querySelector("input[type=range]"), tOut = el.querySelector(".t");
+    var playBtn = el.querySelector(".play"), speedSel = el.querySelector("select");
+    var ladderEls = el.querySelectorAll(".side-ladder div");
+    var t = 0, playing = false, last = 0;
+    range.max = String(rows[rows.length - 1][0]);
+    function tickAt(time) {
+      var k = ticks[0];
+      for (var i = 0; i < ticks.length; i++) { if (ticks[i].t <= time + 1e-6) k = ticks[i]; else break; }
+      return k;
+    }
+    function draw() {
+      var k = tickAt(t), r = k.r, x = fx(t);
+      ph.setAttribute("x1", x); ph.setAttribute("x2", x);
+      clipRect.setAttribute("width", x);
+      range.value = t; tOut.textContent = t.toFixed(1) + " s";
+      hud.textContent = hudText({
+        strategy: "S2", rungName: LADDER[k.rung].name, reason: k.reason,
+        sendBitrate: r[C.send] == null ? null : r[C.send] * 1000, sendFps: r[C.sfps],
+        recvHeight: r[C.arh], recvFps: r[C.arfps], latencyMs: r[C.alat], psnr: r[C.apsnr],
+        loss: r[C.loss], jitterMs: r[C.ajit], jitterBufferMs: r[C.ajb], avSyncMs: r[C.aav]
+      });
+      ladderEls.forEach(function (d) { d.classList.toggle("on", +d.getAttribute("data-r") === k.rung); });
+      var cap = t >= f0 && t < f1 ? "cap on" : "no cap";
+      verdict.innerHTML = "t " + k.t.toFixed(1) + " s, " + cap + ". decide() here: rung " + k.rung + ", \"" + k.reason + "\"" +
+        (k.ok ? ", same as the log." : ", differs from the log.") + "<br><b>" + match + " of " + ticks.length + "</b> ticks match the logged rung and reason.";
+    }
+    function frame(now) {
+      if (!playing) return;
+      var dt = (now - last) / 1000; last = now;
+      t += dt * +speedSel.value;
+      if (t >= +range.max) { t = +range.max; setPlaying(false); }
+      draw();
+      if (playing) requestAnimationFrame(frame);
+    }
+    function setPlaying(on) {
+      playing = on;
+      playBtn.setAttribute("aria-label", on ? "Pause" : "Play");
+      playBtn.innerHTML = on ? '<svg viewBox="0 0 16 16"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg>';
+      if (on) { if (t >= +range.max) t = 0; last = performance.now(); requestAnimationFrame(frame); }
+    }
+    el._toggle = function () { setPlaying(!playing); };
+    playBtn.addEventListener("click", function () { setPlaying(!playing); });
+    range.addEventListener("input", function () { t = +range.value; draw(); });
+    svg.addEventListener("click", function (e) {
+      var b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W;
+      t = Math.max(0, Math.min(+range.max, (x - L) / (W - L - R) * XMAX)); draw();
+    });
+    hooks.push(function (s) { if (!s || !s.contains(el)) setPlaying(false); });
+    t = 40; draw();
+  })();
+
+  var m = location.hash.match(/^#slide-(\d+)$/);
+  if (m) enter(+m[1] - 1, false);
+})();
+</script>
+</body>
+</html>
