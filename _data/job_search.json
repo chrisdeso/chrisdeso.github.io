@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29",
+  "generated": "2026-12-02",
   "ghost_days": 30,
   "applications": [
     {
@@ -121,12 +121,13 @@
         "Applied",
         "Recruiter screen",
         "Hiring manager screen",
-        "Assessment"
+        "Assessment",
+        "Panel / final round"
       ],
       "outcome": "Pending",
       "via": null,
       "applied": "2026-10-20",
-      "updated": "2026-11-23"
+      "updated": "2026-12-02"
     },
     {
       "company": "Brivo",
