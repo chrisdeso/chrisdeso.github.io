@@ -19,14 +19,27 @@ description: Notes and write-ups from Chris.
 {% endfor %}
 
 {% if site.tags.size > 0 %}
-<h2 class="year">tags</h2>
 {% assign tags = site.tags | sort %}
-{% for tag in tags %}
-<section class="tag-group" id="{{ tag[0] | slugify }}">
-  <h3>#{{ tag[0] }} <span class="dim">({{ tag[1].size }})</span></h3>
-  <ul class="log">
-    {% for post in tag[1] %}{% include post-row.html post=post %}{% endfor %}
-  </ul>
-</section>
-{% endfor %}
+<details class="tags-fold" id="tags">
+  <summary>Browse by tag <span class="dim">({{ tags.size }})</span></summary>
+  {% for tag in tags %}
+  <section class="tag-group" id="{{ tag[0] | slugify }}">
+    <h3>#{{ tag[0] }} <span class="dim">({{ tag[1].size }})</span></h3>
+    <ul class="log">
+      {% for post in tag[1] %}{% include post-row.html post=post %}{% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</details>
+<script>
+  // Tag links on posts point at /blog/#tag: open the fold so the target is visible.
+  function openTagFold() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var el = id && document.getElementById(id);
+    var fold = document.getElementById('tags');
+    if (el && fold && fold.contains(el)) { fold.open = true; el.scrollIntoView(); }
+  }
+  openTagFold();
+  window.addEventListener('hashchange', openTagFold);
+</script>
 {% endif %}

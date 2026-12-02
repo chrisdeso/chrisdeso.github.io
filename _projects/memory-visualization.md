@@ -3,7 +3,7 @@ title: Memory Visualization
 pitch: A browser-based tool for visualizing C memory — stack frames, heap allocations, and pointer relationships.
 status: shipped
 featured: true
-order: 2
+order: 3
 stack: [TypeScript, D3.js]
 links:
   demo: https://chrisdeso.com/Memory-Visualization/

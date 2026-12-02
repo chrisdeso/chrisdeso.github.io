@@ -1,5 +1,5 @@
 # Edit this file to update /now and the homepage "Now" card.
-updated: 2026-10-15
+updated: 2026-12-02
 headline: Final semester of a Computer Science degree at Texas State University — graduating December 2026.
 
 sections:
@@ -7,7 +7,8 @@ sections:
     items:
       - text: rtpscope — a WebRTC call that explains its own quality drops (CS 4372)
         url: /projects/rtpscope/
-      - text: BirdCLEF 2026+ @ Kaggle 
+      - text: BirdCLEF+ 2026 — finding species in Pantanal field audio (CS 4347, Kaggle)
+        url: /projects/birdclef-2026/
       - text: this site
   - label: studying
     items:

@@ -103,6 +103,10 @@ code, pre { font-family: var(--font-mono); }
 .year { font-size: 13px; font-weight: 600; color: var(--text-3); margin: 36px 0 6px; text-transform: uppercase; letter-spacing: .05em; }
 .tag-group h3 { font-size: 15px; margin: 20px 0 4px; scroll-margin-top: 16px; }
 .tag-group:target h3 { color: var(--accent); }
+.tags-fold { margin: 48px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.tags-fold > summary { cursor: pointer; font-size: 13px; color: var(--text-3); width: max-content; }
+.tags-fold > summary:hover { color: var(--accent); }
+.tags-fold[open] > summary { margin-bottom: 4px; }
 
 /* project cards */
 .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
