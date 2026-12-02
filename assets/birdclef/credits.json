@@ -1,0 +1,105 @@
+{
+  "pauraque_br": {
+    "species": "Pauraque",
+    "scientific": "Nyctidromus albicollis",
+    "author": "Felipe Arantes",
+    "license": "by-nc-sa",
+    "source": "https://xeno-canto.org/674622",
+    "lat": -6.0,
+    "lon": -50.4,
+    "offset_sec": 15.0,
+    "note": "primer + clean reference"
+  },
+  "pauraque_co": {
+    "species": "Pauraque",
+    "scientific": "Nyctidromus albicollis",
+    "author": "Mauricio Álvarez-Rebolledo (Colección de Sonidos Ambientales - Instituto Humboldt)",
+    "license": "by-nc-sa",
+    "source": "https://xeno-canto.org/525625",
+    "lat": 0.2,
+    "lon": -72.4,
+    "offset_sec": 71.5,
+    "note": "same species, Colombia"
+  },
+  "pauraque_mx": {
+    "species": "Pauraque",
+    "scientific": "Nyctidromus albicollis",
+    "author": "Mayron McKewy Mejía",
+    "license": "by-nc-sa",
+    "source": "https://xeno-canto.org/247996",
+    "lat": 12.8,
+    "lon": -87.4,
+    "offset_sec": 38.0,
+    "note": "same species, Central America"
+  },
+  "pauraque_br2": {
+    "species": "Pauraque",
+    "scientific": "Nyctidromus albicollis",
+    "author": "Noé Eiterer",
+    "license": "by-nc-sa",
+    "source": "https://xeno-canto.org/123378",
+    "lat": -20.8,
+    "lon": -42.9,
+    "offset_sec": 13.0,
+    "note": "same species, different call type"
+  },
+  "field_pauraque": {
+    "file": "BC2026_Train_0022_S22_20211114_014500.ogg",
+    "site": "S22",
+    "start_sec": 15,
+    "labels": [
+      {
+        "id": "compau",
+        "name": "Pauraque",
+        "class": "Aves"
+      }
+    ]
+  },
+  "field_busy": {
+    "file": "BC2026_Train_0017_S22_20211026_233000.ogg",
+    "site": "S22",
+    "start_sec": 5,
+    "labels": [
+      {
+        "id": "22967",
+        "name": "Marbled White-lipped Frog",
+        "class": "Amphibia"
+      },
+      {
+        "id": "22973",
+        "name": "Whistling Grass Frog",
+        "class": "Amphibia"
+      },
+      {
+        "id": "47144",
+        "name": "Domestic Dog",
+        "class": "Mammalia"
+      },
+      {
+        "id": "517063",
+        "name": "Southern Orange-legged Leaf Frog",
+        "class": "Amphibia"
+      },
+      {
+        "id": "555146",
+        "name": "Chaco Tree Frog",
+        "class": "Amphibia"
+      },
+      {
+        "id": "compau",
+        "name": "Pauraque",
+        "class": "Aves"
+      },
+      {
+        "id": "litnig1",
+        "name": "Little Nightjar",
+        "class": "Aves"
+      },
+      {
+        "id": "nacnig1",
+        "name": "Nacunda Nighthawk",
+        "class": "Aves"
+      }
+    ]
+  }
+}
