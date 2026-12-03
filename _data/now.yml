@@ -1,13 +1,13 @@
 # Edit this file to update /now and the homepage "Now" card.
 updated: 2026-12-02
-headline: Final semester of a Computer Science degree at Texas State University — graduating December 2026.
+headline: Finishing my last semester of Computer Science at Texas State. I graduate in December 2026.
 
 sections:
   - label: building
     items:
-      - text: rtpscope — a WebRTC call that explains its own quality drops (CS 4372)
+      - text: rtpscope, a WebRTC call that explains its own quality drops (CS 4372)
         url: /projects/rtpscope/
-      - text: BirdCLEF+ 2026 — finding species in Pantanal field audio (CS 4347, Kaggle)
+      - text: BirdCLEF+ 2026, picking out species in Pantanal field recordings (CS 4347, Kaggle)
         url: /projects/birdclef-2026/
       - text: this site
   - label: studying
@@ -19,7 +19,7 @@ sections:
       - text: MATH 3398 Discrete Math II
   - label: looking for
     items:
-      - text: Software / Support Engineering roles starting January 2027 — say hi on
+      - text: Software or support engineering roles starting January 2027. Say hi on
         links:
           - label: GitHub
             url: https://github.com/chrisdeso
@@ -28,5 +28,4 @@ sections:
 
   - label: reading
     items:
-      - text: American Hagwon
-      - text: by Min Jin Lee
+      - text: American Hagwon by Min Jin Lee

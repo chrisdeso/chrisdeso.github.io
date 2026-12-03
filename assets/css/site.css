@@ -169,3 +169,14 @@ pre {
   .now-row { grid-template-columns: 1fr; gap: 4px; }
   .intro h1 { font-size: 26px; }
 }
+
+/* post list: optional thumbnail (front matter `thumbnail:`), sits at the right end of the title cell */
+.log-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
+.log-thumb {
+  flex: none; width: 56px; height: 56px; display: block;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+}
+@media (max-width: 520px) {
+  .log-title { gap: 12px; }
+  .log-thumb { width: 44px; height: 44px; }
+}

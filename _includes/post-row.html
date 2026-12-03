@@ -1,6 +1,13 @@
 {%- assign post = include.post -%}
 <li class="log-row">
   <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+  {%- if post.thumbnail %}
+  <span class="log-title">
+    <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    <img class="log-thumb" src="{{ post.thumbnail | relative_url }}" alt="" width="56" height="56" loading="lazy" decoding="async">
+  </span>
+  {%- else %}
   <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+  {%- endif %}
   {% if post.kind %}<span class="kind kind-{{ post.kind }}">{{ post.kind }}</span>{% endif %}
 </li>

@@ -1,6 +1,6 @@
 ---
 title: Memory Visualization
-pitch: A browser-based tool for visualizing C memory — stack frames, heap allocations, and pointer relationships.
+pitch: A browser tool that draws a C program's memory as it runs, with its stack frames, heap allocations and the pointers between them.
 status: shipped
 featured: true
 order: 3

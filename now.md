@@ -17,4 +17,4 @@ description: What Chris is working on right now.
 </ul>
 {% endfor %}
 
-<p class="aside">This is a <a href="https://nownownow.com/about">now page</a>. Edit <code>_data/now.yml</code> to update it.</p>
+<p class="aside">This is a <a href="https://nownownow.com/about">now page</a>.</p>

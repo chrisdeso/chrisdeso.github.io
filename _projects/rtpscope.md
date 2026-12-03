@@ -12,7 +12,7 @@ links:
   talk: /rtpscope/talk/
 ---
 A browser client plus a small Python signaling server. When the network gets
-worse, rtpscope lowers video quality (1080p → 720p → 480p) and attributes each
+worse, rtpscope lowers video quality (1080p, then 720p, then 480p) and attributes each
 drop to the sender's link, the receiver's link, jitter, or one of the machines.
 
 **Milestones:** progress report Oct 28 · presentation Nov 23 · code + final report Dec 5.

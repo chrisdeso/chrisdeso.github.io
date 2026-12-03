@@ -328,13 +328,13 @@ details.qa .qa-body p{padding-top:12px; margin:0;}
 
       <section>
         <h2>Why this</h2>
-        <p>The project asks for a two- or multi-user call that copes with a bad network and measures how well it copes. Our first idea was figuring out whose fault a bad call is, and that's now the measuring part of the call. Building both ends makes it easier, not harder. We can read stats from <em>both</em> sides on one timeline, and we have the original video to compare against, so we score quality directly instead of guessing.</p>
+        <p>The project asks for a two- or multi-user call that copes with a bad network and measures how well it copes. Our first idea was figuring out whose fault a bad call is, and that's now the measuring part of the call. Building both ends helps here: we can read stats from <em>both</em> sides on one timeline, and we have the original video to compare against, so we score quality directly instead of guessing.</p>
         <p>The parts that are ours: the logic that picks the quality rung, our own jitter buffer and audio/video sync, and the measurement pipeline. WebRTC, ffmpeg and <code>tc</code> are the tools.</p>
       </section>
 
       <section>
         <h2>How it decides who's at fault</h2>
-        <p>Five situations, each with a different fingerprint across the two ends. In testing we cause each one on purpose, so we always know the right answer:</p>
+        <p>Each cause looks different from the sender's side and the receiver's side. In testing we cause each one on purpose, so we always know the right answer:</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Sender says</th><th>Receiver says</th><th>Culprit</th></tr></thead>
@@ -369,7 +369,7 @@ details.qa .qa-body p{padding-top:12px; margin:0;}
               <div class="term-stat"><div class="l">sender · bitrate</div><div class="v" id="wireBig" style="color:#4493f8;">2.50 Mb/s</div><canvas class="spark" id="wireSpark"></canvas></div>
               <div class="term-stat"><div class="l">receiver · quality (PSNR)</div><div class="v" id="pixBig" style="color:#e07be0;">38.5 dB</div><canvas class="spark" id="pixSpark"></canvas></div>
             </div>
-            <div class="term-note">Fake data, real UI. This is what will be running once the call and the stats are real.</div>
+            <div class="term-note">The numbers are fake, but this is the screen we plan to run once the call and the stats are real.</div>
           </div>
         </div>
       </section>
