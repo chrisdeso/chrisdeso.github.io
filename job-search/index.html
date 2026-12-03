@@ -60,6 +60,15 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   .js-chip.moving { color: var(--st-active); }
   .js-chip.rejected { color: var(--js-no); }
   .js-chip.ghosted { color: var(--st-archived); }
+  #js-views[hidden], #js-detail[hidden], .js-legend[hidden] { display: none; }
+  .js-all { margin-top: 36px; }
+  .js-all > summary { cursor: pointer; list-style: none; }
+  .js-all > summary::-webkit-details-marker { display: none; }
+  .js-all > summary h2 { display: inline; margin: 0; }
+  .js-all > summary h2::before { content: "▸"; display: inline-block; width: 1em; color: var(--text-3); transition: transform .15s; }
+  .js-all[open] > summary h2::before { transform: rotate(90deg); }
+  .js-all > summary:hover h2 { color: var(--accent); }
+  .js-all > summary .dim { font-weight: 400; font-size: .8em; }
   @media (max-width: 520px) {
     .js-table .lane, .js-table th.lane { display: none; }
   }
@@ -71,7 +80,8 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
 <div class="js-stats" id="js-stats" aria-live="polite"></div>
 
 <h2>Pipeline</h2>
-<p class="dim">Each strand is one application.</p>
+<div class="filters" id="js-views" role="group" aria-label="Chart type"></div>
+<p class="dim" id="js-caption">Each strand is one application.</p>
 <div class="filters" id="js-filters" role="group" aria-label="Filter by track">
   <button type="button" data-lane="all" aria-pressed="true">All</button>
   <button type="button" data-lane="Support" aria-pressed="false">Support engineering</button>
@@ -82,15 +92,17 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   <button type="button" data-detail="broad" aria-pressed="true">Broad stages</button>
   <button type="button" data-detail="detailed" aria-pressed="false">Every step</button>
 </div>
-<p class="js-legend"><span><i style="background:var(--st-shipped)"></i>Support engineering</span><span><i style="background:var(--st-coursework)"></i>Software engineering</span><span><i style="background:var(--js-data)"></i>Data &amp; analytics</span></p>
+<p class="js-legend" id="js-legend"><span><i style="background:var(--st-shipped)"></i>Support engineering</span><span><i style="background:var(--st-coursework)"></i>Software engineering</span><span><i style="background:var(--js-data)"></i>Data &amp; analytics</span></p>
 <div class="js-chart" id="js-chart" role="img" aria-label="Sankey diagram of job applications by stage and outcome"></div>
 <div class="js-tip" id="js-tip" hidden></div>
 
-<h2>Every application</h2>
+<details class="js-all">
+<summary><h2>Every application <span class="dim" id="js-count"></span></h2></summary>
 <table class="js-table">
   <thead><tr><th>Company</th><th class="lane">Track</th><th>Furthest stage</th><th>Status</th></tr></thead>
   <tbody id="js-rows"></tbody>
 </table>
+</details>
 
 <p class="aside">Know someone at one of these companies, or hiring for something similar? I'd love to hear from you at chris [at] chrisdeso [dot] com. "Auto-rejected" means a templated rejection with no human contact. "Ghosted" means no word for {{ js.ghost_days }} days after the last contact.</p>
 
@@ -108,7 +120,20 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   var LANE_SHORT = { Support: 'Support', SWE: 'SWE', Data: 'Data' };
   var BROAD = { 'Applied': 'Applied', 'Referral': 'Referred', 'Recruiter outreach': 'Recruiter reached out', 'Recruiter screen': 'Screening', 'Hiring manager screen': 'Screening',
                 'Assessment': 'Technical', 'Technical interview': 'Technical', 'Panel / final round': 'Final round', 'Offer': 'Offer' };
-  var lane = 'all', detail = 'broad';
+  var lane = 'all', detail = 'broad', view = 'flow';
+  // Chart views. The Sankey is built in; extra views register from /assets/js/jobviz/*.js.
+  var VIEWS = [], viewBox = document.getElementById('js-views');
+  var VIEW_ORDER = ['flow', 'grid', 'timeline', 'weekly'];
+  function registerView(v) {
+    VIEWS.push(v);
+    var b = document.createElement('button'); b.type = 'button'; b.dataset.view = v.id; b.textContent = v.label;
+    b.setAttribute('aria-pressed', v.id === view);
+    var pos = function (id) { var i = VIEW_ORDER.indexOf(id); return i < 0 ? 99 : i; };
+    var next = Array.prototype.find.call(viewBox.children, function (x) { return pos(x.dataset.view) > pos(v.id); });
+    viewBox.insertBefore(b, next || null);
+    viewBox.hidden = VIEWS.length < 2;
+    if (v.id === view && typeof renderChart === 'function' && document.readyState !== 'loading') renderChart();
+  }
 
   function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
   function last(a) { return a.stages[a.stages.length - 1]; }
@@ -271,14 +296,32 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   var chart = document.getElementById('js-chart');
   function focus(id) {
     chart.classList.toggle('focus', id != null);
-    chart.querySelectorAll('.js-link').forEach(function (l) { l.classList.toggle('on', +l.dataset.app === id); });
+    chart.querySelectorAll('[data-app]').forEach(function (l) { l.classList.toggle('on', +l.dataset.app === id); });
     document.querySelectorAll('#js-rows tr').forEach(function (r) { r.classList.toggle('on', +r.dataset.app === id); });
   }
 
+  function currentView() { return VIEWS.filter(function (v) { return v.id === view; })[0] || VIEWS[0]; }
   function renderChart() {
-    var list = shown();
+    var v = currentView(), list = shown();
+    document.getElementById('js-caption').textContent = v.caption || '';
+    document.getElementById('js-detail').hidden = !v.detail;
+    document.getElementById('js-legend').hidden = v.legend === false;
     chart.innerHTML = '';
+    chart.setAttribute('aria-label', v.aria || v.label);
     if (!list.length) { chart.innerHTML = '<p class="empty">No applications sent yet.</p>'; return; }
+    v.render(chart, ctx(list));
+  }
+  // Everything a view needs. Mark per-application elements with data-app="<id>" so hover focus works.
+  function ctx(list) {
+    return { list: list, apps: apps, lane: lane, detail: detail, d3: window.d3,
+      css: css, el: el, pct: pct, last: last, depth: depth, label: label, stageName: stageName, path: path,
+      terminal: terminal, quietDays: quietDays, nodeColor: nodeColor, rank: rank,
+      ENTRIES: ENTRIES, STEPS: STEPS, LANE_COLOR: LANE_COLOR, LANE_SHORT: LANE_SHORT, BUCKETS: BUCKETS,
+      showTip: showTip, showBucketTip: showBucketTip, hideTip: hideTip, focus: focus, generated: data.generated };
+  }
+
+  function renderFlow(chart, c) {
+    var list = c.list;
     var names = new Set(), links = [];
     list.forEach(function (a) {
       var p = path(a);
@@ -354,7 +397,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     });
   }
 
-  function render() { renderStats(); renderChart(); renderRows(); }
+  function render() { renderStats(); renderChart(); renderRows(); document.getElementById('js-count').textContent = '(' + shown().length + ')'; }
 
   function toggle(groupId, attr, set) {
     document.getElementById(groupId).addEventListener('click', function (e) {
@@ -366,9 +409,15 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   }
   toggle('js-filters', 'lane', function (v) { lane = v; });
   toggle('js-detail', 'detail', function (v) { detail = v; });
+  toggle('js-views', 'view', function (v) { view = v; });
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderChart);
   var resizeTimer;
   window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderChart, 150); });
+  registerView({ id: 'flow', label: 'Flow', caption: 'Each strand is one application.', detail: true,
+                 aria: 'Sankey diagram of job applications by stage and outcome', render: renderFlow });
+  window.JobViz = { register: registerView };
   render();
 })();
 </script>
+{% for f in site.static_files %}{% if f.path contains '/assets/js/jobviz/' and f.extname == '.js' %}<script src="{{ f.path | relative_url }}"></script>
+{% endif %}{% endfor %}
