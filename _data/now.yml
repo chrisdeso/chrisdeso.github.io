@@ -1,13 +1,13 @@
 # Edit this file to update /now and the homepage "Now" card.
 updated: 2026-10-15
-headline: Final semester of a Computer Science degree at Texas State University — graduating December 2026.
+headline: Computer Science @ Texas State University, Ex-Postman
 
 sections:
   - label: building
     items:
-      - text: rtpscope — a WebRTC call that explains its own quality drops (CS 4372)
+      - text: rtpscope — WebRTC that explains its own quality drops
         url: /projects/rtpscope/
-      - text: BirdCLEF 2026+ @ Kaggle 
+      - text: BirdCLEF 2026+ @ Kaggle
       - text: this site
   - label: studying
     items:
