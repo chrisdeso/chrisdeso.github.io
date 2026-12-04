@@ -1,24 +1,18 @@
 # Edit this file to update /now and the homepage "Now" card.
-updated: 2026-10-15
+updated: 2026-12-04
 headline: Computer Science @ Texas State University, Ex-Postman
 
 sections:
   - label: building
     items:
-      - text: rtpscope — WebRTC that explains its own quality drops
+      - text: rtpscope, a WebRTC call that explains its own quality drops (CS 4372)
         url: /projects/rtpscope/
-      - text: BirdCLEF 2026+ @ Kaggle
+      - text: BirdCLEF+ 2026, picking out species in Pantanal field recordings (CS 4347, Kaggle)
+        url: /projects/birdclef-2026/
       - text: this site
-  - label: studying
-    items:
-      - text: Texas State University
-        url: https://cs.txst.edu
-      - text: CS 4372 Multimedia Systems
-      - text: CS 4347 Machine Learning
-      - text: MATH 3398 Discrete Math II
   - label: looking for
     items:
-      - text: Software / Support Engineering roles starting January 2027 — say hi on
+      - text: Software or support engineering roles starting January 2027. Say hi on
         links:
           - label: GitHub
             url: https://github.com/chrisdeso
@@ -27,5 +21,4 @@ sections:
 
   - label: reading
     items:
-      - text: American Hagwon
-      - text: by Min Jin Lee
+      - text: American Hagwon by Min Jin Lee
