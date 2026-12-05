@@ -326,3 +326,9 @@ body.print-slides .slide .trainviz figcaption { font-size: 15px; line-height: 1.
 @media print {
   body.print-slides .prose > section.slide.cols { display: grid !important; grid-template-columns: 1fr 1fr; gap: 40px; align-content: center; }
 }
+/* print: the Data slide (4 stat boxes + Fig. 1) runs past 720px, so it prints a little smaller */
+body.print-slides .slide .row { gap: 10px; }
+body.print-slides .slide .stat { padding: 8px 12px; }
+body.print-slides .slide .stat b { font-size: 36px; }
+body.print-slides .slide .stat span { font-size: 16px; line-height: 1.3; }
+body.print-slides .slide .fig-small img { max-height: 110px; }
