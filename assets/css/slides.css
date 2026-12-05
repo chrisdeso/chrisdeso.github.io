@@ -266,3 +266,63 @@ body.presenting .slide .fig-small { margin: 6px 0 0; }
 .map figcaption { font-size: 13px; color: var(--text-3); margin-top: 6px; }
 body.presenting .slide.title-slide .title-grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 48px; }
 body.presenting .slide.title-slide .map figcaption { font-size: 15px; }
+
+/* print-slides: the same slide sizing as present mode (generated from the body.presenting rules above) */
+body.print-slides .slide-only { display: block; }
+body.print-slides .slide h2 { font-size: 46px; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 22px; }
+body.print-slides .slide .kicker { font-size: 16px; }
+body.print-slides .slide .points { background: none; border: 0; padding: 0 0 0 30px; margin: 0 0 18px; }
+body.print-slides .slide .points li + li { margin-top: 10px; }
+body.print-slides .slide .fig figcaption, body.print-slides .slide .clip figcaption { font-size: 15px; }
+body.print-slides .slide .clip .label { font-size: 18px; }
+body.print-slides .slide .clip .play { width: 54px; height: 54px; line-height: 54px; font-size: 20px; }
+body.print-slides .slide .chips li { font-size: 17px; padding: 2px 12px; }
+body.print-slides .slide .stat b { font-size: 44px; }
+body.print-slides .slide .stat span { font-size: 19px; }
+body.print-slides .slide .flow li { font-size: 19px; padding: 14px 16px; }
+body.print-slides .slide .flow li b { font-size: 23px; }
+body.print-slides .slide .split div { font-size: 21px; padding: 16px 18px; }
+body.print-slides .slide .split div b { font-size: 25px; }
+body.print-slides .slide table.results { font-size: 23px; }
+body.print-slides .slide table.results th { font-size: 16px; }
+body.print-slides .slide .bar { grid-template-columns: 300px 1fr 80px; font-size: 22px; }
+body.print-slides .slide .bar i { height: 40px; }
+body.print-slides .slide .steps > li > b { font-size: 22px; }
+body.print-slides .slide .steps > li > span { font-size: 19px; }
+body.print-slides .slide .credit { font-size: 13px; }
+body.print-slides .slide.cols > h2, body.print-slides .slide.cols > .kicker { grid-column: 1 / -1; margin-bottom: 0; }
+body.print-slides .slide.title-slide h2 { font-size: 64px; }
+body.print-slides .slide-ui { display: block; }
+body.print-slides .slide .steps { grid-template-columns: 1fr 1fr; gap: 18px 40px; margin: 0; }
+body.print-slides .slide .steps > li > span { min-height: 2.9em; }
+body.print-slides .slide .tl-controls { margin-bottom: 4px; }
+body.print-slides .slide .tl-eps button { font-size: 15px; padding: 3px 12px; }
+body.print-slides .slide .tl-play { width: 42px; height: 42px; font-size: 16px; }
+body.print-slides .slide .timelapse figcaption { font-size: 15px; line-height: 1.4; }
+body.print-slides .slide .timelapse { margin: 6px 0 0; }
+body.print-slides .slide .cm-title { font-size: 17px; }
+body.print-slides .slide .cm { font-size: 22px; gap: 6px; }
+body.print-slides .slide .cm b { font-size: 15px; }
+body.print-slides .slide .cm > span { padding: 18px 8px; }
+body.print-slides .slide .cm-stats { font-size: 18px; }
+body.print-slides .slide table.results { font-size: 21px; }
+body.print-slides .slide .flow.models { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+body.print-slides .slide .flow.models li { font-size: 18px; padding: 12px 14px; }
+body.print-slides .slide .flow.models li b { font-size: 22px; margin-bottom: 4px; }
+body.print-slides .slide .fig-small img { max-height: 135px; object-fit: contain; }
+body.print-slides .slide .fig-small figcaption { margin-top: 2px; }
+body.print-slides .slide .fig-small { margin: 6px 0 0; }
+body.print-slides .slide.title-slide .title-grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 48px; }
+body.print-slides .slide.title-slide .map figcaption { font-size: 15px; }
+body.print-slides .slide .trainviz { margin: 4px 0 0; }
+body.print-slides .slide .tv-panels { flex-direction: row; align-items: flex-end; gap: 28px; }
+body.print-slides .slide .tv-curves { flex: 600 1 0; min-width: 0; }
+body.print-slides .slide .tv-guesswrap { flex: 440 1 0; min-width: 0; max-width: none; }
+body.print-slides .slide .tv-controls { margin-bottom: 6px; }
+body.print-slides .slide .tv-play { width: 42px; height: 42px; font-size: 16px; }
+body.print-slides .slide .tv-epoch { font-size: 19px; }
+body.print-slides .slide .tv-tabs button { font-size: 15px; padding: 3px 12px; }
+body.print-slides .slide .trainviz figcaption { font-size: 15px; line-height: 1.4; }
+@media print {
+  body.print-slides .prose > section.slide.cols { display: grid !important; grid-template-columns: 1fr 1fr; gap: 40px; align-content: center; }
+}

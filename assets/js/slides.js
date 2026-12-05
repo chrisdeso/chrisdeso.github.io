@@ -273,11 +273,14 @@
     if (was) document.body.classList.remove("presenting");
     document.body.classList.add("print-slides");
     steps(document).forEach(function (el) { el.classList.remove("hidden-step"); });
-    setTimeout(function () {
-      window.print();
+    // keep the slide layout until the browser says printing is done
+    // (Safari and some print dialogs return from window.print() before the PDF is made)
+    window.addEventListener("afterprint", function restore() {
+      window.removeEventListener("afterprint", restore);
       document.body.classList.remove("print-slides");
       if (was) { document.body.classList.add("presenting"); render(); }
-    }, 100);
+    });
+    setTimeout(function () { window.print(); }, 100);
   }
 
   var m = location.hash.match(/^#slide-(\d+)$/);
