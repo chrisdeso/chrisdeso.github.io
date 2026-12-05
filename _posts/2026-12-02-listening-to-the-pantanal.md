@@ -11,7 +11,6 @@ thumbnail: /assets/birdclef/img/pantanal_thumb.svg
   .points = shown in both modes · .post-only = blog only · .slide-only = slides only
   .notes = speaker notes (N overlay or S speaker window) · data-step="n" = revealed on the nth click
   Keep this file free of Liquid braces; build_talk.py copies it verbatim into the offline talk page.
-  TBD markers: test-set numbers from 06_compare.py (summary_table.csv).
 -->
 
 <section class="slide title-slide">
@@ -198,10 +197,11 @@ thumbnail: /assets/birdclef/img/pantanal_thumb.svg
 
 <section class="slide">
 <p class="kicker">Models</p>
-<h2>Six models, simplest first</h2>
+<h2>Seven models, simplest first</h2>
 <ol class="flow models">
 <li><b>Class prior</b><span>Why: the floor every model must beat</span><em>no tuning</em></li>
 <li class="hl"><b>Logistic Regression</b><span>Why: simple linear baseline, one per species</span><em>best: C = 0.0003, balanced weights</em></li>
+<li><b>KNN</b><span>Why: compares each window to its nearest training clips</span><em>best: k = 511, distance-weighted</em></li>
 <li><b>Random Forest</b><span>Why: non-linear trees, robust to scale</span><em>best: 150 trees, no depth cap, min leaf 5</em></li>
 <li><b>XGBoost</b><span>Why: boosted trees, often top on tabular data</span><em>best: depth 6, learning rate 0.05</em></li>
 <li><b>Neural net (MLP)</b><span>Why: learns combinations of features</span><em>best: 512 units, dropout 0.5, lr 3e-4</em></li>
@@ -210,7 +210,7 @@ thumbnail: /assets/birdclef/img/pantanal_thumb.svg
 <ul class="points">
 <li>Each tuned by grid search on <b>validation</b> (4–14 configs each)</li>
 </ul>
-<p class="post-only">All six models get the same Perch features and split. The baseline ignores the audio and always predicts how common each species was in training. Logistic regression fits one simple yes/no model per species. "Balanced weights" means mistakes on the rare positive examples count more, so the model can't just say "no" all the time. The other models can learn more complicated patterns, and the LSTM reads three windows in a row. A <b>hyperparameter</b> is a setting I pick before training, like regularisation strength or dropout. In a <b>grid search</b> I train one model for every combination on a short list and keep whichever scores best on validation.</p>
+<p class="post-only">All seven models get the same Perch features and split. The baseline ignores the audio and always predicts how common each species was in training. Logistic regression fits one simple yes/no model per species. KNN looks up the training clips whose embeddings are closest and lets them vote. "Balanced weights" means mistakes on the rare positive examples count more, so the model can't just say "no" all the time. The other models can learn more complicated patterns, and the LSTM reads three windows in a row. A <b>hyperparameter</b> is a setting I pick before training, like regularisation strength or dropout. In a <b>grid search</b> I train one model for every combination on a short list and keep whichever scores best on validation.</p>
 <div class="notes"><ul>
 <li>Every model gets the same Perch features and the same split.</li>
 <li>The baseline predicts each species' training frequency. It gives every window the same score, so its AUC is 0.5.</li>
@@ -258,35 +258,36 @@ thumbnail: /assets/birdclef/img/pantanal_thumb.svg
 <h2>Logistic regression came out on top</h2>
 <div>
 <table class="results">
-<thead><tr><th>Model</th><th>Val F1</th><th>Val AUC</th></tr></thead>
+<thead><tr><th>Model</th><th>Val AUC</th><th>Test AUC</th><th>Test F1</th></tr></thead>
 <tbody>
-<tr class="win"><td>Logistic Regression</td><td>0.53</td><td>0.855</td></tr>
-<tr><td>LSTM</td><td>0.44</td><td>0.827</td></tr>
-<tr><td>XGBoost</td><td>0.40</td><td>0.806</td></tr>
-<tr><td>MLP</td><td>0.37</td><td>0.838</td></tr>
-<tr><td>Random Forest</td><td>0.34</td><td>0.764</td></tr>
-<tr><td>Class prior</td><td>0.02</td><td>0.500</td></tr>
+<tr class="win"><td>Logistic Regression</td><td>0.855</td><td>0.870</td><td>0.60</td></tr>
+<tr><td>MLP</td><td>0.838</td><td>0.861</td><td>0.58</td></tr>
+<tr><td>LSTM</td><td>0.827</td><td>0.771</td><td>0.49</td></tr>
+<tr><td>KNN</td><td>0.816</td><td>0.815</td><td>0.38</td></tr>
+<tr><td>XGBoost</td><td>0.806</td><td>0.826</td><td>0.59</td></tr>
+<tr><td>Random Forest</td><td>0.764</td><td>0.763</td><td>0.38</td></tr>
+<tr><td>Class prior</td><td>0.500</td><td>0.500</td><td>0.18</td></tr>
 </tbody>
 </table>
-<p class="muted" style="font-size:.6em;margin-top:8px">F1 from one pooled confusion matrix; threshold picked on validation. AUC = the tuning metric.</p>
+<p class="muted" style="font-size:.6em;margin-top:8px">Sorted by validation AUC, the selection rule. F1 from one pooled confusion matrix, threshold picked on validation. Test scored once.</p>
 </div>
 <div>
-<p class="cm-title">Logistic regression · validation · threshold 0.5</p>
+<p class="cm-title">Logistic regression · test · threshold 0.5</p>
 <div class="cm">
 <span></span><b>predicted yes</b><b>predicted no</b>
-<b>really calling</b><span class="tp">TP 859</span><span class="fn">FN 958</span>
-<b>not calling</b><span class="fp">FP 590</span><span class="tn">TN 16,153</span>
+<b>really calling</b><span class="tp">TP 196</span><span class="fn">FN 137</span>
+<b>not calling</b><span class="fp">FP 124</span><span class="tn">TN 4,154</span>
 </div>
-<p class="cm-stats">precision <b>0.59</b> · recall <b>0.47</b> · F1 <b>0.53</b><br>accuracy 91.7% (saying "no" to everything: 90.2%)</p>
-<p class="muted" style="font-size:.6em">Test set (5 other sites): scored once, after the model choice is frozen.</p>
+<p class="cm-stats">precision <b>0.61</b> · recall <b>0.59</b> · F1 <b>0.60</b><br>accuracy 94.3% (saying "no" to everything: 92.8%)</p>
+<p class="muted" style="font-size:.6em">Test set: 5 other sites, 159 windows, 29 species.</p>
 </div>
-<p class="post-only" style="grid-column:1/-1">Each row is one model with its best settings from the grid search. F1 comes from one confusion matrix over every (window, species) pair at a threshold chosen on validation, and the last column is the ROC-AUC I tuned on. Logistic regression wins on both. Its confusion matrix shows what that means: of the 1,449 times it said "yes", 859 were right (precision 0.59), and it found 859 of 1,817 real calls (recall 0.47). Its accuracy of 91.7% sounds great, but saying "no" to everything would already score 90.2%. The test set is scored once, after this choice is frozen.</p>
+<p class="post-only" style="grid-column:1/-1">Each row is one model with its best settings from the grid search, sorted by validation AUC, which is how I picked the final model. Only after that choice was frozen did I score the test set, once. Logistic regression was best on validation and stayed best on test (0.870). The MLP is close behind (0.861), within the run-to-run noise of the GPU models, so I call that a near tie. Most models scored a little higher on test than on validation; the LSTM is the exception, dropping from 0.827 to 0.771. The confusion matrix is logistic regression on test: of the 320 times it said "yes", 196 were right (precision 0.61), and it found 196 of 333 real calls (recall 0.59). Its accuracy of 94.3% sounds great, but saying "no" to everything would already score 92.8%.</p>
 <div class="notes"><ul>
-<li>Every model is ranked by F1 here. The final model was picked by validation AUC, and logistic regression wins either way.</li>
-<li>Read the matrix: it said yes 1,449 times and 859 were right, so precision 0.59. There were 1,817 real calls and it found 859, so recall 0.47.</li>
-<li>Accuracy 91.7% looks good until you see that always saying no gets 90.2%. That's why I don't use accuracy.</li>
-<li>Test set: not looked at yet. It gets scored exactly once, after the model choice is frozen.</li>
-<li>The ranking of the GPU models moves a bit between runs (about ±0.01 AUC), so I don't read much into MLP vs. LSTM.</li>
+<li>Sorted by validation AUC, my selection rule. Logistic regression wins on validation and on test.</li>
+<li>Test was scored once, after the choice was frozen. Most models went up a little; the LSTM dropped 0.06.</li>
+<li>MLP is 0.861 on test, inside the ±0.01 GPU noise, so it's a near tie with logistic regression.</li>
+<li>Read the matrix: it said yes 320 times and 196 were right, so precision 0.61. There were 333 real calls and it found 196, so recall 0.59.</li>
+<li>Accuracy 94.3% looks good until you see that always saying no gets 92.8%. That's why I don't use accuracy.</li>
 </ul></div>
 </section>
 
@@ -300,12 +301,12 @@ thumbnail: /assets/birdclef/img/pantanal_thumb.svg
 <div class="bar"><span>Hand-built (256)</span><i class="alt" style="width:14.5%"></i><b>0.15</b></div>
 <div class="bar"><span>Perch v2 (1,536)</span><i style="width:52.6%"></i><b>0.53</b></div>
 </div>
-<p class="muted" style="font-size:.6em">ROC-AUC: 0.61 vs. 0.85 (validation)</p>
+<p class="muted" style="font-size:.6em">ROC-AUC: 0.61 vs. 0.85 (validation) · 0.68 vs. 0.87 (test)</p>
 <p class="post-only">To see how much the features mattered on their own, I trained the same logistic regression twice on the same split and changed only its input. With my hand-built loudness statistics, F1 on validation was 0.15: to find half the real calls it had to say "yes" so often that only 8% of its "yes" answers were right. With Perch embeddings F1 was 0.53. That jump is bigger than the difference between my best and worst classifiers on Perch features (0.34 to 0.53). In this project, better features did more than a fancier model.</p>
 <div class="notes"><ul>
 <li>Two kinds of features. Hand-built: for each of 128 pitch bands, the average loudness and how much it varies. 256 numbers.</li>
 <li>Perch v2 is a network Google trained on a huge library of animal sounds. I reuse it without retraining: transfer learning. 1,536 numbers.</li>
-<li>Same logistic regression, same split. F1 goes from 0.15 to 0.53. In AUC terms, 0.61 to 0.85.</li>
+<li>Same logistic regression, same split. F1 goes from 0.15 to 0.53. In AUC terms, 0.61 to 0.85, and 0.68 to 0.87 on test.</li>
 <li>That's a bigger jump than switching between any of my classifiers.</li>
 </ul></div>
 </section>
@@ -316,7 +317,7 @@ thumbnail: /assets/birdclef/img/pantanal_thumb.svg
 <div>
 <ul class="points">
 <li><b>Selected:</b> logistic regression, by best <b>validation</b> AUC (also best F1)</li>
-<li><b>Overfitting:</b> train AUC ≈ 1.0 for every model vs. 0.76–0.85 on validation. Stronger regularisation helped</li>
+<li><b>Overfitting:</b> train AUC ≈ 1.0 for every model vs. 0.76–0.87 on validation and test. Stronger regularisation helped</li>
 <li><b>Leakage guards:</b> split by site · scaler fit on train only · test scored once</li>
 </ul>
 </div>
@@ -324,19 +325,20 @@ thumbnail: /assets/birdclef/img/pantanal_thumb.svg
 <ul class="points">
 <li><b>Limits:</b> 28 field species have no training clips · best threshold sat at an edge of its grid · GPU runs vary ±0.01</li>
 <li><b>Unexpected:</b> the simplest model won · F1 and AUC disagreed on when to stop training</li>
-<li><b>Still to do:</b> the single test run, then the worst species and sites</li>
+<li><b>Test:</b> logistic regression 0.870, but 0.63 to 0.99 across the 5 test sites. The site matters more than the model</li>
 </ul>
 </div>
 <figure class="fig post-only" style="grid-column:1/-1"><img src="/assets/birdclef/img/fig5_logreg_regularization.png" alt="Logistic regression train vs validation AUC across C"><figcaption>Logistic regression: train (dashed) stays near 1.0; validation peaks at strong regularisation (small C).</figcaption></figure>
 <p class="post-only" style="grid-column:1/-1">A model with <b>high bias</b> is too simple and does badly even on its own training data. A model with <b>high variance</b> fits the training data very closely, including details that don't carry over to new data. That is <b>overfitting</b>. Every model here scored about 1.0 on training and clearly lower on validation, so the problem is variance, made worse by domain shift. <b>Regularisation</b> means limiting how closely a model can fit the training data. For logistic regression, a smaller C means more regularisation, and the best validation score came from the strongest setting I tried.</p>
 <p class="post-only" style="grid-column:1/-1">I picked the final model before looking at the test set, using validation AUC, and logistic regression also had the best validation F1. To avoid leakage I split by recording site, fit the feature scaler on training clips only, and scored the test set once. The main limits are the 28 field species with no training clips, a threshold search whose best value sat at an edge of the range I allowed, and about ±0.01 of run-to-run noise on the GPU models. Two results surprised me: the simplest model won, and F1 and AUC disagreed about when to stop training the neural network.</p>
+<p class="post-only" style="grid-column:1/-1">On the test set, logistic regression scored 0.870, but that average hides a wide spread: from 0.63 at one site to 0.99 at another. That spread is much bigger than the gap between my best models, so with only 159 test windows I would not rank models that are within a few hundredths of each other. The species it misses most are the ones with five or fewer calls in the test set, mostly frogs, and the one reptile.</p>
 <div class="notes"><ul>
 <li>My selection rule was best validation AUC, decided before the test run. Logistic regression won, and it also has the best F1.</li>
 <li>Overfitting: every model hits about 1.0 on training clips and much less on field audio. More regularisation helped almost everywhere.</li>
 <li>Leakage: split by site, scaler fit on training only, test used once.</li>
 <li>Limits: 28 species can't be learned at all; the best threshold sat at an edge of the search range; GPU results move by about 0.01.</li>
 <li>Surprises: simplest model won; F1 peaked at epoch 10 while AUC kept going to 29.</li>
-<li>Still to do: the one test run, then look at which species and sites it gets wrong.</li>
+<li>Test: 0.870 overall, but 0.63 to 0.99 depending on the site. Small test set, so near ties are ties. Worst species are the ones with 5 or fewer test calls.</li>
 </ul></div>
 </section>
 
@@ -348,12 +350,12 @@ thumbnail: /assets/birdclef/img/pantanal_thumb.svg
 <li>The <b>gap between clean clips and field audio</b> hurt more than limited model capacity</li>
 <li>A simple, well-regularised model was <b>hard to beat</b></li>
 </ol>
-<p><b>Next:</b> train with field noise mixed in · handle the 28 species with no clips · KNN and a true time-step sequence model</p>
+<p><b>Next:</b> train with field noise mixed in · handle the 28 species with no clips · fine-tune Perch on field audio</p>
 <p class="muted">Thanks! Questions?</p>
-<p class="post-only">Looking back, the biggest gain came from using features from a model that had already heard a lot of animal sounds. After that, adding model complexity didn't help, because every model already fit the training clips almost perfectly and the real problem was the difference between clean clips and field audio. If I keep working on this, I would mix real field noise into the training clips so they sound more like the test audio. I'd also look at the 28 species that have no training clips, try KNN from my proposal, and build an LSTM that steps through Perch's internal time frames.</p>
+<p class="post-only">Looking back, the biggest gain came from using features from a model that had already heard a lot of animal sounds. After that, adding model complexity didn't help, because every model already fit the training clips almost perfectly and the real problem was the difference between clean clips and field audio. If I keep working on this, I would mix real field noise into the training clips so they sound more like the test audio. I'd also look at the 28 species that have no training clips, and fine-tune Perch itself on labelled field audio.</p>
 <div class="notes"><ul>
 <li>Three things I learned, one line each.</li>
-<li>Next steps: add real field noise to the training clips, deal with the 28 unseen species, try KNN like I proposed, and an LSTM over Perch's 16 internal time frames.</li>
+<li>Next steps: add real field noise to the training clips, deal with the 28 unseen species, fine-tune Perch on field audio.</li>
 <li>Q&amp;A prep: why split by site · why sigmoid · scaler fit on train only · which model overfits and how do you know · why not a CNN · transfer learning · why cap at 100 clips.</li>
 </ul></div>
 </section>
