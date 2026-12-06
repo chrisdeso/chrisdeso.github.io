@@ -2,6 +2,7 @@
 title: "Listening to the Pantanal: acoustic species ID with BirdCLEF+ 2026"
 description: "Can a model trained on clean recordings find frogs, birds and insects in noisy field audio? A CS 4347 machine learning project, readable as a post or presented as slides."
 kind: writeup
+project: birdclef-2026
 tags: [machine-learning, audio, coursework]
 slides: true
 thumbnail: /assets/birdclef/img/pantanal_thumb.svg

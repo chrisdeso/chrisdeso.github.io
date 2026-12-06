@@ -1,8 +1,24 @@
+{%- comment -%}
+  A project's links with plain labels, in front-matter order. The primary link (`href`) stays in the
+  list so every row says in words what the title opens. Writeups get their reading time.
+  skip= a URL to leave out (the page you are on).
+{%- endcomment -%}
 {%- assign p = include.project -%}
 {%- if p.links -%}
-<p class="links">
+<ul class="links">
   {%- for link in p.links -%}
-  <a href="{{ link[1] }}">{{ link[0] }} ↗</a>
+  {%- if link[1] == include.skip -%}{%- continue -%}{%- endif -%}
+  {%- assign key = link[0] -%}{%- assign label = site.data.labels.links[key] | default: key -%}
+  {%- assign mins = nil -%}
+  {%- if key == 'writeup' -%}
+    {%- assign wpost = site.posts | where: 'url', link[1] | first -%}
+    {%- if wpost -%}{%- assign mins = wpost.content | strip_html | number_of_words | divided_by: 200 | at_least: 1 -%}{%- endif -%}
+  {%- endif -%}
+  {%- if link[1] contains '://' -%}
+  <li><a href="{{ link[1] }}" rel="noopener">{{ label }}{% include icon.html name='ext' %}</a></li>
+  {%- else -%}
+  <li><a href="{{ link[1] | relative_url }}">{{ label }}</a>{% if mins %}<span class="mins">{{ mins }} min</span>{% endif %}</li>
+  {%- endif -%}
   {%- endfor -%}
-</p>
+</ul>
 {%- endif -%}

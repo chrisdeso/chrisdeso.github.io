@@ -210,9 +210,11 @@ body.presenting .slide .timelapse { margin: 6px 0 0; }
 .cm { display: grid; grid-template-columns: auto 1fr 1fr; gap: 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .cm b { font-size: 11.5px; color: var(--text-3); font-weight: 600; align-self: center; text-align: center; }
 .cm > span { padding: 10px 6px; border-radius: 6px; text-align: center; font-weight: 650; }
-.cm .tp { background: var(--accent); color: #fff; }
+.cm .tp { background: var(--accent); color: var(--bg); }
 .cm .tn { background: var(--accent-soft); color: var(--text); }
 .cm .fp, .cm .fn { background: rgba(214, 69, 69, .14); color: #b83232; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cm :is(.fp, .fn) { color: #f28b82; } }
+:root[data-theme="dark"] .cm :is(.fp, .fn) { color: #f28b82; }
 .cm-stats { font-size: 13px; margin: 8px 0 4px; color: var(--text-2); }
 body.presenting .slide .cm-title { font-size: 17px; }
 body.presenting .slide .cm { font-size: 22px; gap: 6px; }

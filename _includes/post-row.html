@@ -1,13 +1,13 @@
+{%- comment -%} One post as a row: tracked date kicker above a serif title. year=false drops the year (under a year heading). {%- endcomment -%}
 {%- assign post = include.post -%}
-<li class="log-row">
-  <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+{%- assign words = post.content | strip_html | number_of_words -%}
+{%- assign minutes = words | divided_by: 200 | at_least: 1 -%}
+<li class="post-row">
+  <div>
+    <p class="kicker-line"><time datetime="{{ post.date | date_to_xmlschema }}">{% if include.year == 'no' %}{{ post.date | date: '%b %-d' }}{% else %}{{ post.date | date: '%b %-d, %Y' }}{% endif %}</time>{% if post.kind %} · {{ post.kind }}{% endif %} · {{ minutes }} min</p>
+    <h3 class="row-title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+  </div>
   {%- if post.thumbnail %}
-  <span class="log-title">
-    <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-    <img class="log-thumb" src="{{ post.thumbnail | relative_url }}" alt="" width="56" height="56" loading="lazy" decoding="async">
-  </span>
-  {%- else %}
-  <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+  <img class="thumb" src="{{ post.thumbnail | relative_url }}" alt="" width="56" height="56" loading="lazy" decoding="async">
   {%- endif %}
-  {% if post.kind %}<span class="kind kind-{{ post.kind }}">{{ post.kind }}</span>{% endif %}
 </li>

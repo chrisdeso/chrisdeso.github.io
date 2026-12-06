@@ -1,0 +1,35 @@
+{%- comment -%}
+  One project as a row. Title goes straight to `href` (the real content), never to /projects/<name>/.
+  fold=true adds the "Under the hood" details with `detail` and the project file's body
+  (and drops the status from the kicker, since /projects/ groups by status).
+{%- endcomment -%}
+{%- assign p = include.project -%}
+{%- assign href = p.href | default: p.url -%}
+{%- assign kick = '' | split: '' -%}
+{%- unless include.fold -%}{%- assign st = site.data.labels.status[p.status] | default: p.status -%}{%- assign kick = kick | push: st -%}{%- endunless -%}
+{%- if p.year -%}{%- assign y = p.year | append: '' -%}{%- assign kick = kick | push: y -%}{%- endif -%}
+{%- if p.course -%}{%- assign kick = kick | push: p.course -%}{%- endif %}
+<li class="project" id="{{ p.slug }}">
+  {% if kick.size > 0 %}<p class="kicker-line">{{ kick | join: ' · ' }}</p>{% endif %}
+  <h3 class="row-title">
+    {%- if href contains '://' -%}
+    <a href="{{ href }}" rel="noopener">{{ p.title }}</a>{% include icon.html name='ext' %}
+    {%- else -%}
+    <a href="{{ href | relative_url }}">{{ p.title }}</a>
+    {%- endif -%}
+  </h3>
+  <p class="summary">{{ p.summary | default: p.pitch }}</p>
+  {%- if p.result %}
+  <p class="result">{{ p.result }}</p>
+  {%- endif %}
+  {% include project-links.html project=p %}
+  {%- if include.fold %}
+  <details class="fold">
+    <summary>Under the hood</summary>
+    <div class="fold-body">
+      {% if p.detail %}<p class="detail">{{ p.detail }}</p>{% endif %}
+      {{ p.content }}
+    </div>
+  </details>
+  {%- endif %}
+</li>

@@ -1,31 +1,31 @@
 ---
 layout: default
-title: Blog
-description: Notes and write-ups from Chris.
+title: Writing
+description: Writeups of projects and shorter notes by Chris de Sousa.
 ---
-<h1 class="page-title">Blog</h1>
-<p class="dim">Short <span class="kind kind-note">note</span>s and longer <span class="kind kind-writeup">writeup</span>s. <a href="{{ '/blog/feed.xml' | relative_url }}">RSS</a>.</p>
+<h1 class="page-title">Writing</h1>
+<p class="lede">Writeups of projects and shorter notes. Also available as an <a href="{{ '/blog/feed.xml' | relative_url }}">RSS feed</a>.</p>
 
 {% if site.posts.size == 0 %}
-<p class="empty">Nothing here yet. The first post is on its way.</p>
+<p class="empty">Nothing here yet.</p>
 {% endif %}
 
 {% assign by_year = site.posts | group_by_exp: 'post', "post.date | date: '%Y'" %}
 {% for year in by_year %}
-<h2 class="year">{{ year.name }}</h2>
-<ul class="log">
-  {% for post in year.items %}{% include post-row.html post=post %}{% endfor %}
+<h2 class="group-title">{{ year.name }}</h2>
+<ul class="rows">
+  {% for post in year.items %}{% include post-row.html post=post year='no' %}{% endfor %}
 </ul>
 {% endfor %}
 
 {% if site.tags.size > 0 %}
 {% assign tags = site.tags | sort %}
 <details class="tags-fold" id="tags">
-  <summary>Browse by tag <span class="dim">({{ tags.size }})</span></summary>
+  <summary>Browse by tag ({{ tags.size }})</summary>
   {% for tag in tags %}
   <section class="tag-group" id="{{ tag[0] | slugify }}">
-    <h3>#{{ tag[0] }} <span class="dim">({{ tag[1].size }})</span></h3>
-    <ul class="log">
+    <h3><span>#{{ tag[0] }}</span> <span class="dim">{{ tag[1].size }}</span></h3>
+    <ul class="rows">
       {% for post in tag[1] %}{% include post-row.html post=post %}{% endfor %}
     </ul>
   </section>

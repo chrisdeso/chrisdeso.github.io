@@ -1,21 +1,19 @@
 # Edit this file to update /now and the homepage "Now" card.
 updated: 2026-12-04
-headline: Computer Science @ Texas State University, Ex-Postman
+headline: I'm in my last semester of computer science at Texas State, after five years in support at Postman.
 
 sections:
   - label: building
     items:
       - text: rtpscope, a WebRTC call that explains its own quality drops (CS 4372)
-        url: /projects/rtpscope/
+        url: /blog/2026/12/rtpscope/
       - text: BirdCLEF+ 2026, picking out species in Pantanal field recordings (CS 4347, Kaggle)
-        url: /projects/birdclef-2026/
+        url: /blog/2026/12/listening-to-the-pantanal/
       - text: this site
   - label: looking for
     items:
-      - text: Software or support engineering roles starting January 2027. Say hi on
+      - text: Software or support engineering roles starting January 2027. You can reach me on
         links:
-          - label: GitHub
-            url: https://github.com/chrisdeso
           - label: LinkedIn
             url: https://linkedin.com/in/chrisdeso
 

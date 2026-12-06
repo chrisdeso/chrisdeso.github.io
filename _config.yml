@@ -1,5 +1,5 @@
-title: chrisdeso
-description: finding nemo 🐠
+title: Chris de Sousa
+description: Chris de Sousa builds software and writes up how it works.
 url: https://chrisdeso.com
 author: Chris de Sousa
 lang: en-US
@@ -21,12 +21,16 @@ defaults:
   - scope: { path: "", type: posts }
     values: { layout: post }
   - scope: { path: "", type: projects }
-    values: { layout: project }
+    values: { layout: project, sitemap: false }
   - scope: { path: "" }
     values: { layout: page }
 
 # Order shown on /projects/ and the homepage.
 project_status_order: [active, shipped, coursework, idea, archived]
+
+# Keep apostrophes and quotes ASCII in rendered posts.
+kramdown:
+  smart_quotes: ["apos", "apos", "quot", "quot"]
 
 feed:
   path: blog/feed.xml

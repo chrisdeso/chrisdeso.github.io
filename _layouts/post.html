@@ -1,13 +1,35 @@
 ---
 layout: default
 ---
+{%- comment -%}
+  Project context: `project: <slug>` in front matter, or else the project whose links.writeup is this post.
+{%- endcomment -%}
+{%- if page.project -%}
+  {%- assign proj = site.projects | where: 'slug', page.project | first -%}
+{%- else -%}
+  {%- for p in site.projects -%}{%- if p.links.writeup == page.url -%}{%- assign proj = p -%}{%- break -%}{%- endif -%}{%- endfor -%}
+{%- endif -%}
 <article class="prose">
-  <p class="meta">
+  <p class="meta kicker-line">
     <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%b %-d, %Y' }}</time>
-    · {% include reading-time.html content=content %}
-    {% if page.kind %}· <span class="kind kind-{{ page.kind }}">{{ page.kind }}</span>{% endif %}
+    · {% include reading-time.html content=content %}{% if page.kind %} · {{ page.kind }}{% endif %}
   </p>
   <h1 class="page-title">{{ page.title }}</h1>
+  {% if page.description %}<p class="subtitle">{{ page.description }}</p>{% endif %}
+  {%- if proj %}
+  <p class="context">
+    <span>Part of <a href="{{ '/projects/' | relative_url }}#{{ proj.slug }}">{{ proj.title }}</a></span>
+    {%- for link in proj.links -%}
+    {%- if link[1] == page.url -%}{%- continue -%}{%- endif -%}
+    {%- assign key = link[0] -%}{%- assign label = site.data.labels.links[key] | default: key -%}
+    {%- if link[1] contains '://' %}
+    <a href="{{ link[1] }}" rel="noopener">{{ label }}{% include icon.html name='ext' %}</a>
+    {%- else %}
+    <a href="{{ link[1] | relative_url }}">{{ label }}</a>
+    {%- endif -%}
+    {%- endfor %}
+  </p>
+  {%- endif %}
   {% if page.tags.size > 0 %}
   <p class="tags">{% for tag in page.tags %}<a class="tag" href="{{ '/blog/' | relative_url }}#{{ tag | slugify }}">#{{ tag }}</a>{% endfor %}</p>
   {% endif %}
@@ -17,8 +39,23 @@ layout: default
 {% if page.slides %}<script src="{{ '/assets/js/slides.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/timelapse.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/trainviz.js' | relative_url }}" defer></script>{% endif %}
+<script>
+  // Hover anchors on section headings (skipped inside slides).
+  document.querySelectorAll(".prose > h2[id], .prose > h3[id], .prose > .post-section > h2[id]").forEach(function (h) {
+    var a = document.createElement("a");
+    a.className = "h-anchor"; a.href = "#" + h.id; a.textContent = "#";
+    a.setAttribute("aria-label", "Link to section: " + h.textContent.trim());
+    h.appendChild(a);
+  });
+</script>
 
-<nav class="post-nav" aria-label="More posts">
-  {% if page.previous %}<a href="{{ page.previous.url | relative_url }}"><span>← older</span>{{ page.previous.title }}</a>{% else %}<span></span>{% endif %}
-  {% if page.next %}<a class="next" href="{{ page.next.url | relative_url }}"><span>newer →</span>{{ page.next.title }}</a>{% endif %}
+<nav class="post-nav" aria-label="More writing">
+  <a href="{{ '/blog/' | relative_url }}"><span class="k">Back to</span><span class="t">All writing</span></a>
+  {%- if proj.links.talk %}
+  <a class="next" href="{{ proj.links.talk | relative_url }}"><span class="k">Same project</span><span class="t">Slides from the talk</span></a>
+  {%- elsif page.next %}
+  <a class="next" href="{{ page.next.url | relative_url }}"><span class="k">Newer</span><span class="t">{{ page.next.title }}</span></a>
+  {%- elsif page.previous %}
+  <a class="next" href="{{ page.previous.url | relative_url }}"><span class="k">Older</span><span class="t">{{ page.previous.title }}</span></a>
+  {%- endif %}
 </nav>

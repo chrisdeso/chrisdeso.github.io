@@ -1,0 +1,14 @@
+# Human labels for project link keys (_projects/*.md `links:`) and statuses.
+links:
+  writeup: Read the writeup
+  talk: Slides from the talk
+  brief: Project brief
+  code: Code
+  demo: Try it
+  competition: Kaggle competition
+status:
+  active: Current
+  shipped: Shipped
+  coursework: Coursework
+  idea: Ideas
+  archived: Archived

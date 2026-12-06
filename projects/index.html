@@ -1,33 +1,28 @@
 ---
 layout: default
-title: Projects
-description: Things Chris has built, is building, or might build.
+title: Work
+description: Projects Chris de Sousa has built for courses, competitions and himself, with the engineering detail for each.
 ---
-<h1 class="page-title">Projects</h1>
+<h1 class="page-title">Work</h1>
+<p class="lede">Things I've built for courses, competitions and myself. Each one links to the full writeup or demo; "Under the hood" lists the stack and design notes.</p>
 
-<div class="filters" role="group" aria-label="Filter by status">
-  <button type="button" data-filter="all" aria-pressed="true">all</button>
-  {% for s in site.project_status_order %}
-    {% assign count = site.projects | where: 'status', s | size %}
-    {% if count > 0 %}<button type="button" data-filter="{{ s }}" aria-pressed="false">{{ s }} <span class="dim">{{ count }}</span></button>{% endif %}
-  {% endfor %}
-</div>
-
-<ul class="cards">
 {% for s in site.project_status_order %}
-  {% assign group = site.projects | where: 'status', s | sort: 'order' %}
-  {% for p in group %}{% include project-card.html project=p %}{% endfor %}
-{% endfor %}
+  {%- assign group = site.projects | where: 'status', s | sort: 'order' -%}
+  {%- if group.size > 0 %}
+<h2 class="group-title">{{ site.data.labels.status[s] | default: s }}</h2>
+<ul class="rows">
+  {% for p in group %}{% include project-row.html project=p fold=true %}{% endfor %}
 </ul>
+  {%- endif %}
+{% endfor %}
 
 <script>
-  document.querySelectorAll('.filters button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const f = btn.dataset.filter;
-      document.querySelectorAll('.filters button').forEach(b => b.setAttribute('aria-pressed', b === btn));
-      document.querySelectorAll('.cards .card').forEach(c => {
-        c.hidden = f !== 'all' && c.dataset.status !== f;
-      });
-    });
-  });
+  // /projects/#<name> (linked from posts): open that project's fold.
+  function openProjectFold() {
+    var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    var fold = el && el.querySelector("details.fold");
+    if (fold) fold.open = true;
+  }
+  openProjectFold();
+  window.addEventListener("hashchange", openProjectFold);
 </script>
