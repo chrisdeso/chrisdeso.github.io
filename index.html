@@ -4,20 +4,11 @@ layout: default
 {%- assign now = site.data.now -%}
 <section class="hero">
   <h1>Hi, I'm Chris</h1>
-  <p class="lede">CS @ Texas State University. <span class="nowrap">Ex&#8209;Postman</span> Support Engineering.<br>I enjoy the web and learning how things work.</p>
+  <p class="lede">I enjoy the web and learning how things work.</p>
 </section>
 
-<section class="block" aria-labelledby="work-h">
-  <h2 class="section-label" id="work-h">Selected work</h2>
-  {%- assign featured = site.projects | where: 'featured', true | sort: 'order' %}
-  <ul class="rows">
-    {% for p in featured %}{% include project-row.html project=p %}{% endfor %}
-  </ul>
-  <a class="more" href="{{ '/projects/' | relative_url }}">All work, with the engineering detail {% include icon.html %}</a>
-</section>
-
-<section class="block" aria-labelledby="writing-h">
-  <h2 class="section-label" id="writing-h">Writing</h2>
+<section class="block home-block" aria-labelledby="writing-h">
+  <header class="block-head"><h2 id="writing-h">Writing</h2><p class="section-note">Writeups of things I built, and shorter notes.</p></header>
   {% if site.posts.size > 0 %}
   <ul class="rows">
     {% for post in site.posts limit: 5 %}{% include post-row.html post=post %}{% endfor %}
@@ -28,8 +19,8 @@ layout: default
   <a class="more" href="{{ '/blog/' | relative_url }}">All writing {% include icon.html %}</a>
 </section>
 
-<section class="block" aria-labelledby="now-h">
-  <h2 class="section-label" id="now-h">Now</h2>
+<section class="block home-block" aria-labelledby="now-h">
+  <header class="block-head"><h2 id="now-h">Now</h2><p class="section-note">What has my attention this month.</p></header>
   {%- comment -%} One sentence per /now section, item names only: the projects already have rows above. {%- endcomment %}
   <p class="kicker-line now-date">Updated <time datetime="{{ now.updated | date_to_xmlschema }}">{{ now.updated | date: '%b %-d, %Y' }}</time></p>
   <p class="now-line">
@@ -44,12 +35,21 @@ layout: default
   <a class="more" href="{{ '/now/' | relative_url }}">More on the now page {% include icon.html %}</a>
 </section>
 
-<section class="block" aria-labelledby="elsewhere-h">
-  <h2 class="section-label" id="elsewhere-h">Elsewhere</h2>
+<section class="block home-block" aria-labelledby="elsewhere-h">
+  <header class="block-head"><h2 id="elsewhere-h">Elsewhere</h2><p class="section-note">Writing published on other sites.</p></header>
   <ul class="rows">
     <li>
       <p class="kicker-line">Postman blog</p>
       <h3 class="row-title"><a href="https://blog.postman.com/we-are-always-watching-the-postman-community-forum/" rel="noopener">Crowdsourcing forum moderation with the Discourse API and Postman</a>{% include icon.html name='ext' %}</h3>
     </li>
   </ul>
+</section>
+
+<section class="block home-block block-panel" aria-labelledby="work-h">
+  <header class="block-head"><h2 id="work-h">Stuff I'm working on</h2><p class="section-note">Projects and coursework, with links to the code.</p></header>
+  {%- assign featured = site.projects | where: 'featured', true | sort: 'order' %}
+  <ul class="rows">
+    {% for p in featured %}{% include project-row.html project=p %}{% endfor %}
+  </ul>
+  <a class="more" href="{{ '/projects/' | relative_url }}">All work, with the engineering detail {% include icon.html %}</a>
 </section>

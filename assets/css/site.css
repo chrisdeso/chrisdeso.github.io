@@ -347,3 +347,22 @@ body:not(.presenting):not(.print-slides) .title-slide :is(.clip, .map) { margin-
 .prose :is(.js-stats, .js-legend, .js-table, .js-tip, .js-chart) { font-family: var(--font-sans); letter-spacing: 0; }
 .prose > p.meta:not(.kicker-line) { font-family: var(--font-sans); font-size: var(--step--1); color: var(--text-3); margin: 0; }
 .nowrap { white-space: nowrap; }
+
+/* ---------- home sections: distinct heads, projects on a panel ---------- */
+.home-block { margin-top: var(--space-2xl); }
+.home-block .block-head { border-top: 2px solid var(--line-strong); padding-top: var(--space-s); margin-bottom: var(--space-2xs); }
+.home-block .block-head h2 {
+  font-family: var(--font-sans); font-size: var(--step-1); font-weight: 600; line-height: 1.2;
+  letter-spacing: -.015em; margin: 0; text-transform: none; color: var(--text);
+}
+.home-block .section-note { font-family: var(--font-serif); font-size: var(--step--1); color: var(--text-3); margin: var(--space-3xs) 0 0; }
+.home-block .block-head + .rows > li:first-child { padding-top: var(--space-xs); }
+/* Bleed never exceeds the page gutter, so the panel can't cause horizontal scroll at any width. */
+.block-panel {
+  --bleed: min(var(--space-m), var(--gutter));
+  background: var(--surface); border-radius: 14px;
+  padding: var(--space-m) var(--bleed); margin-inline: calc(-1 * var(--bleed));
+}
+.block-panel .block-head { border-top: 0; padding-top: 0; }
+.block-panel .rows > li:last-child { border-bottom: 0; }
+@media (max-width: 43rem) { .block-panel { --bleed: var(--gutter); border-radius: 0; } }
