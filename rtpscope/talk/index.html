@@ -437,32 +437,35 @@ body.slides-idle.presenting { cursor: none; }
 <li>We are Group 5. Project 5 asked for a real-time audio and video call with QoS, and for measurements of what a bad network does to it.</li>
 <li>The line is the send bitrate from one of our recorded runs. The shaded part is a 500 kbit/s cap. You will see this run again in the replay.</li>
 <li>If you want to join the live demo, scan the code now. Your mic and camera start off. A room holds up to 10 people.</li>
-<li>Order: I cover the call and the adaptation, Harrison the testbed and results, Caleb the receiver, the buffer and lip sync.</li>
+<li>Order: I cover the call, how the codec ties to the course, and the adaptation. Harrison has the testbed and results, Caleb the receiver, buffer and lip sync. I close with the course map and what we would expect you to ask.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">01 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:6"><b>Chris</b><span class="tk"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">01 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Problem" data-who="Chris">
 <p class="kicker"><span class="num">02</span><span class="part">Problem</span><span class="who">Chris</span></p>
 
-<h2>When the link shrinks, the call has to give something up</h2>
+<h2>332 Mb/s of raw video, 1.2 Mb/s on the wire, and nothing can be resent</h2>
 <div class="body">
+  <div class="stats">
+    <div class="stat"><b class="acc">332 Mb/s</b><span>raw 720p at 30 fps, YCbCr 4:2:0 (12 bits per pixel)</span></div>
+    <div class="stat"><b>1.2 Mb/s</b><span>our top rung, so VP8 has to compress about 276:1</span></div>
+  </div>
   <ul class="points">
-    <li>Keep sending 720p: frames queue up, video freezes, delay grows</li>
-    <li>Send less: a softer picture that keeps moving</li>
-    <li>We test whether a simple rule of our own beats Chrome's built-in one</li>
+    <li>VP8 is the pipeline from class: 4:2:0, block DCT, quantization, motion-compensated inter frames</li>
+    <li>A late packet is useless in a call. When the link shrinks, the encoder gives up pixels or frames</li>
   </ul>
-  <p class="course"><span>course</span> streaming when bandwidth changes over time (11/11 lecture)</p>
+  <p class="course"><span>course</span> color sampling (Classes 5, 8), DCT and quantization (6, 7), motion compensation (8, 9), rate control (10)</p>
 </div>
-<p class="post-only">The browser hides most of the media pipeline, so the project has two halves. In the browser we control what the sender encodes and read the statistics Chrome reports. In a separate Python receiver we control playout, so the jitter buffer and lip sync are there.</p>
+<p class="post-only">The arithmetic: 1280 x 720 pixels x 12 bits (4:2:0) x 30 fps = 331.8 Mb/s. Inter frames are predicted from earlier frames, so one lost packet can leave the decoder unable to continue until it receives a new key frame, which it asks for with a PLI. The viewer sees that wait as a freeze.</p>
 <div class="notes"><ul>
-<li>About 30 seconds.</li>
-<li>The 11/11 lecture listed this problem for streaming: bandwidth changes over time, and congestion either delays playout or lowers quality.</li>
-<li>A call has two choices when the link shrinks. Hold the resolution, and frames back up behind the bottleneck, so the picture freezes and delay climbs to seconds. Or send fewer bits and accept a softer picture that keeps moving.</li>
-<li>Our objectives come from the assignment. Step quality down within seconds with our own rule and compare it with Chrome's. Inject bandwidth caps, delay, jitter and loss. Measure latency, A/V sync, frame rate and quality. Run our own jitter buffer and lip sync in a receiver we control. From our proposal we added one more: name the cause of each quality drop.</li>
-<li>Chrome does not let us replace its jitter buffer, so buffering and sync are in Caleb's Python receiver.</li>
+<li>About 40 seconds.</li>
+<li>Raw 720p at 30 fps in 4:2:0 is 1280 x 720 x 12 bits x 30, about 332 Mb/s. Our top rung allows 1.2 Mb/s, so the encoder compresses about 276 to 1.</li>
+<li>VP8 does what we covered for JPEG and MPEG: convert to YCbCr 4:2:0, split into blocks, transform with an integer DCT, quantize, and predict inter frames from earlier frames with motion vectors.</li>
+<li>Why loss looks like a freeze: an inter frame depends on the frames before it. Lose a packet and the decoder has to wait for a key frame. The receiver asks for one with a PLI (picture loss indication) over RTCP.</li>
+<li>A file encoder can take its time. A call cannot resend late media, so when bandwidth drops the encoder must either quantize harder and lower resolution, or drop frames. Our project measures that trade.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">02 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">02 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Architecture" data-who="Chris">
@@ -494,25 +497,23 @@ body.slides-idle.presenting { cursor: none; }
     <text class="s" x="500" y="466" text-anchor="middle">no media passes through</text>
   </svg>
   </figure>
-  <p class="course"><span>course</span> RTP over UDP for real-time media (11/11 lecture, transport protocols)</p>
+  <p class="course"><span>course</span> RTP over UDP, RTCP feedback (11/11 lecture, transport protocols)</p>
 </div>
 <p class="post-only">The server is a small aiohttp app. It relays the setup messages (SDP and ICE) between browsers in a room over a WebSocket and writes each browser's once-a-second stats row to a CSV. A TURN relay (coturn) forwards media only when two browsers cannot reach each other directly.</p>
 <div class="notes"><ul>
-<li>About 40 seconds.</li>
-<li>The 11/11 lecture's table puts Internet telephony on RTP over UDP. WebRTC does the same: video (VP8) and audio (Opus) go in RTP packets over UDP, encrypted with SRTP.</li>
-<li>RTCP runs next to RTP. Receivers send reports back with loss, jitter and round-trip time, and our adaptation reads them every second.</li>
-<li>Our server passes the setup messages (SDP offers and answers, ICE candidates) between browsers in the same room. It never touches media.</li>
-<li>If two browsers cannot reach each other, a TURN relay (coturn) forwards the packets. Each join gets a TURN login that expires after 12 hours.</li>
-<li>Every browser sends one stats row per second to the server, which writes it to a CSV. All our browser results come from those rows.</li>
-<li>It is a mesh: each browser sends its own stream to every other browser. A room holds up to 10 people, and each person who joins adds one more upload for everyone.</li>
+<li>About 35 seconds.</li>
+<li>Video (VP8) and audio (Opus) ride in RTP over UDP. Keys come from a DTLS handshake on the same port, then packets are encrypted with SRTP.</li>
+<li>RTCP runs alongside: receiver reports carry loss, jitter and round-trip time; transport-wide feedback drives Chrome's congestion controller (GCC), which gives us the bandwidth estimate.</li>
+<li>The server only relays SDP and ICE candidates over a WebSocket and hands out TURN logins (HMAC-SHA1, expire after 12 h). It never touches media.</li>
+<li>Every browser posts one stats row per second over that WebSocket; the server writes one CSV per room. All browser results come from those rows.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">03 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">03 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Adaptation" data-who="Chris">
 <p class="kicker"><span class="num">04</span><span class="part">Adaptation</span><span class="who">Chris</span></p>
 
-<h2>Like DASH, send the highest quality the bandwidth allows</h2>
+<h2>A three-rung ladder, applied without renegotiating the call</h2>
 <div class="body grid-2">
   <div class="ladder big" aria-label="The ladder: 720p at 1.2 Mb/s, 480p at 0.6 Mb/s, 360p at 0.3 Mb/s">
     <div class="rung"><span>720p</span><span class="bar"></span><small>1.2 Mb/s</small></div>
@@ -521,63 +522,27 @@ body.slides-idle.presenting { cursor: none; }
   </div>
   <div>
     <ul class="points">
-      <li>Chrome estimates the bandwidth every second</li>
-      <li>We pick a rung and cap the encoder's bitrate and resolution to it</li>
+      <li>Down one rung if the estimate is under 0.9x the rung, or loss is over 5 %</li>
+      <li>Up after 5 good seconds at 1.1x; a failed climb doubles the wait, up to 40 s</li>
+      <li><code>setParameters()</code> edits <code>maxBitrate</code> and <code>scaleResolutionDownBy</code> in place: no new SDP</li>
     </ul>
-    <p class="course"><span>course</span> DASH rate selection (11/11); a max-bitrate cap like ffmpeg's maxrate (Class 10)</p>
+    <p class="course"><span>course</span> rate control with a max bitrate (Class 10); every rung keeps about 0.045 bits per pixel, so quantization stays similar (Class 7)</p>
   </div>
 </div>
-<p class="post-only">Halving the bitrate goes with roughly halving the pixel count, so bits per pixel stay between 0.043 and 0.049 at 30 fps. We compare four strategies: S0 holds 720p, S1 leaves the choice to Chrome, S2 is our ladder, and S3 adds a rule on rising round-trip time.</p>
+<p class="post-only"><code>decide()</code> in <code>adapt.js</code> is a pure function of the bandwidth estimate, RTT and loss, so its tests run on made-up traces without a browser. S0 holds 720p (<code>degradationPreference = "maintain-resolution"</code>), S1 leaves everything to Chrome, S2 is the ladder and S3 adds a rule for RTT more than 60 ms above its minimum.</p>
 <div class="notes"><ul>
-<li>About 45 seconds.</li>
-<li>In DASH, from the 11/11 lecture, the client estimates bandwidth and asks for the highest encoding rate it can sustain. We do the same live: the sender has three rungs and picks one each second.</li>
-<li>Each rung is a resolution and a bitrate cap: 720p at 1.2 Mb/s, 480p at 0.6, 360p at 0.3. The cap works like ffmpeg's maxrate from the Class 10 rate-control slides.</li>
-<li>Halving the bitrate goes with roughly halving the pixels, so bits per pixel stay between 0.043 and 0.049 at 30 fps. The top rung is 720p because our source is 720p.</li>
-<li>The cap goes to the encoder through setParameters, so the call does not renegotiate.</li>
-<li>Four strategies in the results: S0 holds 720p, S1 leaves it to Chrome, S2 is our ladder, S3 adds a rule on rising round-trip time.</li>
+<li>About 50 seconds.</li>
+<li>Each rung is a resolution and a bitrate cap: 720p at 1.2 Mb/s, 480p at 0.6, 360p at 0.3. We chose the caps so bits per pixel stay between 0.043 and 0.049 at 30 fps, which keeps quantization roughly constant as resolution falls. 720p is the top because our source is 720p; a planned 1080p rung was dropped.</li>
+<li>Once a second we read getStats: Chrome's availableOutgoingBitrate, RTT and fractionLost from RTCP. decide() is pure, so it is unit-tested on traces.</li>
+<li>Down is fast because staying too high costs freezes and seconds of queueing. Up is slow and backs off, so a link that sits between two rungs does not flap.</li>
+<li>setParameters changes the encoder's first encoding in place. No offer/answer, so no glitch.</li>
+<li>Four strategies: S0 fixed 720p, S1 Chrome alone, S2 the ladder, S3 the ladder plus an RTT rule.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">04 / 16</span></footer>
-</section>
-
-<section class="slide" data-part="Adaptation" data-who="Chris">
-<p class="kicker"><span class="num">05</span><span class="part">Adaptation</span><span class="who">Chris</span></p>
-
-<h2>decide() drops fast and climbs slowly</h2>
-<div class="body">
-  <figure class="fig-scroll">
-  <svg class="dg" style="--h:200px" viewBox="0 0 1000 160" role="img" aria-label="Every second: read the stats (bandwidth estimate, round-trip time, loss), decide() picks a rung, and the encoder is capped to it.">
-    <defs><marker id="ad-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-    <rect class="bx" x="10" y="50" width="240" height="90" rx="10"/><text class="t" x="130" y="88" text-anchor="middle">read stats</text><text class="s" x="130" y="116" text-anchor="middle">estimate, RTT, loss</text>
-    <rect class="bx hi" x="380" y="50" width="240" height="90" rx="10"/><text class="t" x="500" y="88" text-anchor="middle">decide()</text><text class="s" x="500" y="116" text-anchor="middle">picks a rung</text>
-    <rect class="bx" x="750" y="50" width="240" height="90" rx="10"/><text class="t" x="870" y="88" text-anchor="middle">cap the encoder</text><text class="s" x="870" y="116" text-anchor="middle">bitrate, resolution</text>
-    <line class="ar" x1="250" y1="95" x2="376" y2="95" marker-end="url(#ad-a)"/>
-    <line class="ar" x1="620" y1="95" x2="746" y2="95" marker-end="url(#ad-a)"/>
-    <path class="ar dash" d="M870,50 C870,8 130,8 130,46" marker-end="url(#ad-a)"/>
-    <rect class="lab-bg" x="430" y="6" width="140" height="24"/>
-    <text x="500" y="23" text-anchor="middle">every 1 s</text>
-  </svg>
-  </figure>
-  <ul class="points" data-step="1">
-    <li>Drop one rung if the estimate is under 90 % of the rung or loss is over 5 %</li>
-    <li>Climb after 5 good seconds with 10 % to spare</li>
-    <li>A failed climb doubles the wait: 5, 10, 20, 40 s</li>
-  </ul>
-  <p class="course"><span>course</span> UDP leaves congestion control to the application (11/11)</p>
-</div>
-<p class="post-only"><code>decide()</code> in <code>adapt.js</code> is a pure function: it takes the estimate, round-trip time and loss and returns a rung and a reason, so <code>tests/adapt.test.mjs</code> runs it on made-up traces without a browser.</p>
-<div class="notes"><ul>
-<li>About 45 seconds.</li>
-<li>decide() is a pure function. It takes the bandwidth estimate, round-trip time and loss, and returns a rung and a reason. 12 of our 17 node tests drive it with made-up traces.</li>
-<li>The estimate is Chrome's own bandwidth estimate. RTT and loss come from the RTCP receiver reports.</li>
-<li>Dropping is fast because a wrong drop costs a little sharpness, while staying too high costs freezes and seconds of delay.</li>
-<li>Climbing is slow, and a failed climb doubles the wait, so the call does not flap on a link that sits between two rungs.</li>
-<li>S3 adds one more drop rule: round-trip time more than 60 ms above its minimum.</li>
-</ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">05 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">04 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Demo" data-who="Chris">
-<p class="kicker"><span class="num">06</span><span class="part">Demo</span><span class="who">Chris</span></p>
+<p class="kicker"><span class="num">05</span><span class="part">Demo</span><span class="who">Chris</span></p>
 
 <h2>Live: join the call from your phone</h2>
 <div class="body demo-grid">
@@ -612,11 +577,11 @@ body.slides-idle.presenting { cursor: none; }
 <li>The call is a mesh, so each phone that joins adds one more upload from the laptop. If the laptop's tile drops before the cap goes on, that is why.</li>
 <li>Backup if the deployed app is down: on the laptop run deploy/demo.sh with its IP (coturn and the server on port 8087), open this page with ?demo=https://localhost:8087, accept the certificate once in a new tab, then press Retry. The QR code hides itself then, because it points to the deployed app.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">06 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">05 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Demo" data-who="Chris">
-<p class="kicker"><span class="num">07</span><span class="part">Demo</span><span class="who">Chris</span></p>
+<p class="kicker"><span class="num">06</span><span class="part">Demo</span><span class="who">Chris</span></p>
 
 <h2>Replay: one recorded run under a 500 kbit/s cap</h2>
 <div class="body">
@@ -651,11 +616,11 @@ body.slides-idle.presenting { cursor: none; }
 <li>At 85 seconds the first climb to 480p fails a second later, so the wait doubles to 10 ticks. The next climbs hold: 480p at 96 seconds, 720p at 108.</li>
 <li>The grey line is the fixed-720p run from the same batch. It drops to 3 to 5 fps early in the cap and stays below 30 fps until the cap ends.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">07 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp cur" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">06 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Testbed" data-who="Harrison">
-<p class="kicker"><span class="num">08</span><span class="part">Testbed</span><span class="who">Harrison</span></p>
+<p class="kicker"><span class="num">07</span><span class="part">Testbed</span><span class="who">Harrison</span></p>
 
 <h2>We break the network on purpose and measure the call</h2>
 <div class="body">
@@ -687,11 +652,11 @@ body.slides-idle.presenting { cursor: none; }
 <li>Bandwidth cap: all four strategies, 3 runs each. Delay, jitter and loss: S2 and S3, one run each.</li>
 <li>Loopback carries both directions, so the 500 kbit/s cap is shared by A to B and B to A.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:4"><b>Harrison</b><span class="tk"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">08 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:4"><b>Harrison</b><span class="tk"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">07 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Results" data-who="Harrison">
-<p class="kicker"><span class="num">09</span><span class="part">Results</span><span class="who">Harrison</span></p>
+<p class="kicker"><span class="num">08</span><span class="part">Results</span><span class="who">Harrison</span></p>
 
 <h2>Under a 500 kbit/s cap, stepping down early keeps the video moving</h2>
 <div class="body">
@@ -790,11 +755,11 @@ body.slides-idle.presenting { cursor: none; }
 <li>Latency here is Chrome's estimate: half the RTT plus jitter-buffer delay. Caleb measures delay directly.</li>
 <li>The 180p received height is Chrome scaling below our 360p rung on its own.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">09 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">08 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Results" data-who="Harrison">
-<p class="kicker"><span class="num">10</span><span class="part">Results</span><span class="who">Harrison</span></p>
+<p class="kicker"><span class="num">09</span><span class="part">Results</span><span class="who">Harrison</span></p>
 
 <h2>To Chrome, added delay looks like lost bandwidth</h2>
 <div class="body grid-57">
@@ -864,11 +829,11 @@ body.slides-idle.presenting { cursor: none; }
 <li>Under 30 ms jitter both held 29.6 fps with no freezes.</li>
 <li>Under 8 % loss both held 30 fps with no freezes. Retransmission requests (NACK) and keyframe requests (PLI) are the likely reason, but we did not count them. RTCP reported 12.8 and 13.8 % loss, more than 8 %, because netem drops in both directions.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">10 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">09 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Results" data-who="Harrison">
-<p class="kicker"><span class="num">11</span><span class="part">Results</span><span class="who">Harrison</span></p>
+<p class="kicker"><span class="num">10</span><span class="part">Results</span><span class="who">Harrison</span></p>
 
 <h2>The fault table blamed bandwidth for all 3 delay drops</h2>
 <div class="body grid-2">
@@ -909,11 +874,11 @@ body.slides-idle.presenting { cursor: none; }
 <li>The rules did what they say. The wrong label comes from the estimator effect on the previous slide.</li>
 <li>Fix: when the estimate falls while RTT rises and no rate limit is set, call it delay. We ran one scenario; the testbed also has loss and bandwidth scenarios.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">11 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">10 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Receiver" data-who="Caleb">
-<p class="kicker"><span class="num">12</span><span class="part">Receiver</span><span class="who">Caleb</span></p>
+<p class="kicker"><span class="num">11</span><span class="part">Receiver</span><span class="who">Caleb</span></p>
 
 <h2>Our receiver holds each frame until its play time</h2>
 <div class="body">
@@ -949,11 +914,11 @@ body.slides-idle.presenting { cursor: none; }
 <li>The textbook adaptive playout rule (Kurose and Ross) uses the mean plus 4 times the deviation. We use a percentile of the spread instead.</li>
 <li>A late frame arrived after its play time. A higher target gives fewer late frames and more delay for everything. The next slide measures that trade.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:3"><b>Caleb</b><span class="tk"><i class="on"></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">12 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:3"><b>Caleb</b><span class="tk"><i class="on"></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">11 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Receiver" data-who="Caleb">
-<p class="kicker"><span class="num">13</span><span class="part">Receiver</span><span class="who">Caleb</span></p>
+<p class="kicker"><span class="num">12</span><span class="part">Receiver</span><span class="who">Caleb</span></p>
 
 <h2>Under jitter the buffer grows, and delay grows with it</h2>
 <div class="body">
@@ -1001,13 +966,13 @@ body.slides-idle.presenting { cursor: none; }
 <li>Under the 500 kbit/s cap the receiver barely changed, 122 ms, because aiortc's own estimate (REMB) already held the sender near 240 kb/s.</li>
 <li>Delay decays slowly on purpose so playback never jumps. The cost is the after-fault reading of 299 ms.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class="on"></i><i class=""></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">13 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class="on"></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">12 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Receiver" data-who="Caleb">
-<p class="kicker"><span class="num">14</span><span class="part">Receiver</span><span class="who">Caleb</span></p>
+<p class="kicker"><span class="num">13</span><span class="part">Receiver</span><span class="who">Caleb</span></p>
 
-<h2>Audio and video stayed within 53&nbsp;ms of each other (p95) in every test</h2>
+<h2>Audio and video stayed within 53&nbsp;ms of each other (p95) during every fault</h2>
 <div class="body grid-2">
   <div>
     <ul class="points">
@@ -1036,44 +1001,45 @@ body.slides-idle.presenting { cursor: none; }
 <li>Audio and video have separate RTP clocks, 48 kHz and 90 kHz, that start at random values. Each RTCP sender report pairs an RTP timestamp with the sender's wall clock, so every frame and every sample maps to sender time.</li>
 <li>Both streams play sender time t at our time t plus the larger of the two buffer delays. Until both sender reports arrive, each stream plays on its own clock.</li>
 <li>The sender flashes a square and beeps at 1 kHz for the first 100 ms of each second. The receiver times both on what it plays. The beep detector is a Goertzel filter at 1 kHz.</li>
-<li>Class 13 showed the McGurk effect: what we see changes what we hear, so sync matters. BT.1359 puts the noticeable point at 45 ms audio early or 125 ms audio late, and the acceptable limit at 90 ms early or 185 ms late. Our worst p95 is 53 ms.</li>
+<li>Class 13 showed the McGurk effect: what we see changes what we hear, so sync matters. BT.1359 puts the noticeable point at 45 ms audio early or 125 ms audio late, and the acceptable limit at 90 ms early or 185 ms late. Our worst p95 during a fault is 53 ms, and 58 ms just after the jitter fault.</li>
 <li>Chrome's own estimate in the bandwidth fault, median: S0 -108, S1 -138, S2 -74, S3 -70 ms, against about -15 ms clean. Negative means audio plays the older instant.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class="on"></i></span></span><span class="grp" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i></span></span></span><span class="count">14 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class="on"></i></span></span><span class="grp" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span></span><span class="count">13 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Course" data-who="Chris">
-<p class="kicker"><span class="num">15</span><span class="part">Course</span><span class="who">Chris</span></p>
+<p class="kicker"><span class="num">14</span><span class="part">Course</span><span class="who">Chris</span></p>
 
-<h2>Course concepts in this project</h2>
+<h2>Where the course material shows up</h2>
 <div class="body">
   <div class="table-scroll">
   <table class="concepts">
-    <thead><tr><th>concept</th><th>lecture</th><th class="n">slide</th></tr></thead>
+    <thead><tr><th>concept</th><th>lecture</th><th>in rtpscope</th></tr></thead>
     <tbody>
-      <tr><td>RTP over UDP for real-time media</td><td>11/11</td><td class="n">3</td></tr>
-      <tr><td>DASH: highest rate the bandwidth allows</td><td>11/11</td><td class="n">4, 7, 9</td></tr>
-      <tr><td>Rate control with a max bitrate</td><td>Class 10</td><td class="n">4</td></tr>
-      <tr><td>Congestion control</td><td>11/11</td><td class="n">5, 10</td></tr>
-      <tr><td>QoS: bandwidth, delay, jitter, loss</td><td>Class 1</td><td class="n">8, 11</td></tr>
-      <tr><td>Playout buffer: delay vs smoothness</td><td>11/11</td><td class="n">12, 13</td></tr>
-      <tr><td>A/V sync, McGurk effect</td><td>Class 13</td><td class="n">14</td></tr>
-      <tr><td>PSNR (SSIM not done)</td><td>Class 9, 10</td><td class="n">9</td></tr>
+      <tr><td>Color sampling, YCbCr 4:2:0</td><td>Classes 5, 8</td><td>VP8 input; raw 720p30 is 332 Mb/s</td></tr>
+      <tr><td>DCT and quantization</td><td>Classes 6, 7</td><td>a lower cap means coarser quantization, the blur PSNR-lite sees</td></tr>
+      <tr><td>Motion compensation</td><td>Classes 8, 9</td><td>one lost packet breaks inter frames until a key frame: a freeze</td></tr>
+      <tr><td>Rate control, max bitrate</td><td>Class 10</td><td>the ladder's caps</td></tr>
+      <tr><td>PSNR, MSE</td><td>Classes 9, 10</td><td>PSNR-lite on the color bars (no SSIM)</td></tr>
+      <tr><td>RTP, DASH, playout buffer</td><td>11/11</td><td>transport, the ladder, Caleb's buffer</td></tr>
+      <tr><td>Sampling, perceptual audio coding</td><td>Classes 13 to 15</td><td>Opus at 48 kHz; concealment under loss</td></tr>
     </tbody>
   </table>
   </div>
+  <p class="course"><span>compression</span> S2 at 180p needed 113:1; S0 reached 917:1 at 720p by sending half the frames</p>
 </div>
 <div class="notes"><ul>
-<li>About 40 seconds. Read down the table quickly; each row was named on its slide.</li>
-<li>The 11/11 lecture summed up streaming as encoding, plus DASH, plus playout buffering. Our call has all three in real time: the encoder cap, the ladder, and Caleb's buffer.</li>
-<li>Some of what we used was not in the lectures: RTCP reports, NACK and PLI, and Chrome's congestion control. We named them where they came up.</li>
-<li>We measured QoS and objective quality. We did not run a viewer study, so we have no subjective scores.</li>
+<li>About 40 seconds.</li>
+<li>Compression ratio = raw 4:2:0 rate at the received size and frame rate, divided by the measured send rate. Under the cap S2 ran 320x180 at 27.3 fps on 167 kb/s: 113 to 1. S0 kept 720p at 14.6 fps on 176 kb/s: 917 to 1.</li>
+<li>S0's PSNR-lite stayed at 38.5 dB because our test pattern barely changes between frames, so motion-compensated inter frames cost almost nothing. Camera video would not compress that well.</li>
+<li>What was not in the lectures: RTCP, NACK and PLI, and Chrome's congestion control. We named them where they came up.</li>
+<li>We measured objective quality only. No viewer study, so no subjective scores.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:2"><b>Chris</b><span class="tk"><i class="on"></i><i class=""></i></span></span></span><span class="count">15 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:3"><b>Chris</b><span class="tk"><i class="on"></i><i class=""></i><i class=""></i></span></span></span><span class="count">14 / 16</span></footer>
 </section>
 
 <section class="slide" data-part="Conclusions" data-who="Chris">
-<p class="kicker"><span class="num">16</span><span class="part">Conclusions</span><span class="who">Chris</span></p>
+<p class="kicker"><span class="num">15</span><span class="part">Conclusions</span><span class="who">Chris</span></p>
 
 <h2>Stepping down early beat holding 720p and beat Chrome alone</h2>
 <div class="body">
@@ -1083,7 +1049,7 @@ body.slides-idle.presenting { cursor: none; }
   </div>
   <ul class="points plain">
     <li>Limits: one laptop, 1 to 3 runs per test, PSNR on the test pattern only</li>
-    <li>Next: a 180p rung, SSIM, more fault types, real Wi-Fi</li>
+    <li>Next: a 180p rung, SSIM on luma, CPU-load faults, real Wi-Fi</li>
   </ul>
   <p class="closing">github.com/chrisdeso/rtpscope. Questions?</p>
 </div>
@@ -1096,7 +1062,35 @@ body.slides-idle.presenting { cursor: none; }
 <li>Next: maintain-resolution with a 180p rung, SSIM on luma, CPU-load faults, NACK and PLI counts, real Wi-Fi traces.</li>
 <li>Backup answers. Why fast down, slow up: a wrong climb costs a freeze and another step down. Why 720, 480, 360: a 720p source and constant bits per pixel. Why 180p shows up: Chrome scales below our bottom rung by itself.</li>
 </ul></div>
-<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:7"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:2"><b>Chris</b><span class="tk"><i class=""></i><i class="on"></i></span></span></span><span class="count">16 / 16</span></footer>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class="on"></i><i class=""></i></span></span></span><span class="count">15 / 16</span></footer>
+</section>
+
+<section class="slide" data-part="Backup" data-who="Chris">
+<p class="kicker"><span class="num">16</span><span class="part">Backup</span><span class="who">Chris</span></p>
+
+<h2>Questions we expect</h2>
+<div class="body">
+  <div class="table-scroll">
+  <table class="concepts">
+    <tbody>
+      <tr><td>Why not let Chrome adapt?</td><td>It reacted in 8.5 s vs our 2.0 s, and latency p95 hit 3.5 s vs 0.49 s</td></tr>
+      <tr><td>Why 720 / 480 / 360?</td><td>720p source; caps keep about 0.045 bits per pixel on every rung</td></tr>
+      <tr><td>Why does S2 reach 180p?</td><td>Below our bottom rung Chrome's balanced mode scales further on its own</td></tr>
+      <tr><td>Is PSNR-lite valid?</td><td>Flat bars at 320x180 in RGB: it tracks blur and resolution, misses freezes</td></tr>
+      <tr><td>Why didn't the RTT rule help?</td><td>Chrome's estimate is delay-based, so the bandwidth rule fires first</td></tr>
+      <tr><td>How is delay measured?</td><td>A barcode of the sender's clock, decoded by the receiver on the same machine</td></tr>
+      <tr><td>Can we reproduce it?</td><td>The zip has the raw CSVs; <code>analyze.py</code> rebuilds every table identically</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+<div class="notes"><ul>
+<li>Backup slide. Only show it if questions stall, or jump to it for a specific answer.</li>
+<li>Fault table 0 of 3: injected delay made Chrome's estimate fall from about 2200 to under 400 kbit/s with no cap, so from the sender's stats it looked like bandwidth. One scenario, three drops: an observation, not an accuracy figure.</li>
+<li>A/V sync measured with a flash square and a 1 kHz beep in the same 100 ms each second; the receiver compares their onsets.</li>
+<li>Limits: one laptop over loopback, shared CPU, n = 3 only for bandwidth, Chromium only.</li>
+</ul></div>
+<footer class="s-foot slide-only" aria-hidden="true"><span class="brandmark">rtpscope</span><span class="ticks"><span class="grp" style="flex:6"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:4"><b>Harrison</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp" style="flex:3"><b>Caleb</b><span class="tk"><i class=""></i><i class=""></i><i class=""></i></span></span><span class="grp cur" style="flex:3"><b>Chris</b><span class="tk"><i class=""></i><i class=""></i><i class="on"></i></span></span></span><span class="count">16 / 16</span></footer>
 </section>
 
 <section class="post-only appendix" id="who">
@@ -1105,9 +1099,9 @@ body.slides-idle.presenting { cursor: none; }
 <table>
 <thead><tr><th>who</th><th>what</th></tr></thead>
 <tbody>
-<tr><td>Chris</td><td>Repo scaffold and CI. Call v1: aiohttp signaling server, browser client (mesh, test pattern, mic and camera), coturn TURN with HMAC logins, VPS deploy scripts. H1 adaptation: S0 to S3, the ladder and <code>decide()</code> with tests, stats CSV logging, PSNR-lite, the no-sudo eval harness and analysis. Integration: merged the testbed, ported the receiver and pattern, the jitter profile, the receiver A/V runs, aggregation, figures, final eval runs.</td></tr>
-<tr><td>Harrison</td><td>Testbed v1: netem fake network and scenarios, getStats logger with both sides in one CSV, headless Chrome runner, tests. Testbed analysis: fault table with blame, evidence and a check against the injected condition, timeline plots, per-step summary.</td></tr>
-<tr><td>Caleb</td><td>Python receiver that joins a call room, with its own jitter buffer (adaptive playout delay). A/V lip sync from RTCP sender reports. Test pattern markers (barcode, flash, beep) and the receiver side that measures end-to-end delay and A/V offset, with tests.</td></tr>
+<tr><td>Chris</td><td>Repository and CI; the call app (signaling server, browser client, TURN, VPS deploy); the adaptation controller S0 to S3; PSNR-lite; the stats panel and in-call explanations; the evaluation scripts; integration of the branches; the evaluation runs, results and figures; the progress update and the report.</td></tr>
+<tr><td>Harrison</td><td>The test bed: netem network scenarios, a logger that writes both browsers' stats to one CSV, the headless Chrome runner, and the fault attribution analysis with timeline plots, with tests.</td></tr>
+<tr><td>Caleb</td><td>The Python receiver: aiortc peer, adaptive jitter buffer, A/V sync from RTCP sender reports, and end-to-end delay and A/V offset measurement, with tests; the barcode, flash and beep test-pattern markers; the first requirements.txt.</td></tr>
 </tbody>
 </table>
 </div>
@@ -1124,7 +1118,6 @@ body.slides-idle.presenting { cursor: none; }
 <tr><td>Ladder 720p/480p/360p, 1.2/0.6/0.3 Mb/s, scale 1/1.5/2; 0.9, 1.1, 5 %, 5 ticks, 40 ticks, 60 ms</td><td><code>src/rtpscope/call/static/adapt.js</code> (LADDER, TUNING)</td></tr>
 <tr><td>Room cap of 10 people (MAX_PEERS), TURN login 12 h, HMAC-SHA1; mic and camera start off unless the link has mic=on or cam=on</td><td><code>src/rtpscope/call/server.py</code>, <code>src/rtpscope/call/static/call.js</code> (rtpscope commit <code>f6aefd9</code>)</td></tr>
 <tr><td>Bits per pixel 0.043 to 0.049</td><td>course folder <code>AUDIT_2026-12-01.md</code> section 2a</td></tr>
-<tr><td>17 node tests</td><td><code>tests/adapt.test.mjs</code> (12), <code>tests/hud.test.mjs</code> (2), <code>tests/pattern.test.mjs</code> (3)</td></tr>
 <tr><td>Title trace, replay data, 126/126 ticks match, 2211 -> 253 kbit/s, steps at 47.8 s and 48.5 s, climbs at 85, 96, 108 s</td><td><code>runs/final-bw-1/S2/S2.csv</code>, <code>runs/final-bw-1/S2/faults.csv</code>; S0 fps from <code>runs/final-bw-1/S0/S0.csv</code></td></tr>
 <tr><td>Run length 125 s, fault 45 to 75 s; profiles tbf 500 kbit, delay 40 -> 240 ms, 40 ms with 30 ms jitter, 8 % loss</td><td><code>scripts/run_eval.py</code> (PROFILES), <code>results/README.md</code></td></tr>
 <tr><td>Bandwidth fault fps 14.6/22.4/27.3/27.0, freezes 16/9/6/4, p95 latency 3543/3539/486/491 ms, PSNR-lite 38.5/36.3/28.3/28.4, ranges, step-down 2.0 vs 8.5 s, back to 720p 35.5 vs 48.5 s, before-fault 30 fps</td><td><code>results/bw-n3.md</code></td></tr>
@@ -1133,7 +1126,7 @@ body.slides-idle.presenting { cursor: none; }
 <tr><td>Testbed estimate 2247 -> 373 kbit/s, RTT 1 -> 330 ms, jitter buffer 37 -> 245 ms, 0/3, 1x1 matrix, scenario steps</td><td><code>results/testbed-delay-jitter/faults.md</code>; chart from <code>runs/harrison/20261129-125307-delay-jitter/timeline.csv</code> and <code>network.csv</code></td></tr>
 <tr><td>Blame thresholds and cause order</td><td><code>src/rtpscope/testbed/analyze.py</code> (THRESHOLDS, CAUSES)</td></tr>
 <tr><td>Buffer rule: 10 s window, p95, 10 ms margin, 20 ms to 1 s, 1 %/s decay</td><td><code>src/rtpscope/receiver/buffer.py</code>, <code>src/rtpscope/receiver/player.py</code> (PlayoutConfig)</td></tr>
-<tr><td>Target 20 -> 141 ms, e2e 114/116 -> 214/222 ms (+100 ms at the median), 11 late frames, after 299 ms; A/V +3, +11 ms, p95 21, 53 ms</td><td><code>results/rx-jitter/summary.md</code>; chart from <code>runs/final-rx-jitter/S2/rx.csv</code></td></tr>
+<tr><td>Target 20 -> 141 ms, e2e 114/116 -> 214/222 ms (+100 ms at the median), 11 late frames, after 299 ms; A/V +3, +11, +14 ms, p95 21, 53, 58 ms</td><td><code>results/rx-jitter/summary.md</code>; chart from <code>runs/final-rx-jitter/S2/rx.csv</code></td></tr>
 <tr><td>Loss 616/1196 ms, target 442 ms, 58 late, 12.3 s concealed, A/V +1, p95 51 ms</td><td><code>results/rx-loss/summary.md</code></td></tr>
 <tr><td>Cap 122/123 ms, A/V +11, p95 33 ms; REMB about 240 kb/s</td><td><code>results/rx-bw/summary.md</code>, <code>results/README.md</code></td></tr>
 <tr><td>Browser A/V estimate -74, -108, -138, -70 ms, clean about -15 ms</td><td><code>results/bw-n3.md</code> (A/V p50 column)</td></tr>
@@ -1142,7 +1135,8 @@ body.slides-idle.presenting { cursor: none; }
 <tr><td>Kurose and Ross playout rule (mean + 4 x deviation); clean latency varied across days</td><td>course folder <code>AUDIT_2026-12-01.md</code> section 2b G5 and section 4 R6</td></tr>
 <tr><td>PSNR-lite 320x180, RGB, bar rows</td><td><code>src/rtpscope/call/static/quality.js</code></td></tr>
 <tr><td>Course concepts per slide: RTP over UDP, DASH, playout buffering and delay, congestion control (11/11); rate control with maxrate, PSNR and SSIM (Class 10); PSNR (Class 9); QoS (Class 1); McGurk effect (Class 13)</td><td>course folder <code>Lectures/2026-11-11-multimedia-class.pdf</code>, <code>Class01_MM.pdf</code>, <code>Class09_MM.pdf</code>, <code>Class10_MM.pdf</code>, <code>Class13_MM.pdf</code>; <code>AUDIT_2026-12-01.md</code> section 2a</td></tr>
-<tr><td>Who did what</td><td><code>CONTRIBUTIONS.md</code></td></tr>
+<tr><td>Raw 4:2:0 rate 331.8 Mb/s; compression 113:1 (S2, 180p, 27.3 fps, 167 kb/s) and 917:1 (S0, 720p, 14.6 fps, 176 kb/s)</td><td>computed from <code>results/bw-n3.md</code> (send kb/s, recv height, recv fps); final report section 3.2</td></tr>
+<tr><td>Who did what</td><td>git history of the branches; final report section 4</td></tr>
 <tr><td>Join link on the title and demo slides: <code>https://call.chrisdeso.com/?room=talk</code>, QR drawn offline with segno 1.6.6 (error correction M, 4-module quiet zone)</td><td><code>src/rtpscope/call/static/call.js</code> (room and strategy parameters)</td></tr>
 </tbody>
 </table>
