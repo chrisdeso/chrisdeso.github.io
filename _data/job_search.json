@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03",
+  "generated": "2026-12-06",
   "ghost_days": 30,
   "applications": [
     {
@@ -358,6 +358,18 @@
       "via": "email",
       "applied": null,
       "updated": "2026-11-24"
+    },
+    {
+      "company": "Serval",
+      "role": "Automation Engineer (ProServal, re-applied)",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-06",
+      "updated": "2026-12-06"
     }
   ]
 }
