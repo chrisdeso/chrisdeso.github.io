@@ -6,7 +6,7 @@ sections:
   - label: building
     items:
       - text: rtpscope, a WebRTC call that explains its own quality drops (CS 4372)
-        url: /blog/2026/12/rtpscope/
+        url: /rtpscope/talk/
       - text: BirdCLEF+ 2026, picking out species in Pantanal field recordings (CS 4347, Kaggle)
         url: /blog/2026/12/listening-to-the-pantanal/
       - text: this site

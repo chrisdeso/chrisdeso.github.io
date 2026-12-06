@@ -36,3 +36,7 @@ vendor/bundle
 
 # BirdCLEF post: competition field audio is for the local talk build only
 assets/birdclef/field/
+
+# Local-only drafts (preview with: bundle exec jekyll serve --drafts)
+_drafts/
+assets/drafts/
