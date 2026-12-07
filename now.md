@@ -14,7 +14,7 @@ description: What Chris de Sousa is working on right now.
 <h2 class="now-head">{{ section.label | capitalize }}</h2>
 <ul class="rows now-list">
   {% for item in section.items %}
-  <li>{% if item.url %}<a href="{{ item.url | relative_url }}">{{ item.text }}</a>{% else %}{{ item.text }}{% endif %}{% for link in item.links %}{% if forloop.first %} {% elsif forloop.last %} or {% else %}, {% endif %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}{% if item.links %}.{% endif %}</li>
+  <li{% if item.quiet %} class="now-quiet"{% endif %}>{% if item.url %}<a href="{{ item.url | relative_url }}">{{ item.text }}</a>{% else %}{{ item.text }}{% endif %}{% for link in item.links %}{% if forloop.first %} {% elsif forloop.last %} or {% else %}, {% endif %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}{% if item.links %}.{% endif %}</li>
   {% endfor %}
 </ul>
 {% endfor %}

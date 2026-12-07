@@ -1,6 +1,6 @@
 # Edit this file to update /now and the homepage "Now" card.
-updated: 2026-12-04
-headline: CS @ Texas State University. Ex-Postman Support Engineering.
+updated: 2026-12-06
+headline: CS @ Texas State University.
 
 sections:
   - label: building
@@ -16,6 +16,9 @@ sections:
         links:
           - label: LinkedIn
             url: https://linkedin.com/in/chrisdeso
+      - text: Where my search stands
+        url: /job-search/
+        quiet: true
 
   - label: reading
     items:
