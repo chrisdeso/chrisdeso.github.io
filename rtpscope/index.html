@@ -3,618 +3,522 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>rtpscope — Texas State University CS 4372 project brief</title>
-<meta name="description" content="A WebRTC video call built end to end that adapts its own quality as the network degrades and explains whose fault each quality drop was. Texas State University, CS 4372 project brief.">
+<title>rtpscope project brief</title>
+<meta name="description" content="The planning brief for rtpscope, a WebRTC video call that adapts its own quality as the network degrades and explains whose fault each quality drop was. Texas State University, CS 4372, Fall 2026.">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("chrisdeso-theme"); } catch (e) {}
+  if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
 <style>
-:root{
-  --page-bg:#f6f8fa;
-  --card-bg:#ffffff;
-  --canvas-subtle:#f6f8fa;
-  --border:#d1d9e0;
-  --border-muted:#e3e8ee;
-  --text:#1f2328;
-  --text-2:#59636e;
-  --text-3:#818b98;
-  --accent:#0969da;
-  --accent-subtle:#ddf4ff;
-  --success:#1a7f37;
-  --success-subtle:#dafbe1;
-  --danger:#cf222e;
-  --warning:#9a6700;
-  --warning-subtle:#fff8c5;
-  --pink:#a3298f;
-  --pink-subtle:#ffeff9;
-  --term-bg:#0d1117;
-  --term-border:#30363d;
-  --term-text:#e6edf3;
-  --term-text-2:#8b949e;
-  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;
-  --font-mono:ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+:root {
+  --bg: #fbfbfa;
+  --surface: #f1f1ef;
+  --raised: #ffffff;
+  --text: #171717;
+  --text-2: #3f3f3d;
+  --text-3: #646460;
+  --line: #e3e3e0;
+  --line-2: #c8c8c4;
+  --accent: #0c7661;
+  --accent-soft: rgba(12, 118, 97, .1);
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --page-bg:#010409;
-    --card-bg:#0d1117;
-    --canvas-subtle:#161b22;
-    --border:#30363d;
-    --border-muted:#21262d;
-    --text:#e6edf3;
-    --text-2:#9198a1;
-    --text-3:#6e7681;
-    --accent:#4493f8;
-    --accent-subtle:rgba(56,139,253,.15);
-    --success:#3fb950;
-    --success-subtle:rgba(46,160,67,.15);
-    --danger:#f85149;
-    --warning:#d29922;
-    --warning-subtle:rgba(187,128,9,.15);
-    --pink:#e07be0;
-    --pink-subtle:rgba(219,84,196,.15);
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131313; --surface: #1c1c1b; --raised: #222221; --text: #ececea; --text-2: #b5b5b1; --text-3: #8d8d89;
+    --line: #2b2b2a; --line-2: #3d3d3b; --accent: #4fd1ae; --accent-soft: rgba(79, 209, 174, .12); color-scheme: dark;
   }
 }
-*{box-sizing:border-box;}
-html{background:var(--page-bg);}
-body{
-  margin:0; background:var(--page-bg); color:var(--text);
-  font-family:var(--font-sans); font-size:16px; line-height:1.5;
-  -webkit-font-smoothing:antialiased;
+:root[data-theme="dark"] {
+  --bg: #131313; --surface: #1c1c1b; --raised: #222221; --text: #ececea; --text-2: #b5b5b1; --text-3: #8d8d89;
+  --line: #2b2b2a; --line-2: #3d3d3b; --accent: #4fd1ae; --accent-soft: rgba(79, 209, 174, .12); color-scheme: dark;
 }
-a{color:var(--accent); text-decoration:none;}
-a:hover{text-decoration:underline;}
-a:focus-visible, summary:focus-visible, input:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
-code{font-family:var(--font-mono);}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface); padding: 1px 5px; border-radius: 4px; }
+.skip { position: absolute; left: 8px; top: -100px; z-index: 50; background: var(--bg); color: var(--text); padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 6px; }
+.skip:focus { top: 8px; }
 
-.wrap{max-width:920px; margin:0 auto; padding-block:28px 64px;}
-.wrap{padding-left:16px; padding-right:16px;}
+.site-header { border-bottom: 1px solid var(--line); }
+.site-header .bar { max-width: 72rem; margin: 0 auto; padding: clamp(.25rem, .24rem + .03vw, .31rem) clamp(1rem, .6rem + 1.78vw, 3rem); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 clamp(1rem, .96rem + .11vw, 1.25rem); }
+.brand { font-weight: 600; font-size: clamp(.9375rem, .9109rem + .1182vw, 1.1rem); color: var(--text); text-decoration: none; letter-spacing: -.01em; padding-block: .6rem; }
+.site-nav { display: flex; align-items: center; gap: clamp(1rem, .9rem + .5vw, 1.88rem); font-size: clamp(.9375rem, .9109rem + .1182vw, 1.1rem); margin-left: auto; }
+.site-nav a { text-decoration: none; padding-block: .6rem; color: var(--text-2); }
+.site-nav a:hover { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
 
-nav.site{display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:12.5px; color:var(--text-3); margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--border);}
-nav.site a{color:var(--text-2); text-decoration:none;}
-nav.site a:hover{color:var(--accent); text-decoration:underline;}
+.wrap { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+.meta { font-size: 14px; color: var(--text-3); margin: 0; }
+.meta a { color: var(--text-2); }
+h1 { font-size: clamp(28px, 24px + 1.2vw, 36px); line-height: 1.15; margin: 6px 0 12px; letter-spacing: -.02em; font-weight: 650; text-wrap: balance; }
+.lede { font-size: 19px; color: var(--text-2); margin: 0 0 20px; }
+.note { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; margin: 0 0 32px; color: var(--text-2); }
+.note p { margin: 0; }
 
-/* repo header chrome */
-.crumb{display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-family:var(--font-mono); font-size:14px; margin-bottom:10px;}
-.crumb .owner{color:var(--text-2);}
-.crumb .sep{color:var(--text-3);}
-.crumb .repo{color:var(--accent); font-weight:600;}
-.pill-vis{font-family:var(--font-sans); font-size:11px; font-weight:600; color:var(--text-2); border:1px solid var(--border); border-radius:999px; padding:1px 9px; line-height:1.6;}
+h2 { font-size: 24px; line-height: 1.25; letter-spacing: -.015em; font-weight: 650; margin: 56px 0 14px; padding-top: 24px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 17px; font-weight: 600; margin: 28px 0 8px; }
+p { margin: 0 0 14px; }
+strong { font-weight: 600; }
+ul { padding-left: 20px; margin: 0 0 14px; }
+li + li { margin-top: 6px; }
 
-.about{color:var(--text-2); font-size:15px; max-width:70ch; margin-bottom:16px;}
+details { border-top: 1px solid var(--line); }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; padding: 12px 0; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 10px; min-height: 44px; }
+summary::-webkit-details-marker { display: none; }
+summary .chev { flex: none; color: var(--text-3); }
+details[open] summary .chev { transform: rotate(90deg); }
+@media (prefers-reduced-motion: no-preference) { summary .chev { transition: transform .15s ease; } }
+details > div { padding: 0 0 14px 22px; color: var(--text-2); }
+details > div p:last-child { margin-bottom: 0; }
+.glossary { margin-bottom: 8px; }
+dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; margin: 0; font-size: 15.5px; }
+dl.terms dt { font-weight: 600; color: var(--text); }
+dl.terms dd { margin: 0; }
 
-.topics{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:28px;}
-.topic{font-family:var(--font-mono); font-size:12px; font-weight:600; color:var(--accent); background:var(--accent-subtle); border-radius:999px; padding:4px 12px; line-height:1.4;}
-.topic.status{color:var(--warning); background:var(--warning-subtle);}
+.table-scroll { overflow-x: auto; margin: 0 0 14px; }
+table { width: 100%; border-collapse: collapse; min-width: 480px; font-size: 15.5px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 14px; font-weight: 600; color: var(--text-2); }
+td.cause { font-weight: 600; }
 
-/* readme file card */
-.filecard{background:var(--card-bg); border:1px solid var(--border); border-radius:6px; overflow:hidden;}
-.filebar{display:flex; align-items:center; gap:8px; padding:10px 16px; border-bottom:1px solid var(--border); background:var(--canvas-subtle); font-family:var(--font-mono); font-size:13px; color:var(--text-2);}
-.filebar svg{flex:none; color:var(--text-3);}
-.filebar b{color:var(--text); font-weight:600;}
-.filebody{padding:32px clamp(20px,4vw,48px) 40px;}
+/* planned stats screen, animated with made-up data */
+.term { border-radius: 10px; background: #0d1110; color: #e6ece9; overflow: hidden; margin: 0 0 8px; font-family: var(--mono); font-size: 13.5px; }
+.term-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid #2a302d; color: #a9b2ae; }
+.term-pause { font: 500 13px var(--sans); color: #e6ece9; background: transparent; border: 1px solid #3d4541; border-radius: 6px; padding: 6px 12px; min-height: 32px; cursor: pointer; }
+.term-pause:hover { border-color: #4fd1ae; }
+.term-pause:focus-visible { outline-color: #4fd1ae; }
+.term-body { padding: 16px 16px 18px; }
+.verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.vled { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.vtext { font-weight: 700; }
+.vcause { color: #a9b2ae; margin-left: auto; }
+.vcause b { color: #e6ece9; font-weight: 600; }
+.term-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.term-stat .l { color: #a9b2ae; font-size: 12.5px; margin-bottom: 4px; font-family: var(--sans); }
+.term-stat .v { font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+canvas.spark { width: 100%; height: 30px; display: block; margin-top: 6px; }
+.cap { font-size: 14px; color: var(--text-2); margin: 8px 0 28px; }
 
-h1.readme-title{
-  font-family:var(--font-sans); font-weight:600; font-size:32px; line-height:1.25;
-  padding-bottom:14px; margin:0 0 6px; border-bottom:1px solid var(--border-muted);
-  text-wrap:balance;
+/* app mock-ups (static) */
+.mk {
+  --mk-bg: #0d1117; --mk-panel: #161b22; --mk-tile: #1f2630; --mk-line: #30363d;
+  --mk-text: #e6edf3; --mk-text-2: #9da5ae; --mk-text-3: #7d8590;
+  --mk-acc: #4fc3d9; --mk-ok: #4cc38a; --mk-warn: #e0a33e; --mk-bad: #e5534b;
+  margin: 0;
 }
-.tagline{color:var(--text-2); font-size:16px; margin:0 0 28px; max-width:68ch;}
+.mk-win { border: 1px solid var(--mk-line); border-radius: 8px; overflow: hidden; background: var(--mk-bg); color: var(--mk-text); font-family: var(--sans); font-size: 13px; line-height: 1.4; break-inside: avoid; }
+.mk-bar { display: flex; align-items: center; padding: 8px 12px; background: var(--mk-panel); border-bottom: 1px solid var(--mk-line); }
+.mk-url { font-family: var(--mono); font-size: 11.5px; color: var(--mk-text-2); background: var(--mk-bg); border: 1px solid var(--mk-line); border-radius: 4px; padding: 2px 10px; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mk-tile { position: relative; background: var(--mk-tile); border-radius: 6px; overflow: hidden; aspect-ratio: 16/9; }
+.mk-person { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 34%; height: 78%; }
+.mk-person::before { content: ""; position: absolute; left: 50%; top: 4%; transform: translateX(-50%); width: 44%; aspect-ratio: 1; border-radius: 50%; background: #3a4452; }
+.mk-person::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; border-radius: 48% 48% 0 0; background: #3a4452; }
+.mk-name { position: absolute; left: 8px; bottom: 8px; font-size: 11.5px; font-weight: 600; background: rgba(0,0,0,.6); color: #fff; padding: 2px 8px; border-radius: 4px; }
+.mk-badge { position: absolute; right: 8px; top: 8px; font-family: var(--mono); font-size: 10.5px; background: rgba(0,0,0,.6); color: #fff; padding: 2px 7px; border-radius: 4px; }
+.mk-badge.warn { color: var(--mk-warn); }
+.mk-pip { position: absolute; right: 10px; bottom: 10px; width: 26%; border: 2px solid var(--mk-bg); }
+.mk-join { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; padding: 18px; }
+.mk-meter { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--mk-text-2); }
+.mk-meter span { flex: 1; height: 5px; border-radius: 3px; background: var(--mk-line); box-shadow: inset 38px 0 0 var(--mk-ok); }
+.mk-form { display: flex; flex-direction: column; gap: 10px; }
+.mk-form h4 { margin: 0 0 2px; font-size: 16px; font-weight: 600; }
+.mk-field label { display: block; font-size: 11px; color: var(--mk-text-2); margin-bottom: 3px; }
+.mk-input { border: 1px solid var(--mk-line); background: var(--mk-panel); border-radius: 5px; padding: 6px 9px; font-family: var(--mono); font-size: 12px; }
+.mk-radio { display: flex; gap: 7px; align-items: center; font-size: 12.5px; margin-top: 3px; color: var(--mk-text-2); }
+.mk-radio b { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--mk-text-3); flex: none; }
+.mk-radio.on { color: var(--mk-text); }
+.mk-radio.on b { border-color: var(--mk-acc); box-shadow: inset 0 0 0 2.5px var(--mk-bg); background: var(--mk-acc); }
+.mk-btn { align-self: flex-start; background: var(--mk-acc); color: #04151a; font-weight: 700; font-size: 12.5px; border-radius: 5px; padding: 7px 16px; margin-top: 4px; }
+.mk-call { display: grid; grid-template-columns: 1fr 210px; }
+.mk-stage { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mk-ctrl { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.mk-ctrl span { font-size: 11.5px; padding: 5px 12px; border-radius: 999px; background: var(--mk-panel); border: 1px solid var(--mk-line); color: var(--mk-text-2); }
+.mk-ctrl span.on { color: var(--mk-acc); border-color: var(--mk-acc); }
+.mk-ctrl span.end { background: var(--mk-bad); border-color: var(--mk-bad); color: #fff; font-weight: 600; }
+.mk-side { background: var(--mk-panel); border-left: 1px solid var(--mk-line); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.mk-side h5 { margin: 0; font-size: 12px; color: var(--mk-text-2); font-weight: 600; }
+.mk-chip { font-size: 11.5px; border-radius: 4px; padding: 5px 8px; border: 1px solid currentColor; }
+.mk-chip b { display: block; font-size: 12px; }
+.mk-ladder { display: flex; flex-direction: column; gap: 3px; font-family: var(--mono); font-size: 11.5px; }
+.mk-ladder div { display: flex; justify-content: space-between; padding: 3px 8px; border-radius: 4px; color: var(--mk-text-3); }
+.mk-ladder div.on { background: rgba(79,195,217,.14); color: var(--mk-acc); font-weight: 700; }
+.mk-kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-family: var(--mono); font-size: 11.5px; color: var(--mk-text-2); }
+.mk-kv b { color: var(--mk-text); font-weight: 600; text-align: right; }
+.mk-log { font-family: var(--mono); font-size: 10.5px; color: var(--mk-text-2); border-top: 1px solid var(--mk-line); padding-top: 8px; }
+.mk-run { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+.mk-pattern { background: #101010; }
+.mk-bars { position: absolute; left: 8%; right: 8%; top: 12%; height: 16%; display: flex; gap: 2px; }
+.mk-bars i { flex: 1; background: #f2f2f2; }
+.mk-bars i.k { background: #101010; }
+.mk-clock { position: absolute; left: 0; right: 0; top: 42%; text-align: center; font-family: var(--mono); font-weight: 700; font-size: clamp(13px, 2.6vw, 20px); color: #f2f2f2; }
+.mk-flash { position: absolute; right: 8%; bottom: 12%; width: 15%; aspect-ratio: 1; background: #f2f2f2; border-radius: 2px; }
+.mk-flash.off { background: #2a2a2a; }
+.mk-frame { position: absolute; left: 8%; bottom: 12%; font-family: var(--mono); font-size: 10.5px; color: #9a9a9a; }
+.mk-runlog { grid-column: 1 / -1; font-family: var(--mono); font-size: 11.5px; color: var(--mk-text-2); background: var(--mk-panel); border: 1px solid var(--mk-line); border-radius: 6px; padding: 9px 12px; line-height: 1.6; }
+.mk-runlog b { color: var(--mk-text); }
+.mk-runlog .g { color: var(--mk-ok); } .mk-runlog .a { color: var(--mk-acc); }
 
-h2{
-  font-family:var(--font-sans); font-weight:600; font-size:22px; line-height:1.3;
-  padding-bottom:8px; margin:38px 0 14px; border-bottom:1px solid var(--border-muted);
-}
-section:first-of-type h2{margin-top:0;}
-p{margin:0 0 14px; max-width:70ch;}
-p:last-child{margin-bottom:0;}
-strong{font-weight:600;}
+.roles { margin: 0; }
+.roles dt { font-weight: 600; margin-top: 16px; }
+.roles dd { margin: 4px 0 0; color: var(--text-2); }
 
-.alert{display:flex; gap:10px; border-left:.25em solid var(--accent); background:var(--accent-subtle); border-radius:0 6px 6px 0; padding:14px 16px; margin-bottom:28px;}
-.alert svg{flex:none; margin-top:2px; color:var(--accent);}
-.alert .alert-tag{font-weight:600; color:var(--accent); font-size:13px; display:block; margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em;}
-.alert p{margin:0; color:var(--text); font-size:15px;}
+.dates { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; margin: 0; }
+.dates dt { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dates dd { margin: 0; color: var(--text-2); }
 
-details.glossary{border:1px solid var(--border); border-radius:6px; background:var(--canvas-subtle); margin-bottom:28px;}
-details.glossary summary{cursor:pointer; padding:12px 16px; font-weight:600; font-size:14px; list-style:none; display:flex; align-items:center; gap:8px;}
-details.glossary summary::-webkit-details-marker{display:none;}
-details.glossary summary .chev{transition:transform .15s ease; color:var(--text-3);}
-details.glossary[open] summary .chev{transform:rotate(90deg);}
-details.glossary .gl-body{padding:0 16px 14px; border-top:1px solid var(--border);}
-dl.terms{display:grid; grid-template-columns:auto 1fr; gap:8px 16px; margin:14px 0 0;}
-dl.terms dt{font-family:var(--font-mono); font-weight:600; font-size:13px; color:var(--text); white-space:nowrap;}
-dl.terms dd{margin:0; font-size:13.5px; color:var(--text-2);}
+.site-footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--text-3); }
+.site-footer a { color: var(--text-2); }
 
-.table-wrap{overflow-x:auto; margin:0 0 14px; border:1px solid var(--border); border-radius:6px;}
-table{width:100%; border-collapse:collapse; min-width:520px; font-size:14px;}
-th, td{padding:9px 13px; text-align:left; border-bottom:1px solid var(--border);}
-thead th{font-weight:600; background:var(--canvas-subtle);}
-tbody tr:nth-child(even){background:var(--canvas-subtle);}
-tbody tr:last-child td{border-bottom:none;}
-td.cause{font-family:var(--font-mono); font-weight:600;}
-
-/* terminal / HUD block */
-.term{border:1px solid var(--term-border); border-radius:8px; background:var(--term-bg); overflow:hidden; margin-bottom:10px;}
-.term-bar{display:flex; align-items:center; gap:8px; padding:9px 14px; background:#161b22; border-bottom:1px solid var(--term-border);}
-.term-dot{width:11px; height:11px; border-radius:50%; flex:none;}
-.term-dot.r{background:#ff5f57;} .term-dot.y{background:#febc2e;} .term-dot.g{background:#28c840;}
-.term-title{font-family:var(--font-mono); font-size:12px; color:var(--term-text-2); margin-left:6px;}
-.term-body{padding:18px 20px 20px; font-family:var(--font-mono); color:var(--term-text); font-size:13px;}
-.term-prompt{color:var(--term-text-2); margin-bottom:14px;}
-.term-prompt .cmd{color:var(--term-text);}
-.verdict-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
-.vled{width:9px; height:9px; border-radius:50%; flex:none;}
-.vtext{font-weight:700; letter-spacing:.02em;}
-.vcause{color:var(--term-text-2); margin-left:auto;}
-.vcause b{color:var(--term-text); font-weight:600;}
-.term-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
-.term-stat .l{color:var(--term-text-2); font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px;}
-.term-stat .v{font-weight:700; font-size:19px; font-variant-numeric:tabular-nums;}
-canvas.spark{width:100%; height:30px; display:block; margin-top:6px;}
-.term-note{color:var(--term-text-2); font-size:11.5px; margin-top:14px; padding-top:12px; border-top:1px dashed var(--term-border);}
-
-.split{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:14px;}
-.role{border:1px solid var(--border); border-radius:6px; padding:14px 16px; background:var(--card-bg);}
-.role .tag{display:inline-block; font-family:var(--font-mono); font-size:11px; font-weight:600; color:var(--pink); background:var(--pink-subtle); border-radius:4px; padding:2px 8px; margin-bottom:10px;}
-.role p{font-size:13.5px; color:var(--text-2); margin:0;}
-.role b{color:var(--text);}
-.dep-note{font-size:13.5px; color:var(--text-2); font-style:italic;}
-
-ul.tasklist{list-style:none; margin:0; padding:0;}
-ul.tasklist li{display:flex; gap:10px; align-items:flex-start; padding:6px 0; font-size:14.5px;}
-ul.tasklist input{margin-top:4px; accent-color:var(--accent); flex:none;}
-ul.tasklist b{color:var(--text);}
-ul.tasklist span.txt{color:var(--text-2);}
-
-.changelog{border-left:2px solid var(--border); margin-left:4px;}
-.chrow{position:relative; padding:2px 0 22px 22px;}
-.chrow:last-child{padding-bottom:0;}
-.chrow::before{content:""; position:absolute; left:-5px; top:5px; width:9px; height:9px; border-radius:50%; background:var(--accent); border:2px solid var(--card-bg);}
-.chrow .cdate{font-family:var(--font-mono); font-size:12px; color:var(--accent); font-weight:600; margin-bottom:3px;}
-.chrow .clabel{font-weight:600; margin-right:4px;}
-.chrow p{font-size:14px; color:var(--text-2); margin:2px 0 0; max-width:65ch;}
-
-details.qa{border:1px solid var(--border); border-radius:6px; margin-bottom:8px; background:var(--card-bg);}
-details.qa summary{cursor:pointer; padding:12px 16px; font-weight:600; font-size:14.5px; list-style:none; display:flex; align-items:center; gap:8px;}
-details.qa summary::-webkit-details-marker{display:none;}
-details.qa summary .chev{transition:transform .15s ease; color:var(--text-3); flex:none;}
-details.qa[open] summary .chev{transform:rotate(90deg);}
-details.qa .qa-body{padding:0 16px 14px; font-size:14px; color:var(--text-2); border-top:1px solid var(--border-muted); margin-top:0;}
-details.qa .qa-body p{padding-top:12px; margin:0;}
-
-.foot{margin-top:24px; padding:18px 4px 0; font-family:var(--font-mono); font-size:12px; color:var(--text-3); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;}
-
-@media (max-width:680px){
-  .split{grid-template-columns:1fr;}
-  .term-grid{grid-template-columns:1fr;}
-  dl.terms{grid-template-columns:1fr;}
-}
-
-/* --- UI mock-ups (static) --- */
-.mk{
-  --mk-bg:#0d1117; --mk-panel:#161b22; --mk-tile:#1f2630; --mk-line:#30363d;
-  --mk-text:#e6edf3; --mk-text-2:#9198a1; --mk-text-3:#6e7681;
-  --mk-acc:#4fc3d9; --mk-ok:#4cc38a; --mk-warn:#e0a33e; --mk-bad:#e5534b; --mk-pink:#e07be0;
-  --mk-mono:ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
-  --mk-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;
-  margin:0 0 8px;
-}
-.mk-win{border:1px solid var(--mk-line); border-radius:8px; overflow:hidden; background:var(--mk-bg); color:var(--mk-text); font-family:var(--mk-sans); font-size:13px; line-height:1.4; break-inside:avoid;}
-.mk-bar{display:flex; align-items:center; gap:7px; padding:8px 12px; background:var(--mk-panel); border-bottom:1px solid var(--mk-line);}
-.mk-bar i{width:10px; height:10px; border-radius:50%; background:var(--mk-line); flex:none;}
-.mk-url{margin-left:8px; font-family:var(--mk-mono); font-size:11.5px; color:var(--mk-text-2); background:var(--mk-bg); border:1px solid var(--mk-line); border-radius:4px; padding:2px 10px; flex:1; max-width:340px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}
-.mk-cap{font-size:13px; color:var(--text-2); font-style:italic; margin:8px 0 26px; max-width:70ch;}
-.mk-label{font-family:var(--mk-mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-3); margin:0 0 8px;}
-
-/* video tiles */
-.mk-tile{position:relative; background:var(--mk-tile); border-radius:6px; overflow:hidden; aspect-ratio:16/9;}
-.mk-person{position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:34%; height:78%;}
-.mk-person::before{content:""; position:absolute; left:50%; top:4%; transform:translateX(-50%); width:44%; aspect-ratio:1; border-radius:50%; background:#3a4452;}
-.mk-person::after{content:""; position:absolute; left:0; right:0; bottom:0; height:46%; border-radius:48% 48% 0 0; background:#3a4452;}
-.mk-name{position:absolute; left:8px; bottom:8px; font-size:11.5px; font-weight:600; background:rgba(0,0,0,.55); color:#fff; padding:2px 8px; border-radius:4px;}
-.mk-badge{position:absolute; right:8px; top:8px; font-family:var(--mk-mono); font-size:10.5px; background:rgba(0,0,0,.55); color:#fff; padding:2px 7px; border-radius:4px;}
-.mk-badge.warn{color:var(--mk-warn);}
-.mk-pip{position:absolute; right:10px; bottom:10px; width:26%; border:2px solid var(--mk-bg); box-shadow:0 2px 8px rgba(0,0,0,.4);}
-
-/* join screen */
-.mk-join{display:grid; grid-template-columns:1.1fr 1fr; gap:18px; padding:18px;}
-.mk-meter{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:11px; color:var(--mk-text-2);}
-.mk-meter span{flex:1; height:5px; border-radius:3px; background:linear-gradient(90deg,var(--mk-ok) 0 38%, var(--mk-line) 38% 100%);}
-.mk-form{display:flex; flex-direction:column; gap:10px;}
-.mk-form h4{margin:0 0 2px; font-size:16px; font-weight:600;}
-.mk-field label{display:block; font-size:11px; color:var(--mk-text-2); margin-bottom:3px;}
-.mk-input{border:1px solid var(--mk-line); background:var(--mk-panel); border-radius:5px; padding:6px 9px; font-family:var(--mk-mono); font-size:12px;}
-.mk-radio{display:flex; gap:7px; align-items:center; font-size:12.5px; margin-top:3px; color:var(--mk-text-2);}
-.mk-radio b{width:11px; height:11px; border-radius:50%; border:1.5px solid var(--mk-text-3); flex:none;}
-.mk-radio.on{color:var(--mk-text);}
-.mk-radio.on b{border-color:var(--mk-acc); box-shadow:inset 0 0 0 2.5px var(--mk-bg); background:var(--mk-acc);}
-.mk-btn{align-self:flex-start; background:var(--mk-acc); color:#04151a; font-weight:700; font-size:12.5px; border-radius:5px; padding:7px 16px; margin-top:4px;}
-
-/* in-call */
-.mk-call{display:grid; grid-template-columns:1fr 210px;}
-.mk-stage{padding:12px; display:flex; flex-direction:column; gap:10px; min-width:0;}
-.mk-ctrl{display:flex; justify-content:center; gap:8px;}
-.mk-ctrl span{font-size:11.5px; padding:5px 12px; border-radius:999px; background:var(--mk-panel); border:1px solid var(--mk-line); color:var(--mk-text-2);}
-.mk-ctrl span.on{color:var(--mk-acc); border-color:var(--mk-acc);}
-.mk-ctrl span.end{background:var(--mk-bad); border-color:var(--mk-bad); color:#fff; font-weight:600;}
-.mk-side{background:var(--mk-panel); border-left:1px solid var(--mk-line); padding:12px; display:flex; flex-direction:column; gap:10px;}
-.mk-side h5{margin:0; font-family:var(--mk-mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--mk-text-3); font-weight:600;}
-.mk-chip{font-family:var(--mk-mono); font-size:11px; border-radius:4px; padding:5px 8px; border:1px solid currentColor;}
-.mk-chip b{display:block; font-size:12px;}
-.mk-ladder{display:flex; flex-direction:column; gap:3px; font-family:var(--mk-mono); font-size:11.5px;}
-.mk-ladder div{display:flex; justify-content:space-between; padding:3px 8px; border-radius:4px; color:var(--mk-text-3);}
-.mk-ladder div.on{background:rgba(79,195,217,.14); color:var(--mk-acc); font-weight:700;}
-.mk-kv{display:grid; grid-template-columns:1fr auto; gap:4px 8px; font-family:var(--mk-mono); font-size:11.5px; color:var(--mk-text-2);}
-.mk-kv b{color:var(--mk-text); font-weight:600; text-align:right;}
-.mk-log{font-family:var(--mk-mono); font-size:10.5px; color:var(--mk-text-3); border-top:1px dashed var(--mk-line); padding-top:8px;}
-
-/* test-pattern run */
-.mk-run{display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:12px;}
-.mk-pattern{background:#101010;}
-.mk-bars{position:absolute; left:8%; right:8%; top:12%; height:16%; display:flex; gap:2px;}
-.mk-bars i{flex:1; background:#f2f2f2;}
-.mk-bars i.k{background:#101010;}
-.mk-clock{position:absolute; left:0; right:0; top:42%; text-align:center; font-family:var(--mk-mono); font-weight:700; font-size:clamp(13px,2.6vw,20px); color:#f2f2f2;}
-.mk-flash{position:absolute; right:8%; bottom:12%; width:15%; aspect-ratio:1; background:#f2f2f2; border-radius:2px;}
-.mk-flash.off{background:#2a2a2a;}
-.mk-frame{position:absolute; left:8%; bottom:12%; font-family:var(--mk-mono); font-size:10.5px; color:#9a9a9a;}
-.mk-runlog{grid-column:1 / -1; font-family:var(--mk-mono); font-size:11.5px; color:var(--mk-text-2); background:var(--mk-panel); border:1px solid var(--mk-line); border-radius:6px; padding:9px 12px; line-height:1.6;}
-.mk-runlog b{color:var(--mk-text);}
-.mk-runlog .g{color:var(--mk-ok);} .mk-runlog .a{color:var(--mk-acc);}
-
-@media (max-width:680px){
-  .mk-join{grid-template-columns:1fr;}
-  .mk-call{grid-template-columns:1fr;}
-  .mk-side{border-left:none; border-top:1px solid var(--mk-line);}
-  .mk-run{grid-template-columns:1fr;}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .term-grid, .mk-join, .mk-call, .mk-run { grid-template-columns: 1fr; }
+  .mk-side { border-left: none; border-top: 1px solid var(--mk-line); }
+  dl.terms, .dates { grid-template-columns: 1fr; gap: 2px 0; }
+  dl.terms dd, .dates dd { margin-bottom: 10px; }
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="/">Chris de Sousa</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/projects/">Work</a>
+      <a href="/blog/">Writing</a>
+      <a href="/now/">Now</a>
+    </nav>
+  </div>
+</header>
 
 <div class="wrap">
+<main id="main">
+<p class="meta"><a href="/projects/rtpscope/">rtpscope</a> / project brief</p>
+<h1>rtpscope project brief</h1>
+<p class="lede">A video call we build end to end. It steps its own quality down when the network gets worse and explains every drop it couldn't avoid.</p>
 
-  <nav class="site"><a href="https://chrisdeso.com/">← chrisdeso.com</a></nav>
+<div class="note">
+  <p>I wrote this brief before we built anything. Some plans changed: the final ladder is 720p, 480p and 360p. The <a href="/rtpscope/talk/">final talk (7 Dec 2026)</a> has what we built and measured.</p>
+</div>
 
-  <div class="crumb">
-    <span class="owner">texas-state-university</span><span class="sep">/</span><span class="repo">rtpscope</span>
-    <span class="pill-vis">Public</span>
+<p>rtpscope is a <strong>video call app we build ourselves</strong>: a browser client plus a small Python server. It lowers its own video quality (1080p, then 720p, then 480p) when the network gets worse. It also tells you <strong>why</strong> each quality drop happened: the sender's connection, the receiver's connection, a jittery network, or one of the computers. That's our CS 4372 project (Project #5). Progress report <strong>Oct 28</strong>, presentation <strong>Nov 23</strong>, code and final report <strong>Dec 5</strong>.</p>
+
+<details class="glossary">
+  <summary><svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Terms used below</summary>
+  <div>
+    <dl class="terms">
+      <dt>WebRTC</dt><dd>the browser's built-in way to do live audio/video calls. We use it for capture, encoding and sending.</dd>
+      <dt>RTP</dt><dd>the format that carries a call's actual audio and video, packet by packet.</dd>
+      <dt>Signaling server</dt><dd>the small server that introduces two browsers to each other. After that, the media goes directly between them.</dd>
+      <dt>Jitter</dt><dd>how uneven the timing between packets is, not how many get lost.</dd>
+      <dt>Jitter buffer</dt><dd>a short waiting line at the receiver that smooths out jitter. A bigger buffer means smoother playback but more delay.</dd>
+      <dt>Ladder, rung</dt><dd>our three quality levels (1080p, 720p, 480p), each with a bitrate. "Stepping down" means moving to a lower rung.</dd>
+      <dt>netem</dt><dd>a Linux tool that adds delay, jitter, packet loss or a bandwidth cap to a network link on purpose.</dd>
+      <dt>PSNR</dt><dd>a quality score for how close the received frame is to the original. We can compute it because we have the original.</dd>
+    </dl>
   </div>
-  <p class="about">A WebRTC video call we build ourselves. It adapts its own quality as the network gets worse, and it explains whose fault each quality drop was.</p>
-  <p class="about"><a href="/rtpscope/talk/">Final presentation (7 Dec 2026)</a></p>
-  <div class="topics">
-    <span class="topic">texas-state-university</span>
-    <span class="topic">cs-4372</span>
-    <span class="topic">multimedia-systems</span>
-    <span class="topic">webrtc</span>
-    <span class="topic">rtp</span>
-    <span class="topic">qos</span>
-    <span class="topic">adaptive-bitrate</span>
-    <span class="topic status">status: building</span>
-    <span class="topic status">fall 2026</span>
-  </div>
+</details>
 
-  <div class="filecard">
-    <div class="filebar">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 12.25 16h-8.5A1.75 1.75 0 0 1 2 14.25V1.75Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25V6h-3.75A1.75 1.75 0 0 1 8.5 4.25V1.5H3.75Z" fill="currentColor"/></svg>
-      <b>README.md</b>
-      <span>· Preview</span>
+<section>
+  <h2>Why this</h2>
+  <p>The project asks for a two- or multi-user call that copes with a bad network and measures how well it copes. Our first idea was figuring out whose fault a bad call is, and that's now the measuring part of the call. Building both ends helps here: we can read stats from <em>both</em> sides on one timeline, and we have the original video to compare against, so we score quality directly instead of guessing.</p>
+  <p>The parts that are ours: the logic that picks the quality rung, our own jitter buffer and audio/video sync, and the measurement pipeline. WebRTC, ffmpeg and <code>tc</code> are the tools.</p>
+</section>
+
+<section>
+  <h2>How it decides who's at fault</h2>
+  <p>Each cause looks different from the sender's side and the receiver's side. In testing we cause each one on purpose, so we always know the right answer.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Sender says</th><th>Receiver says</th><th>Culprit</th></tr></thead>
+      <tbody>
+        <tr><td>bandwidth estimate falling</td><td>lower res, no loss</td><td class="cause">Sender's connection</td></tr>
+        <tr><td>steady</td><td>packet loss, freezes</td><td class="cause">Receiver's connection</td></tr>
+        <tr><td>steady</td><td>uneven arrivals, delay growing</td><td class="cause">Jittery network</td></tr>
+        <tr><td>"CPU limited"</td><td>low frame rate, network fine</td><td class="cause">Sender's computer</td></tr>
+        <tr><td>healthy</td><td>dropped frames, no loss</td><td class="cause">Receiver's computer</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>What it might look like</h2>
+  <p>A mock-up running on made-up data, so you can see the idea before any of the real code exists. It cycles through the causes above, and you can watch the ladder step down.</p>
+  <div class="term" role="group" aria-label="Mock-up of the stats screen">
+    <div class="term-head">
+      <span>A to B, VP8, rung <span id="rung">1080p</span></span>
+      <button type="button" class="term-pause" id="term-pause">Pause</button>
     </div>
-    <div class="filebody">
+    <div class="term-body">
+      <div class="verdict-row">
+        <span class="vled" id="vled"></span>
+        <span class="vtext" id="vtext">OK</span>
+        <span class="vcause">cause <b id="vcause">none</b></span>
+      </div>
+      <div class="term-grid">
+        <div class="term-stat"><div class="l">Sender bitrate</div><div class="v" id="wireBig" style="color:#58a6ff;">2.50 Mb/s</div><canvas class="spark" id="wireSpark" aria-hidden="true"></canvas></div>
+        <div class="term-stat"><div class="l">Receiver quality (PSNR)</div><div class="v" id="pixBig" style="color:#e07be0;">38.5 dB</div><canvas class="spark" id="pixSpark" aria-hidden="true"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">The numbers are made up. This is the screen we plan to run once the call and the stats are real.</p>
+</section>
 
-      <h1 class="readme-title">rtpscope</h1>
-      <p class="tagline">A video call we build end to end. It steps its own quality down when the network gets worse and explains every drop it couldn't avoid.</p>
+<section>
+  <h2>The app, as mock-ups</h2>
+  <p>Rough screens for the call app itself, so everyone's picturing the same thing. Nothing here is final; it's a starting point for the client.</p>
 
-      <div class="alert">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" fill="currentColor"/></svg>
+  <h3>Join</h3>
+  <div class="mk">
+    <div class="mk-win">
+      <div class="mk-bar"><span class="mk-url">10.0.0.254:8080/room/cs4372-g5</span></div>
+      <div class="mk-join">
         <div>
-          <span class="alert-tag">TL;DR</span>
-          <p>rtpscope is now a <strong>video call app we build ourselves</strong>: a browser client plus a small Python server. It lowers its own video quality (1080p → 720p → 480p) when the network gets worse. It also tells you <strong>why</strong> each quality drop happened: the sender's connection, the receiver's connection, a jittery network, or one of the computers. That's our CS 4372 project (Project #5). Progress report <strong>Oct 28</strong>, presentation <strong>Nov 23</strong>, code + final report <strong>Dec 5</strong>.</p>
+          <div class="mk-tile"><div class="mk-person"></div><span class="mk-name">You, preview</span></div>
+          <div class="mk-meter">mic<span></span></div>
+        </div>
+        <div class="mk-form">
+          <h4>Join call</h4>
+          <div class="mk-field"><label>Room</label><div class="mk-input">cs4372-g5</div></div>
+          <div class="mk-field"><label>Your name</label><div class="mk-input">Chris</div></div>
+          <div class="mk-field"><label>Video source</label>
+            <div class="mk-radio on"><b></b>Camera + mic</div>
+            <div class="mk-radio"><b></b>Test pattern (for measured runs)</div>
+          </div>
+          <div class="mk-field"><label>Adaptation</label><div class="mk-input">S3, delay-aware ladder</div></div>
+          <span class="mk-btn">Join</span>
         </div>
       </div>
-
-      <details class="glossary">
-        <summary><svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Terms used below</summary>
-        <div class="gl-body">
-          <dl class="terms">
-            <dt>WebRTC</dt><dd>the browser's built-in way to do live audio/video calls. We use it for capture, encoding and sending.</dd>
-            <dt>RTP</dt><dd>the format that carries a call's actual audio and video, packet by packet.</dd>
-            <dt>Signaling server</dt><dd>the small server that introduces two browsers to each other. After that, the media goes directly between them.</dd>
-            <dt>Jitter</dt><dd>how uneven the timing between packets is, not how many get lost.</dd>
-            <dt>Jitter buffer</dt><dd>a short waiting line at the receiver that smooths out jitter. A bigger buffer means smoother playback but more delay.</dd>
-            <dt>Ladder / rung</dt><dd>our three quality levels (1080p, 720p, 480p), each with a bitrate. "Stepping down" means moving to a lower rung.</dd>
-            <dt>netem</dt><dd>a Linux tool that adds delay, jitter, packet loss or a bandwidth cap to a network link on purpose.</dd>
-            <dt>PSNR</dt><dd>a quality score for how close the received frame is to the original. We can compute it because we have the original.</dd>
-          </dl>
-        </div>
-      </details>
-
-      <section>
-        <h2>Why this</h2>
-        <p>The project asks for a two- or multi-user call that copes with a bad network and measures how well it copes. Our first idea was figuring out whose fault a bad call is, and that's now the measuring part of the call. Building both ends helps here: we can read stats from <em>both</em> sides on one timeline, and we have the original video to compare against, so we score quality directly instead of guessing.</p>
-        <p>The parts that are ours: the logic that picks the quality rung, our own jitter buffer and audio/video sync, and the measurement pipeline. WebRTC, ffmpeg and <code>tc</code> are the tools.</p>
-      </section>
-
-      <section>
-        <h2>How it decides who's at fault</h2>
-        <p>Each cause looks different from the sender's side and the receiver's side. In testing we cause each one on purpose, so we always know the right answer:</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Sender says</th><th>Receiver says</th><th>Culprit</th></tr></thead>
-            <tbody>
-              <tr><td>bandwidth estimate falling</td><td>lower res, no loss</td><td class="cause">Sender's connection</td></tr>
-              <tr><td>steady</td><td>packet loss, freezes</td><td class="cause">Receiver's connection</td></tr>
-              <tr><td>steady</td><td>uneven arrivals, delay growing</td><td class="cause">Jittery network</td></tr>
-              <tr><td>"CPU limited"</td><td>low frame rate, network fine</td><td class="cause">Sender's computer</td></tr>
-              <tr><td>healthy</td><td>dropped frames, no loss</td><td class="cause">Receiver's computer</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section>
-	<h2>What it <em>might</em> look like</h2>
-        <p>A live mock-up wired to fake data, so you can see the idea before any of the real code exists. It cycles through the causes above, and you can watch the ladder step down.</p>
-
-        <div class="term">
-          <div class="term-bar">
-            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
-            <span class="term-title">A → B · VP8 · rung <span id="rung">1080p</span></span>
-          </div>
-          <div class="term-body">
-            <div class="term-prompt">$ <span class="cmd">rtpscope --watch</span></div>
-            <div class="verdict-row">
-              <span class="vled" id="vled"></span>
-              <span class="vtext" id="vtext">OK</span>
-              <span class="vcause">CAUSE <b id="vcause">—</b></span>
-            </div>
-            <div class="term-grid">
-              <div class="term-stat"><div class="l">sender · bitrate</div><div class="v" id="wireBig" style="color:#4493f8;">2.50 Mb/s</div><canvas class="spark" id="wireSpark"></canvas></div>
-              <div class="term-stat"><div class="l">receiver · quality (PSNR)</div><div class="v" id="pixBig" style="color:#e07be0;">38.5 dB</div><canvas class="spark" id="pixSpark"></canvas></div>
-            </div>
-            <div class="term-note">The numbers are fake, but this is the screen we plan to run once the call and the stats are real.</div>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <h2>The app (mock-ups)</h2>
-        <p>Rough screens for the call app itself, so everyone's picturing the same thing. Nothing here is final; it's a starting point for the client.</p>
-        <div class="mk">
-          <div class="mk-label">1 · Join</div>
-          <div class="mk-win">
-            <div class="mk-bar"><i></i><i></i><i></i><span class="mk-url">10.0.0.254:8080/room/cs4372-g5</span></div>
-            <div class="mk-join">
-              <div>
-                <div class="mk-tile"><div class="mk-person"></div><span class="mk-name">You · preview</span></div>
-                <div class="mk-meter">mic<span></span></div>
-              </div>
-              <div class="mk-form">
-                <h4>Join call</h4>
-                <div class="mk-field"><label>Room</label><div class="mk-input">cs4372-g5</div></div>
-                <div class="mk-field"><label>Your name</label><div class="mk-input">Chris</div></div>
-                <div class="mk-field"><label>Video source</label>
-                  <div class="mk-radio on"><b></b>Camera + mic</div>
-                  <div class="mk-radio"><b></b>Test pattern (for measured runs)</div>
-                </div>
-                <div class="mk-field"><label>Adaptation</label><div class="mk-input">S3 · Delay-aware ladder ▾</div></div>
-                <span class="mk-btn">Join</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="mk-cap">Video source and adaptation strategy are on the join screen, so a measured run is the same app as the demo, not a separate tool.</p>
-
-        <div class="mk">
-          <div class="mk-label">2 · In a call</div>
-          <div class="mk-win">
-            <div class="mk-bar"><i></i><i></i><i></i><span class="mk-url">10.0.0.254:8080/room/cs4372-g5</span></div>
-            <div class="mk-call">
-              <div class="mk-stage">
-                <div class="mk-tile">
-                  <div class="mk-person"></div>
-                  <span class="mk-name">Teammate B</span>
-                  <span class="mk-badge">720p · 30 fps</span>
-                  <div class="mk-tile mk-pip"><div class="mk-person"></div><span class="mk-name">You</span></div>
-                </div>
-                <div class="mk-ctrl"><span>Mic</span><span>Camera</span><span class="on">Stats</span><span class="end">Leave</span></div>
-              </div>
-              <div class="mk-side">
-                <h5>Call health</h5>
-                <div class="mk-chip" style="color:var(--mk-acc);"><b>ADAPTED</b>cause: sender's connection</div>
-                <h5>Ladder</h5>
-                <div class="mk-ladder">
-                  <div><span>1080p</span><span>2.5 Mb/s</span></div>
-                  <div class="on"><span>720p</span><span>1.2 Mb/s</span></div>
-                  <div><span>480p</span><span>0.6 Mb/s</span></div>
-                </div>
-                <div class="mk-kv">
-                  <span>delay</span><b>112 ms</b>
-                  <span>a/v sync</span><b>+14 ms</b>
-                  <span>loss</span><b>0.1%</b>
-                  <span>jitter</span><b>6 ms</b>
-                  <span>buffer</span><b>45 ms</b>
-                  <span>quality</span><b>34.8 dB</b>
-                </div>
-                <div class="mk-log">00:42 stepped down 1080p → 720p</div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="mk-cap">The normal call view. The Stats button opens the panel on the right, which shows the same numbers the experiment logs. All numbers here are made up.</p>
-
-        <div class="mk">
-          <div class="mk-label">3 · Measured run (test pattern)</div>
-          <div class="mk-win">
-            <div class="mk-bar"><i></i><i></i><i></i><span class="mk-url">rtpscope run step-4-1-4 --strategy s3</span></div>
-            <div class="mk-run">
-              <div class="mk-tile mk-pattern">
-                <div class="mk-bars"><i></i><i class="k"></i><i></i><i></i><i class="k"></i><i class="k"></i><i></i><i class="k"></i><i></i><i class="k"></i><i></i><i></i><i class="k"></i><i></i><i class="k"></i><i class="k"></i></div>
-                <div class="mk-clock">14:02:31.408</div>
-                <div class="mk-frame">frame 4213</div>
-                <div class="mk-flash"></div>
-                <span class="mk-badge">sent · A</span>
-              </div>
-              <div class="mk-tile mk-pattern">
-                <div class="mk-bars"><i></i><i class="k"></i><i></i><i></i><i class="k"></i><i class="k"></i><i></i><i class="k"></i><i class="k"></i><i></i><i class="k"></i><i></i><i></i><i class="k"></i><i></i><i></i></div>
-                <div class="mk-clock">14:02:31.296</div>
-                <div class="mk-frame">frame 4210</div>
-                <div class="mk-flash off"></div>
-                <span class="mk-badge warn">received · B · 480p</span>
-              </div>
-              <div class="mk-runlog">
-                <b>netem</b> A uplink 4 → <span class="a">1 Mb/s</span> at 00:30 · ladder 1080p → 720p → 480p by 00:34<br>
-                e2e delay <b>112 ms</b> (clock on screen at A minus clock shown at B) · flash vs. beep <b>+14 ms</b> · <span class="g">no freezes</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="mk-cap">What an experiment looks like. The sender shows a clock and a barcode instead of a face. Because both sides read the same clock, the gap between what was sent and what is on screen is the delay. The flash square and a beep measure audio/video sync.</p>
-      </section>
-
-      <section>
-        <h2>What needs to be built</h2>
-        <div class="split">
-          <div class="role"><span class="tag">call+adaptation</span><p><b>Task:</b> browser client, Python signaling server, and the code that picks the quality rung. <b>First goal:</b> two browsers in a call through our server. <b>Stretch:</b> a third person in the call.</p></div>
-          <div class="role"><span class="tag">buffering+sync</span><p><b>Task:</b> a Python receiver with our own jitter buffer and audio/video sync, plus a test pattern (a timestamp barcode and a flash + beep each second). <b>First goal:</b> the Python receiver joins a call and plays it.</p></div>
-          <div class="role"><span class="tag">testbed+measurement</span><p><b>Task:</b> the fake network we break on purpose, the stats logger, PSNR, the fault table, and the plots. <b>First goal:</b> two browsers on the fake network with both sides' stats in one CSV.</p></div>
-        </div>
-        <p class="dep-note">Call and testbed can start right away, fully in parallel. Buffering can start on the test pattern and the Python receiver right away too, but it needs a working call before it has real data to work with, so plan on that.</p>
-      </section>
-
-      <section>
-        <h2>Get set up</h2>
-        <ul class="tasklist">
-          <li><input type="checkbox" disabled id="setup-1"><label for="setup-1"><span class="txt">A <b>Linux machine or VM</b> where you have <code>sudo</code>. Any desktop works, since Wayland no longer matters. WSL2 may fight you on network namespaces, so a real VM is safer.</span></label></li>
-          <li><input type="checkbox" disabled id="setup-2"><label for="setup-2"><span class="txt"><b>Chromium or Chrome</b>. Firefox is missing two stats that the adaptation and the fault table depend on.</span></label></li>
-          <li><input type="checkbox" disabled id="setup-3"><label for="setup-3"><span class="txt"><b>Python 3.11+</b> with <code>aiohttp</code> and <code>aiortc</code>, plus <code>ffmpeg</code>.</span></label></li>
-          <li><input type="checkbox" disabled id="setup-4"><label for="setup-4"><span class="txt"><code>iproute2</code> (for <code>ip netns</code> and <code>tc netem</code>) and <code>stress-ng</code>. Both are on, or easy to install on, basically every distro.</span></label></li>
-          <li><input type="checkbox" disabled id="setup-5"><label for="setup-5"><span class="txt">A webcam and mic for the demo. Measured runs use a generated test pattern instead.</span></label></li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>Milestones</h2>
-        <div class="changelog">
-          <div class="chrow"><div class="cdate">Sept 30 ✓</div><p><span class="clabel">Proposal.</span>Done. We picked Project #5 and joined its group.</p></div>
-          <div class="chrow"><div class="cdate">Oct 25</div><p><span class="clabel">Internal.</span>Two browsers in a call across the fake network, with both sides' stats logged.</p></div>
-          <div class="chrow"><div class="cdate">Oct 28</div><p><span class="clabel">Progress.</span>A 2-page status report. By then the call works, the ladder steps down on its own, and we have the first runs with a broken network.</p></div>
-          <div class="chrow"><div class="cdate">Nov 13</div><p><span class="clabel">Internal.</span>All experiments run. Nothing new after this, because the exam is Nov 18.</p></div>
-          <div class="chrow"><div class="cdate">Nov 23 – Dec 7</div><p><span class="clabel">Presentation.</span>A live demo of the ladder stepping down while we break the network on purpose, plus the results.</p></div>
-          <div class="chrow"><div class="cdate">Dec 5</div><p><span class="clabel">Final.</span>Code that reproduces our numbers, plus the write-up.</p></div>
-        </div>
-      </section>
-
-      <section>
-	<h2>Questions I had working through this</h2>
-        <details class="qa">
-          <summary><svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Why build our own call instead of measuring Google Meet?</summary>
-          <div class="qa-body"><p>The project asks us to build it, and building it gives us things Meet never would. We get stats from both ends, the original video to score against, and the chance to write our own adaptation and buffering, which is the part we're supposed to build ourselves.</p></div>
-        </details>
-        <details class="qa">
-          <summary><svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>What happened to the packet sniffing and screen capture?</summary>
-          <div class="qa-body"><p>We don't need them anymore. Stats from both ends replace the sniffing, and comparing against the original video (PSNR) replaces guessing quality from screenshots. Reading packet headers could come back later as an optional cross-check.</p></div>
-        </details>
-        <details class="qa">
-          <summary><svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Do we need root?</summary>
-          <div class="qa-body"><p>Only to set up the fake network (namespaces and <code>tc</code> rules). The call itself runs as a normal user.</p></div>
-        </details>
-        <details class="qa">
-          <summary><svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Isn't Chrome already adapting quality on its own?</summary>
-          <div class="qa-body"><p>Yes, and that's one of the things we compare against. We test four strategies: fixed 1080p, Chrome's default, and two of our own. Then we report which one gives the best balance of quality and delay.</p></div>
-        </details>
-        <details class="qa">
-          <summary><svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>What do we actually turn in at the end?</summary>
-          <div class="qa-body"><p>Slides and a live demo, then code that runs and reproduces our results, plus the final report.</p></div>
-        </details>
-      </section>
-
     </div>
   </div>
+  <p class="cap">Video source and adaptation strategy are on the join screen, so a measured run is the same app as the demo, not a separate tool.</p>
 
-  <div class="foot">
-    <span>rtpscope</span>
-    <span>Texas State University · CS 4372 · Fall 2026</span>
+  <h3>In a call</h3>
+  <div class="mk">
+    <div class="mk-win">
+      <div class="mk-bar"><span class="mk-url">10.0.0.254:8080/room/cs4372-g5</span></div>
+      <div class="mk-call">
+        <div class="mk-stage">
+          <div class="mk-tile">
+            <div class="mk-person"></div>
+            <span class="mk-name">Teammate B</span>
+            <span class="mk-badge">720p, 30 fps</span>
+            <div class="mk-tile mk-pip"><div class="mk-person"></div><span class="mk-name">You</span></div>
+          </div>
+          <div class="mk-ctrl"><span>Mic</span><span>Camera</span><span class="on">Stats</span><span class="end">Leave</span></div>
+        </div>
+        <div class="mk-side">
+          <h5>Call health</h5>
+          <div class="mk-chip" style="color:var(--mk-acc);"><b>Adapted</b>cause: sender's connection</div>
+          <h5>Ladder</h5>
+          <div class="mk-ladder">
+            <div><span>1080p</span><span>2.5 Mb/s</span></div>
+            <div class="on"><span>720p</span><span>1.2 Mb/s</span></div>
+            <div><span>480p</span><span>0.6 Mb/s</span></div>
+          </div>
+          <div class="mk-kv">
+            <span>delay</span><b>112 ms</b>
+            <span>a/v sync</span><b>+14 ms</b>
+            <span>loss</span><b>0.1%</b>
+            <span>jitter</span><b>6 ms</b>
+            <span>buffer</span><b>45 ms</b>
+            <span>quality</span><b>34.8 dB</b>
+          </div>
+          <div class="mk-log">00:42 stepped down 1080p to 720p</div>
+        </div>
+      </div>
+    </div>
   </div>
+  <p class="cap">The normal call view. The Stats button opens the panel on the right, which shows the same numbers the experiment logs. All numbers here are made up.</p>
 
+  <h3>Measured run with the test pattern</h3>
+  <div class="mk">
+    <div class="mk-win">
+      <div class="mk-bar"><span class="mk-url">rtpscope run step-4-1-4 --strategy s3</span></div>
+      <div class="mk-run">
+        <div class="mk-tile mk-pattern">
+          <div class="mk-bars"><i></i><i class="k"></i><i></i><i></i><i class="k"></i><i class="k"></i><i></i><i class="k"></i><i></i><i class="k"></i><i></i><i></i><i class="k"></i><i></i><i class="k"></i><i class="k"></i></div>
+          <div class="mk-clock">14:02:31.408</div>
+          <div class="mk-frame">frame 4213</div>
+          <div class="mk-flash"></div>
+          <span class="mk-badge">sent, A</span>
+        </div>
+        <div class="mk-tile mk-pattern">
+          <div class="mk-bars"><i></i><i class="k"></i><i></i><i></i><i class="k"></i><i class="k"></i><i></i><i class="k"></i><i class="k"></i><i></i><i class="k"></i><i></i><i></i><i class="k"></i><i></i><i></i></div>
+          <div class="mk-clock">14:02:31.296</div>
+          <div class="mk-frame">frame 4210</div>
+          <div class="mk-flash off"></div>
+          <span class="mk-badge warn">received, B, 480p</span>
+        </div>
+        <div class="mk-runlog">
+          <b>netem</b> A uplink 4 to <span class="a">1 Mb/s</span> at 00:30, ladder 1080p to 720p to 480p by 00:34<br>
+          e2e delay <b>112 ms</b> (clock on screen at A minus clock shown at B), flash vs. beep <b>+14 ms</b>, <span class="g">no freezes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">What an experiment looks like. The sender shows a clock and a barcode instead of a face. Because both sides read the same clock, the gap between what was sent and what is on screen is the delay. The flash square and a beep measure audio/video sync.</p>
+</section>
+
+<section>
+  <h2>What needs to be built</h2>
+  <dl class="roles">
+    <dt>Call and adaptation</dt>
+    <dd>Browser client, Python signaling server, and the code that picks the quality rung. First goal: two browsers in a call through our server. Stretch: a third person in the call.</dd>
+    <dt>Buffering and sync</dt>
+    <dd>A Python receiver with our own jitter buffer and audio/video sync, plus a test pattern (a timestamp barcode and a flash and beep each second). First goal: the Python receiver joins a call and plays it.</dd>
+    <dt>Testbed and measurement</dt>
+    <dd>The fake network we break on purpose, the stats logger, PSNR, the fault table, and the plots. First goal: two browsers on the fake network with both sides' stats in one CSV.</dd>
+  </dl>
+  <p style="margin-top:16px">Call and testbed can start right away, fully in parallel. Buffering can start on the test pattern and the Python receiver right away too, but it needs a working call before it has real data to work with, so plan on that.</p>
+</section>
+
+<section>
+  <h2>Get set up</h2>
+  <ul>
+    <li>A <strong>Linux machine or VM</strong> where you have <code>sudo</code>. Any desktop works, since Wayland no longer matters. WSL2 may fight you on network namespaces, so a real VM is safer.</li>
+    <li><strong>Chromium or Chrome</strong>. Firefox is missing two stats that the adaptation and the fault table depend on.</li>
+    <li><strong>Python 3.11+</strong> with <code>aiohttp</code> and <code>aiortc</code>, plus <code>ffmpeg</code>.</li>
+    <li><code>iproute2</code> (for <code>ip netns</code> and <code>tc netem</code>) and <code>stress-ng</code>. Both are on, or easy to install on, basically every distro.</li>
+    <li>A webcam and mic for the demo. Measured runs use a generated test pattern instead.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Milestones</h2>
+  <dl class="dates">
+    <dt>Sept 30</dt><dd><strong>Proposal.</strong> Done. We picked Project #5 and joined its group.</dd>
+    <dt>Oct 25</dt><dd><strong>Internal.</strong> Two browsers in a call across the fake network, with both sides' stats logged.</dd>
+    <dt>Oct 28</dt><dd><strong>Progress.</strong> A 2-page status report. By then the call works, the ladder steps down on its own, and we have the first runs with a broken network.</dd>
+    <dt>Nov 13</dt><dd><strong>Internal.</strong> All experiments run. Nothing new after this, because the exam is Nov 18.</dd>
+    <dt>Nov 23 to Dec 7</dt><dd><strong>Presentation.</strong> A live demo of the ladder stepping down while we break the network on purpose, plus the results.</dd>
+    <dt>Dec 5</dt><dd><strong>Final.</strong> Code that reproduces our numbers, plus the write-up.</dd>
+  </dl>
+</section>
+
+<section>
+  <h2>Questions I had working through this</h2>
+  <details>
+    <summary><svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Why build our own call instead of measuring Google Meet?</summary>
+    <div><p>The project asks us to build it, and building it gives us things Meet never would. We get stats from both ends, the original video to score against, and the chance to write our own adaptation and buffering, which is the part we're supposed to build ourselves.</p></div>
+  </details>
+  <details>
+    <summary><svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>What happened to the packet sniffing and screen capture?</summary>
+    <div><p>We don't need them anymore. Stats from both ends replace the sniffing, and comparing against the original video (PSNR) replaces guessing quality from screenshots. Reading packet headers could come back later as an optional cross-check.</p></div>
+  </details>
+  <details>
+    <summary><svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Do we need root?</summary>
+    <div><p>Only to set up the fake network (namespaces and <code>tc</code> rules). The call itself runs as a normal user.</p></div>
+  </details>
+  <details>
+    <summary><svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Isn't Chrome already adapting quality on its own?</summary>
+    <div><p>Yes, and that's one of the things we compare against. We test four strategies: fixed 1080p, Chrome's default, and two of our own. Then we report which one gives the best balance of quality and delay.</p></div>
+  </details>
+  <details>
+    <summary><svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>What do we actually turn in at the end?</summary>
+    <div><p>Slides and a live demo, then code that runs and reproduces our results, plus the final report.</p></div>
+  </details>
+</section>
+</main>
+
+<footer class="site-footer">
+  <span>Texas State University, CS 4372, Fall 2026</span>
+  <span><a href="https://github.com/chrisdeso">github</a> &middot; <a href="/blog/feed.xml">rss</a></span>
+</footer>
 </div>
 
 <script>
-(function(){
-  var vtext = document.getElementById('vtext');
-  if(!vtext) return;
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function () {
+  var vtext = document.getElementById("vtext");
+  if (!vtext) return;
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var scenarios = [
-    { verdict:'OK',       color:'#3fb950', cause:'—',                     rung:'1080p', wireTarget:2.5, pixTarget:38.5 },
-    { verdict:'ADAPTED',  color:'#4493f8', cause:"Sender's connection",   rung:'480p',  wireTarget:0.6, pixTarget:33.0 },
-    { verdict:'DEGRADED', color:'#f85149', cause:"Receiver's connection", rung:'720p',  wireTarget:1.2, pixTarget:27.5 },
-    { verdict:'DEGRADED', color:'#d29922', cause:'Jittery network',       rung:'1080p', wireTarget:2.4, pixTarget:37.8 },
-    { verdict:'DEGRADED', color:'#e07be0', cause:"Receiver's computer",   rung:'1080p', wireTarget:2.5, pixTarget:35.0 }
+    { verdict: "OK",       color: "#3fb950", cause: "none",                  rung: "1080p", wireTarget: 2.5, pixTarget: 38.5 },
+    { verdict: "ADAPTED",  color: "#58a6ff", cause: "Sender's connection",   rung: "480p",  wireTarget: 0.6, pixTarget: 33.0 },
+    { verdict: "DEGRADED", color: "#f85149", cause: "Receiver's connection", rung: "720p",  wireTarget: 1.2, pixTarget: 27.5 },
+    { verdict: "DEGRADED", color: "#d29922", cause: "Jittery network",       rung: "1080p", wireTarget: 2.4, pixTarget: 37.8 },
+    { verdict: "DEGRADED", color: "#e07be0", cause: "Receiver's computer",   rung: "1080p", wireTarget: 2.5, pixTarget: 35.0 }
   ];
   var N = 24;
   var wireHist = [], pixHist = [];
   var wireVal = 2.5, pixVal = 38.5;
   var idx = 0, ticksInScenario = 0, ticksPerScenario = 16;
+  var wireCanvas = document.getElementById("wireSpark");
+  var pixCanvas = document.getElementById("pixSpark");
+  var pauseBtn = document.getElementById("term-pause");
+  var timer = null;
 
-  var wireCanvas = document.getElementById('wireSpark');
-  var pixCanvas = document.getElementById('pixSpark');
-
-  function fitCanvas(c){
+  function fitCanvas(c) {
     var dpr = window.devicePixelRatio || 1;
     var w = c.clientWidth || 200, h = 30;
     c.width = w * dpr; c.height = h * dpr;
-    var ctx = c.getContext('2d');
-    ctx.setTransform(dpr,0,0,dpr,0,0);
+    var ctx = c.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return ctx;
   }
-
-  function drawSpark(canvas, data, color, min, max){
-    if(!canvas) return;
+  function drawSpark(canvas, data, color, min, max) {
+    if (!canvas) return;
     var ctx = fitCanvas(canvas);
     var w = canvas.clientWidth || 200, h = 30;
-    ctx.clearRect(0,0,w,h);
-    ctx.strokeStyle = 'rgba(230,237,243,.14)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(0,h-4); ctx.lineTo(w,h-4); ctx.stroke();
-    if(data.length < 2) return;
-    function y(v){ return h - 3 - ((Math.min(Math.max(v,min),max)-min)/(max-min)) * (h-8); }
-    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
-    for(var k=0;k<data.length;k++){
-      var x = (k/(N-1)) * w;
-      if(k===0) ctx.moveTo(x,y(data[k])); else ctx.lineTo(x,y(data[k]));
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(230,237,243,.14)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, h - 4); ctx.lineTo(w, h - 4); ctx.stroke();
+    if (data.length < 2) return;
+    function y(v) { return h - 3 - ((Math.min(Math.max(v, min), max) - min) / (max - min)) * (h - 8); }
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.lineJoin = "round";
+    for (var k = 0; k < data.length; k++) {
+      var x = (k / (N - 1)) * w;
+      if (k === 0) ctx.moveTo(x, y(data[k])); else ctx.lineTo(x, y(data[k]));
     }
     ctx.stroke();
-    var lx = ((data.length-1)/(N-1)) * w;
-    ctx.beginPath(); ctx.fillStyle = color; ctx.arc(lx,y(data[data.length-1]),2.2,0,Math.PI*2); ctx.fill();
+    var lx = ((data.length - 1) / (N - 1)) * w;
+    ctx.beginPath(); ctx.fillStyle = color; ctx.arc(lx, y(data[data.length - 1]), 2.2, 0, Math.PI * 2); ctx.fill();
   }
-
-  function step(){
+  function redraw() {
+    drawSpark(wireCanvas, wireHist, "#58a6ff", 0, 3.2);
+    drawSpark(pixCanvas, pixHist, "#e07be0", 20, 42);
+  }
+  function step() {
     var s = scenarios[idx];
-    wireVal += (s.wireTarget - wireVal) * 0.35 + (Math.random()-0.5)*0.06;
-    pixVal += (s.pixTarget - pixVal) * 0.35 + (Math.random()-0.5)*0.4;
+    wireVal += (s.wireTarget - wireVal) * 0.35 + (Math.random() - 0.5) * 0.06;
+    pixVal += (s.pixTarget - pixVal) * 0.35 + (Math.random() - 0.5) * 0.4;
     wireVal = Math.max(0.05, wireVal);
-
-    wireHist.push(wireVal); if(wireHist.length > N) wireHist.shift();
-    pixHist.push(pixVal); if(pixHist.length > N) pixHist.shift();
-
+    wireHist.push(wireVal); if (wireHist.length > N) wireHist.shift();
+    pixHist.push(pixVal); if (pixHist.length > N) pixHist.shift();
     vtext.textContent = s.verdict; vtext.style.color = s.color;
-    var vled = document.getElementById('vled');
-    vled.style.background = s.color; vled.style.boxShadow = '0 0 8px ' + s.color;
-    document.getElementById('vcause').textContent = s.cause;
-    document.getElementById('rung').textContent = s.rung;
-    document.getElementById('wireBig').textContent = wireVal.toFixed(2) + ' Mb/s';
-    document.getElementById('pixBig').textContent = pixVal.toFixed(1) + ' dB';
-
-    drawSpark(wireCanvas, wireHist, '#4493f8', 0, 3.2);
-    drawSpark(pixCanvas, pixHist, '#e07be0', 20, 42);
-
+    document.getElementById("vled").style.background = s.color;
+    document.getElementById("vcause").textContent = s.cause;
+    document.getElementById("rung").textContent = s.rung;
+    document.getElementById("wireBig").textContent = wireVal.toFixed(2) + " Mb/s";
+    document.getElementById("pixBig").textContent = pixVal.toFixed(1) + " dB";
+    redraw();
     ticksInScenario++;
-    if(ticksInScenario >= ticksPerScenario){ ticksInScenario = 0; idx = (idx+1) % scenarios.length; }
+    if (ticksInScenario >= ticksPerScenario) { ticksInScenario = 0; idx = (idx + 1) % scenarios.length; }
   }
+  function play(on) {
+    clearInterval(timer); timer = null;
+    if (on) timer = setInterval(step, 400);
+    pauseBtn.textContent = on ? "Pause" : "Play";
+  }
+  pauseBtn.addEventListener("click", function () { play(!timer); });
 
   step();
-  if(!reduced){ setInterval(step, 400); }
-  window.addEventListener('resize', function(){
-    drawSpark(wireCanvas, wireHist, '#4493f8', 0, 3.2);
-    drawSpark(pixCanvas, pixHist, '#e07be0', 20, 42);
-  });
+  play(!reduced);
+  window.addEventListener("resize", redraw);
 })();
 </script>
 </body>
