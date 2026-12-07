@@ -468,12 +468,12 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
 <li>We are Group 5. Project 5 asked for a real-time audio and video call with QoS, and for measurements of what a bad network does to it.</li>
 <li>The line is the send bitrate from one of our recorded runs. The shaded part is a 500 kbit/s cap. You will see this run again in the replay.</li>
 <li>Scan the code now if you want to be in the live demo. Mic and camera start off. A room holds up to 10 people.</li>
-<li>Order: I cover the problem, our choice and the demo. Harrison has the testbed and results, Caleb the receiver, buffer and lip sync. Caleb closes with what we found.</li>
+<li>Order: I cover the problem, our choice, the protocols and the demo. Harrison has the testbed and results, Caleb the receiver, buffer and lip sync. Caleb closes with what we found.</li>
 </ul></div>
 </section>
 
 <section class="slide" data-who="Chris">
-<h2>Raw 720p video is 332 Mb/s. Our call sends at most 1.2 Mb/s.</h2>
+<h2>Uncompressed 720p in 4:2:0 is 332 Mb/s. Our call sends at most 1.2 Mb/s.</h2>
 <div class="body">
   <figure class="fig-scroll" tabindex="0">
     <svg class="chart budget" style="--h:270px" viewBox="0 0 1000 300" role="img" aria-label="Bitrate of 720p video at 30 fps: 663.6 Mb/s as 8-bit RGB, 331.8 Mb/s as YCbCr 4:2:0, and 1.2 Mb/s after VP8 at our top level, about 1/276 of the 4:2:0 rate.">
@@ -536,6 +536,32 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
 <li>When bandwidth drops, the encoder can quantize harder and shrink the picture, which costs pixels. It can send fewer frames, or freeze when an inter frame loses its reference. Or the receiver can wait longer for late packets, which costs delay.</li>
 <li>A streaming player can buffer seconds ahead. A call cannot, so it mostly trades pixels against frames.</li>
 <li>This is also the map of the talk. I show how we give up pixels, Harrison measures frames under faults, Caleb measures delay and sync.</li>
+</ul></div>
+</section>
+
+<section class="slide" data-who="Chris">
+<h2>WebRTC sends the call as RTP over UDP; setup and stats go over TCP</h2>
+<div class="body">
+  <div class="table-scroll">
+  <table class="trade">
+    <thead><tr><th>protocol</th><th>what it does</th><th>why we use it</th></tr></thead>
+    <tbody>
+      <tr><td class="give">WebRTC</td><td>the browser's built-in kit for calls: camera and mic, VP8 and Opus, sending, a bandwidth estimate</td><td>runs in any browser or phone with nothing to install</td></tr>
+      <tr><td class="give">RTP</td><td>puts a sequence number and a timestamp on every media packet</td><td>the receiver can spot lost packets and play each frame at the right time</td></tr>
+      <tr><td class="give">UDP</td><td>sends each packet once and never waits for a resend</td><td>a late frame is useless in a call; TCP would hold everything behind one lost packet</td></tr>
+      <tr><td class="give">TCP</td><td>carries the setup messages and stats to our server (a WebSocket)</td><td>these must arrive complete, and a short delay does not matter</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+<p class="post-only">WebRTC also encrypts the media (SRTP, with keys from DTLS) and finds a path between browsers (ICE, with a TURN relay as a fallback).</p>
+<div class="notes"><ul>
+<li>About 30 seconds.</li>
+<li>WebRTC is what the browser gives us: capture, the codecs, sending and a bandwidth estimate. We build on top of it.</li>
+<li>RTP is the protocol the 11/11 lecture lists for Internet telephony. The sequence number shows loss, the timestamp says when to play.</li>
+<li>UDP because a call cannot wait. If TCP loses one packet, every packet behind it waits for the resend. TCP vs UDP is also from the 11/11 lecture.</li>
+<li>TCP only for setup and stats, where every message must arrive and a few milliseconds do not matter.</li>
+<li>If asked: media is encrypted (SRTP, keys from DTLS) and ICE finds the path, falling back to TURN. Not in the course, so not on the slide.</li>
 </ul></div>
 </section>
 
