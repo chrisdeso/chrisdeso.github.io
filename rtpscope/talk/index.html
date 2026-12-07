@@ -619,9 +619,9 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
   </div>
   <div>
     <ul class="points">
-      <li>Down one level when Chrome's bandwidth estimate is under 0.9x the cap, or loss is over 5 %</li>
-      <li>Up after 5 good seconds with 1.1x headroom; a failed climb doubles the wait, up to 40 s</li>
-      <li>Every level keeps about 0.045 bits per pixel, so quantization stays about the same</li>
+      <li>Steps down a level when Chrome's bandwidth estimate falls below 90% of the level's bitrate, or more than 5% of packets are lost</li>
+      <li>Steps up only after 5 seconds in a row with 10% to spare. Each failed try doubles the wait, up to 40 seconds</li>
+      <li>All three levels get about the same bits per pixel, so each one is compressed about as hard as the others</li>
     </ul>
   </div>
 </div>
