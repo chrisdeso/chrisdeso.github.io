@@ -1,10 +1,10 @@
 ---
 layout: default
 title: Work
-description: Projects Chris de Sousa has built for courses, competitions and himself, with the engineering detail for each.
+description: Projects Chris de Sousa has worked on, with the engineering detail for each.
 ---
 <h1 class="page-title">Work</h1>
-<p class="lede">Things I've built for courses, competitions and myself.</p>
+<p class="lede">Things I've worked on.</p>
 
 {% for s in site.project_status_order %}
   {%- assign group = site.projects | where: 'status', s | sort: 'order' -%}
