@@ -22,7 +22,6 @@ layout: default
 <section class="block home-block" aria-labelledby="now-h">
   <header class="block-head"><h2 id="now-h">Now</h2><p class="section-note">What has my attention this month.</p></header>
   {%- comment -%} One sentence per /now section, item names only: the projects already have rows above. {%- endcomment %}
-  <p class="kicker-line now-date">Updated <time datetime="{{ now.updated | date_to_xmlschema }}">{{ now.updated | date: '%b %-d, %Y' }}</time></p>
   <p class="now-line">
     {%- for section in now.sections %}
     {%- if section.label == 'looking for' %}{% continue %}{% endif %}
@@ -32,6 +31,7 @@ layout: default
     {{ section.label | capitalize }} {{ list }}.
     {%- endfor %}
   </p>
+  <p class="meta-line">Updated <time datetime="{{ now.updated | date_to_xmlschema }}">{{ now.updated | date: '%b %-d, %Y' }}</time></p>
   <a class="more" href="{{ '/now/' | relative_url }}">More on the now page {% include icon.html %}</a>
 </section>
 
@@ -39,8 +39,8 @@ layout: default
   <header class="block-head"><h2 id="elsewhere-h">Elsewhere</h2><p class="section-note">Writing published on other sites.</p></header>
   <ul class="rows">
     <li>
-      <p class="kicker-line">Postman blog</p>
       <h3 class="row-title"><a href="https://blog.postman.com/we-are-always-watching-the-postman-community-forum/" rel="noopener">Crowdsourcing forum moderation with the Discourse API and Postman</a>{% include icon.html name='ext' %}</h3>
+      <p class="meta-line">Postman blog</p>
     </li>
   </ul>
 </section>

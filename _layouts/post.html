@@ -10,12 +10,12 @@ layout: default
   {%- for p in site.projects -%}{%- if p.links.writeup == page.url -%}{%- assign proj = p -%}{%- break -%}{%- endif -%}{%- endfor -%}
 {%- endif -%}
 <article class="prose">
-  <p class="meta kicker-line">
-    <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%b %-d, %Y' }}</time>
-    · {% include reading-time.html content=content %}{% if page.kind %} · {{ page.kind }}{% endif %}
-  </p>
   <h1 class="page-title">{{ page.title }}</h1>
   {% if page.description %}<p class="subtitle">{{ page.description }}</p>{% endif %}
+  <p class="meta meta-line">
+    <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%b %-d, %Y' }}</time>
+    · {% include reading-time.html content=content %}{% if page.kind %} · {{ page.kind | capitalize }}{% endif %}
+  </p>
   {%- if proj %}
   <p class="context">
     <span>Part of <a href="{{ '/projects/' | relative_url }}#{{ proj.slug }}">{{ proj.title }}</a></span>

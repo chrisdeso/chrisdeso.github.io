@@ -1,7 +1,7 @@
 {%- comment -%}
   One project as a row. Title goes straight to `href` (the real content), never to /projects/<name>/.
   fold=true adds the "Under the hood" details with `detail` and the project file's body
-  (and drops the status from the kicker, since /projects/ groups by status).
+  (and drops the status from the meta line, since /projects/ groups by status).
 {%- endcomment -%}
 {%- assign p = include.project -%}
 {%- assign href = p.href | default: p.url -%}
@@ -10,7 +10,6 @@
 {%- if p.year -%}{%- assign y = p.year | append: '' -%}{%- assign kick = kick | push: y -%}{%- endif -%}
 {%- if p.course -%}{%- assign kick = kick | push: p.course -%}{%- endif %}
 <li class="project" id="{{ p.slug }}">
-  {% if kick.size > 0 %}<p class="kicker-line">{{ kick | join: ' · ' }}</p>{% endif %}
   <h3 class="row-title">
     {%- if href contains '://' -%}
     <a href="{{ href }}" rel="noopener">{{ p.title }}</a>{% include icon.html name='ext' %}
@@ -18,6 +17,7 @@
     <a href="{{ href | relative_url }}">{{ p.title }}</a>
     {%- endif -%}
   </h3>
+  {% if kick.size > 0 %}<p class="meta-line">{{ kick | join: ' · ' }}</p>{% endif %}
   <p class="summary">{{ p.summary | default: p.pitch }}</p>
   {%- if p.result %}
   <p class="result">{{ p.result }}</p>

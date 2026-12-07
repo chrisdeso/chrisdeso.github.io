@@ -5,14 +5,15 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
 ---
 {% assign js = site.data.job_search %}
 <style>
-  :root { --js-wait: #c79100; --js-no: #d6336c; --js-data: #0b7285; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --js-wait: #d9a93a; --js-no: #f06595; --js-data: #66d9e8; } }
-  :root[data-theme="dark"] { --js-wait: #d9a93a; --js-no: #f06595; --js-data: #66d9e8; }
+  :root { --js-wait: #c79100; --js-no: #d6336c; --js-data: #0b7285; --js-wait-text: #8a6100; --js-no-text: #b3245a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --js-wait: #d9a93a; --js-no: #f06595; --js-data: #66d9e8; --js-wait-text: #d9a93a; --js-no-text: #f06595; } }
+  :root[data-theme="dark"] { --js-wait: #d9a93a; --js-no: #f06595; --js-data: #66d9e8; --js-wait-text: #d9a93a; --js-no-text: #f06595; }
+  .prose > p.meta + .lede { margin-top: var(--space-s); }
   .js-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-2); margin: 4px 0 0; }
   .js-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .js-stats { display: grid; grid-template-columns: minmax(150px, 200px) 1fr; gap: 20px 32px; margin: 24px 0 8px;
               background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
-  .js-stats h3 { font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 8px; }
+  .js-stats h3 { font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: 0; margin: 0 0 8px; }
   .js-hero b { display: block; font-size: 56px; font-weight: 650; line-height: 1; letter-spacing: -.02em; }
   .js-hero > span { display: block; font-size: 14px; color: var(--text-2); margin-top: 4px; }
   .js-hero ul { list-style: none; padding: 0; margin: 14px 0 0; font-size: 13px; color: var(--text-2); line-height: 1.7; }
@@ -21,7 +22,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   .js-hero .js-wait-note strong { color: var(--text); font-weight: 600; }
   .js-right { display: grid; gap: 22px; min-width: 0; }
   .js-bar { display: flex; gap: 2px; height: 18px; border-radius: 5px; overflow: hidden; }
-  .js-bar i { display: block; min-width: 6px; cursor: default; transition: opacity .15s; }
+  .js-bar i { display: block; min-width: 6px; cursor: default; }
   .js-bar:hover i { opacity: .45; }
   .js-bar i:hover { opacity: 1; }
   .js-bar i.hatch { background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(255,255,255,.38) 3px 5px); }
@@ -32,15 +33,17 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   .js-funnel { display: grid; grid-template-columns: max-content 1fr max-content; gap: 7px 12px; align-items: center; font-size: 13px; }
   .js-funnel .lbl { color: var(--text-2); }
   .js-funnel .track { height: 10px; background: var(--accent-soft); border-radius: 4px; overflow: hidden; }
-  .js-funnel .fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width .3s; }
+  .js-funnel .fill { height: 100%; background: var(--accent); border-radius: 4px; }
   .js-funnel .val { font-variant-numeric: tabular-nums; text-align: right; color: var(--text); font-weight: 600; }
   .js-funnel .val small { color: var(--text-3); font-weight: 400; margin-left: 6px; display: inline-block; min-width: 3.2em; }
   @media (max-width: 620px) { .js-stats { grid-template-columns: 1fr; padding: 16px; } .js-hero b { font-size: 48px; } }
   .js-chart { margin: 20px 0 6px; overflow-x: auto; }
   .js-chart svg { display: block; min-width: 560px; width: 100%; height: auto; }
   .js-chart text { font: 12px var(--font-sans); fill: var(--text); }
+  /* Sankey labels sit on top of strands; a background-colored halo keeps them readable. */
+  .js-nodes text { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
   .js-chart text .n { fill: var(--text-3); }
-  .js-link { fill: none; stroke-opacity: .32; transition: stroke-opacity .15s; cursor: pointer; }
+  .js-link { fill: none; stroke-opacity: .32; }
   .js-chart.focus .js-link { stroke-opacity: .07; }
   .js-chart.focus .js-link.on { stroke-opacity: .75; }
   .js-tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface); border: 1px solid var(--line);
@@ -48,29 +51,36 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   .js-tip[hidden] { display: none; }
   .js-tip small { color: var(--text-3); display: block; }
   .js-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
-  .js-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); }
+  .js-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-3); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); }
   .js-table td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
-  .js-table tr { cursor: pointer; }
   .js-table tr.on td { background: var(--accent-soft); }
   .js-table td.when { color: var(--text-3); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .js-role { color: var(--text-2); font-size: 13px; }
   .js-quiet { display: block; color: var(--text-3); font-size: 12px; }
-  .js-chip { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
-  .js-chip.waiting { color: var(--js-wait); }
+  .js-chip { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .js-chip.waiting { color: var(--js-wait-text); }
   .js-chip.moving { color: var(--st-active); }
-  .js-chip.rejected { color: var(--js-no); }
+  .js-chip.rejected { color: var(--js-no-text); }
   .js-chip.ghosted { color: var(--st-archived); }
   #js-views[hidden], #js-detail[hidden], .js-legend[hidden] { display: none; }
   .js-all { margin-top: 36px; }
   .js-all > summary { cursor: pointer; list-style: none; }
   .js-all > summary::-webkit-details-marker { display: none; }
   .js-all > summary h2 { display: inline; margin: 0; }
-  .js-all > summary h2::before { content: "▸"; display: inline-block; width: 1em; color: var(--text-3); transition: transform .15s; }
+  .js-all > summary h2::before { content: "▸"; display: inline-block; width: 1em; color: var(--text-3); }
   .js-all[open] > summary h2::before { transform: rotate(90deg); }
   .js-all > summary:hover h2 { color: var(--accent); }
   .js-all > summary .dim { font-weight: 400; font-size: .8em; }
   @media (max-width: 520px) {
     .js-table .lane, .js-table th.lane { display: none; }
+  }
+  /* Filter buttons come from site.css at about 24px tall; give fingers 44px. */
+  @media (pointer: coarse) { .filters button { min-height: 44px; } .js-all > summary { padding-block: 8px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .js-bar i { transition: opacity .15s; }
+    .js-funnel .fill { transition: width .3s; }
+    .js-link { transition: stroke-opacity .15s; }
+    .js-all > summary h2::before { transition: transform .15s; }
   }
 </style>
 
@@ -151,7 +161,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     switch (a.outcome) {
       case 'Auto-rejected': return { node: 'Auto-rejected', chip: 'Auto-rejected', cls: 'rejected' };
       case 'Rejected': return { node: 'Rejected', chip: 'Rejected' + (a.via ? ' via ' + a.via : ''), cls: 'rejected' };
-      case 'Ghosted': return { node: 'Ghosted 👻', chip: 'Ghosted 👻', cls: 'ghosted' };
+      case 'Ghosted': return { node: 'Ghosted', chip: 'Ghosted', cls: 'ghosted' };
       case 'Withdrawn': return { node: 'Withdrew', chip: 'Withdrew', cls: 'ghosted' };
       case 'Accepted': return { node: 'Accepted', chip: 'Accepted', cls: 'moving' };
       case 'Declined': return { node: 'Declined', chip: 'Declined offer', cls: 'ghosted' };
@@ -170,7 +180,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
 
   function nodeColor(name) {
     if (name === 'Auto-rejected' || name === 'Rejected') return css('--js-no');
-    if (name === 'Ghosted 👻' || name === 'Withdrew' || name === 'Declined') return css('--text-3');
+    if (name === 'Ghosted' || name === 'Withdrew' || name === 'Declined') return css('--text-3');
     if (name === 'Awaiting reply' || name === 'In process') return css('--js-wait');
     return css('--accent');
   }
@@ -178,7 +188,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   // Vertical order within a column: furthest progress on top, dead ends at the bottom.
   var ORDER = ['Offer', 'Accepted', 'Final round', 'Panel / final round',
                'Technical', 'Technical interview', 'Assessment', 'Screening', 'Hiring manager screen', 'Recruiter screen',
-               'Referred', 'Recruiter reached out', 'Applied', 'In process', 'Awaiting reply', 'Declined', 'Withdrew', 'Rejected', 'Auto-rejected', 'Ghosted 👻'];
+               'Referred', 'Recruiter reached out', 'Applied', 'In process', 'Awaiting reply', 'Declined', 'Withdrew', 'Rejected', 'Auto-rejected', 'Ghosted'];
   function rank(name) { var i = ORDER.indexOf(name); return i < 0 ? 99 : i; }
 
   function shown() { return apps.filter(function (a) { return lane === 'all' || a.lane === lane; }); }
@@ -328,18 +338,36 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
       p.forEach(function (n) { names.add(n); });
       for (var i = 0; i < p.length - 1; i++) links.push({ source: p[i], target: p[i + 1], value: 1, app: a });
     });
-    // Give each column room for its label; wide layouts scroll inside the chart box.
-    var cols = d3.max(list, function (a) { return path(a).length; });
-    var width = Math.max(chart.clientWidth, 560, cols * 140 + 40), height = Math.max(200, list.length * 18 + 60);
-    var graph = d3.sankey()
-      .nodeId(function (d) { return d.name; })
-      .nodeWidth(10).nodePadding(16)
-      .nodeAlign(d3.sankeyLeft)
-      .nodeSort(function (a, b) { return rank(a.name) - rank(b.name); })
-      .extent([[1, 8], [width - 120, height - 8]])({
-        nodes: Array.from(names, function (n) { return { name: n }; }),
-        links: links
+    // Labels sit right of their node, except in the last column where they sit left. Lay out once,
+    // measure the labels, then widen so no label runs into the next column or into a label facing it.
+    // Layouts wider than the box scroll inside it.
+    var height = Math.max(200, list.length * 18 + 60);
+    var measure = document.createElement('canvas').getContext('2d');
+    measure.font = '12px ' + (css('--font-sans') || 'sans-serif');
+    function layout(w) {
+      return d3.sankey()
+        .nodeId(function (d) { return d.name; })
+        .nodeWidth(10).nodePadding(16)
+        .nodeAlign(d3.sankeyLeft)
+        .nodeSort(function (a, b) { return rank(a.name) - rank(b.name); })
+        .extent([[1, 8], [w - 1, height - 8]])({
+          nodes: Array.from(names, function (n) { return { name: n }; }),
+          links: links.map(function (l) { return Object.assign({}, l); })
+        });
+    }
+    var width = Math.max(chart.clientWidth, 560), graph = layout(width);
+    var lastLayer = d3.max(graph.nodes, function (d) { return d.layer; });
+    graph.nodes.forEach(function (d) { d.lw = Math.ceil(measure.measureText(d.name + ' ' + d.value).width); });
+    var gap = 0;
+    graph.nodes.forEach(function (a) {
+      if (a.layer < lastLayer) gap = Math.max(gap, a.lw + 22);
+      if (a.layer !== lastLayer - 1) return;
+      graph.nodes.forEach(function (b) {
+        if (b.layer === lastLayer && Math.abs((a.y0 + a.y1) - (b.y0 + b.y1)) / 2 < 16) gap = Math.max(gap, a.lw + b.lw + 34);
       });
+    });
+    var need = lastLayer * gap + 12;
+    if (need > width) { width = need; graph = layout(width); }
 
     var svg = d3.select(chart).append('svg').attr('viewBox', [0, 0, width, height]).style('min-width', width + 'px');
     svg.append('g').selectAll('path').data(graph.links).join('path')
@@ -351,16 +379,17 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
       .on('mousemove', function (e, d) { focus(d.app.id); showTip(e, d.app); })
       .on('mouseleave', function () { focus(null); hideTip(); });
 
-    var node = svg.append('g').selectAll('g').data(graph.nodes).join('g');
+    var node = svg.append('g').attr('class', 'js-nodes').selectAll('g').data(graph.nodes).join('g');
     node.append('rect')
       .attr('x', function (d) { return d.x0; }).attr('y', function (d) { return d.y0; })
       .attr('width', function (d) { return d.x1 - d.x0; })
       .attr('height', function (d) { return Math.max(2, d.y1 - d.y0); })
       .attr('rx', 2).attr('fill', function (d) { return nodeColor(d.name); });
     var label = node.append('text')
-      .attr('x', function (d) { return d.x1 + 6; })
+      .attr('x', function (d) { return d.x1 < width - 2 ? d.x1 + 6 : d.x0 - 6; })
       .attr('y', function (d) { return (d.y0 + d.y1) / 2; })
-      .attr('dy', '0.35em');
+      .attr('dy', '0.35em')
+      .attr('text-anchor', function (d) { return d.x1 < width - 2 ? 'start' : 'end'; });
     label.append('tspan').text(function (d) { return d.name + ' '; });
     label.append('tspan').attr('class', 'n').text(function (d) { return d.value; });
   }
@@ -417,6 +446,8 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
                  aria: 'Sankey diagram of job applications by stage and outcome', render: renderFlow });
   window.JobViz = { register: registerView };
   render();
+  // Label widths are measured, so lay the chart out again once the web font is in.
+  if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(renderChart);
 })();
 </script>
 {% for f in site.static_files %}{% if f.path contains '/assets/js/jobviz/' and f.extname == '.js' %}<script src="{{ f.path | relative_url }}"></script>
