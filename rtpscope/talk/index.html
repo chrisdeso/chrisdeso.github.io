@@ -490,7 +490,7 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
     <figcaption>720p at 30 fps. Bar length is bitrate on one linear scale.</figcaption>
   </figure>
   <figure class="fig-scroll" tabindex="0">
-  <svg class="dg pipe" style="--h:150px" viewBox="0 0 1000 120" role="img" aria-label="How VP8 gets from 332 to 1.2 Mb/s: 4:2:0 color, then a block DCT, then quantization, then motion prediction from earlier frames. With less bandwidth, quantization drops more detail.">
+  <svg class="dg pipe" style="--h:150px" viewBox="0 0 1000 120" role="img" aria-label="How VP8 gets from 332 to 1.2 Mb/s: 4:2:0 color, then a block DCT, then quantization, then motion prediction from earlier frames. When the link carries less than 1.2 Mb/s, the encoder quantizes harder and our ladder lowers the resolution.">
     <defs><marker id="pipe-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker></defs>
     <rect class="bx" x="1" y="6" width="203" height="64" rx="10"/><text class="t" x="102" y="45" text-anchor="middle">4:2:0 color</text>
     <text class="s" x="102" y="100" text-anchor="middle">less color detail</text>
@@ -504,7 +504,7 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
     <rect class="bx" x="793" y="6" width="203" height="64" rx="10"/><text class="t" x="894" y="45" text-anchor="middle">predict motion</text>
     <text class="s" x="894" y="100" text-anchor="middle">send only what changed</text>
   </svg>
-  <figcaption>With less than 1.2 Mb/s, step 3 throws away more.</figcaption>
+  <figcaption>When the link carries less than 1.2 Mb/s, the encoder quantizes harder and our ladder lowers the resolution.</figcaption>
   </figure>
 </div>
 <p class="post-only">RGB at 8 bits per color: 1280 x 720 x 24 bits x 30 fps = 663.6 Mb/s. YCbCr 4:2:0 keeps full-resolution luma and quarter-resolution chroma, 12 bits per pixel on average: 331.8 Mb/s. Our top level caps VP8 at 1.2 Mb/s, about 276:1 from 4:2:0.</p>
