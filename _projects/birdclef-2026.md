@@ -5,11 +5,11 @@ summary: A model that listens to 5 seconds of field audio from the Brazilian Pan
 pitch: Can a model trained on clean recordings find frogs, birds and insects in noisy field audio from the Pantanal?
 detail: Perch v2 embeddings · scikit-learn · TensorFlow · librosa · 7 classifiers, split by recording site
 result: 0.870 ROC-AUC on held-out field recordings (logistic regression on Perch embeddings)
-status: active
+status: shipped
 year: 2026
 course: CS 4347
 featured: true
-order: 2
+order: 3
 stack: [Perch embeddings, scikit-learn, TensorFlow, librosa]
 links:
   writeup: /blog/2026/12/listening-to-the-pantanal/

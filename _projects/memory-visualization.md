@@ -6,7 +6,7 @@ pitch: A browser tool that draws a C program's memory as it runs, with its stack
 detail: TypeScript · D3.js · interpreter for a subset of C
 status: shipped
 featured: true
-order: 3
+order: 4
 stack: [TypeScript, D3.js]
 links:
   demo: https://chrisdeso.com/Memory-Visualization/

@@ -5,11 +5,11 @@ summary: A browser video call that lowers its own picture quality when the conne
 pitch: A WebRTC video call built end to end that steps its own quality down as the network degrades, and explains whose fault each drop was.
 detail: WebRTC · JavaScript · Python (aiohttp) · coturn · 720p / 480p / 360p ladder driven by getStats()
 result: 27.3 vs 14.6 fps under a 500 kbit/s cap (our ladder vs fixed 720p)
-status: active
+status: shipped
 year: 2026
 course: CS 4372
 featured: true
-order: 1
+order: 2
 stack: [WebRTC, RTP, Python, JavaScript]
 links:
   talk: /rtpscope/talk/

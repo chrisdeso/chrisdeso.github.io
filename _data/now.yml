@@ -1,14 +1,18 @@
 # Edit this file to update /now and the homepage "Now" card.
-updated: 2026-12-06
+updated: 2026-12-07
 headline: CS @ Texas State University.
 
 sections:
-  - label: building
+  - label: shipped
     items:
+      - text: postdeck, a JavaScript library that turns a blog post into a slideshow (on npm)
+        url: https://www.npmjs.com/package/@chrisdeso/postdeck
       - text: rtpscope, a WebRTC call that explains its own quality drops (CS 4372)
         url: /rtpscope/talk/
       - text: BirdCLEF+ 2026, picking out species in Pantanal field recordings (CS 4347, Kaggle)
         url: /blog/2026/12/listening-to-the-pantanal/
+  - label: building
+    items:
       - text: this site
   - label: looking for
     items:
