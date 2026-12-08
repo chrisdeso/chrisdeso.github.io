@@ -209,7 +209,7 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
+      "outcome": "Ghosted",
       "via": null,
       "applied": "2026-11-10",
       "updated": "2026-11-09"
@@ -269,7 +269,7 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
+      "outcome": "Ghosted",
       "via": null,
       "applied": "2026-11-16",
       "updated": "2026-11-16"
