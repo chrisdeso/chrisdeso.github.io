@@ -42,3 +42,4 @@ exclude:
   - vendor
   - bin
   - .bundle
+  - tests
