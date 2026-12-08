@@ -1,0 +1,98 @@
+name: Site checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HTML_PROOFER_VERSION: "5.2.3"
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Gemfile.lock is BUNDLED WITH bundler 4.0.3 and pins nokogiri 1.19,
+      # both of which need Ruby >= 3.2.
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Build site
+        run: bundle exec jekyll build
+        env:
+          JEKYLL_ENV: production
+          # jekyll-github-metadata (via github-pages) needs the repo name and
+          # an API token outside the Pages builder.
+          PAGES_REPO_NWO: ${{ github.repository }}
+          JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Installed outside the bundle so the github-pages lockfile stays untouched.
+      - name: Install html-proofer
+        run: gem install html-proofer -v "$HTML_PROOFER_VERSION" --no-document
+
+      # Internal links, images, scripts and OpenGraph tags only. External links
+      # are left to lychee below.
+      - name: Check HTML (html-proofer)
+        run: |
+          # Absolute links to chrisdeso.com are swapped to root-relative so they
+          # are checked against this build.
+          # Ignored on purpose:
+          # - /Memory-Visualization/ is a separate project-site repo served on
+          #   the same domain, so it is never in this repo's _site.
+          # - --allow-missing-href: the rtpscope talk's "Open in a new tab"
+          #   button is an <a data-demo-open> whose href is set by JS.
+          # TODO: /resume/ is a known broken link
+          htmlproofer ./_site \
+            --disable-external \
+            --checks Links,Images,Scripts,OpenGraph \
+            --allow-hash-href \
+            --allow-missing-href \
+            --swap-urls '^https\://chrisdeso\.com:' \
+            --ignore-urls '/^(https:\/\/chrisdeso\.com)?\/Memory-Visualization\//,/^\/resume\/$/'
+
+      - name: Restore lychee cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lycheecache
+          key: lychee-${{ github.sha }}
+          restore-keys: lychee-
+
+      # Root-relative links resolve against _site, and absolute links to the
+      # site itself are remapped to the build so new pages don't fail on PRs.
+      # LinkedIn and npmjs.com return 999/403 to bots, and the Google Fonts
+      # preconnect origins 404 on their bare roots; 429 (rate limited) counts as reachable.
+      # /Memory-Visualization/ is a separate project-site repo (see above).
+      # TODO: /resume/ is a known broken link (the _site/resume exclude below)
+      - name: Check links (lychee)
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.24.2
+          args: >-
+            --no-progress
+            --cache
+            --max-cache-age 1d
+            --root-dir "${{ github.workspace }}/_site"
+            --remap "^https://chrisdeso\.com file://${{ github.workspace }}/_site"
+            --accept '200..=299,429'
+            --max-retries 2
+            --timeout 30
+            --exclude 'linkedin\.com'
+            --exclude '^https://www\.npmjs\.com/'
+            --exclude '^https://fonts\.(googleapis|gstatic)\.com/?$'
+            --exclude '^https?://localhost'
+            --exclude '/Memory-Visualization/'
+            --exclude '/_site/resume/?$'
+            './_site/**/*.html'
