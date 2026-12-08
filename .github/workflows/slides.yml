@@ -1,0 +1,88 @@
+name: Slide decks
+
+# Builds the site and runs the Playwright smoke tests in tests/slides against the build:
+# present mode on every slide, print-to-PDF page count, no console errors, readable without JS.
+
+on:
+  pull_request:
+    paths:
+      - "rtpscope/**"
+      - "assets/**"
+      - "_posts/**"
+      - "_layouts/**"
+      - "tests/slides/**"
+      - ".github/workflows/slides.yml"
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Test this URL instead of a fresh build (e.g. https://chrisdeso.com)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slides-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  decks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      BASE_URL: ${{ inputs.base_url || 'http://127.0.0.1:4000' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        if: ${{ !inputs.base_url }}
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Build site
+        if: ${{ !inputs.base_url }}
+        # --baseurl "": without a token jekyll-github-metadata guesses a project-page baseurl
+        run: bundle exec jekyll build --trace --baseurl ""
+        env:
+          JEKYLL_ENV: production
+          # jekyll-github-metadata (github-pages gem) needs the repo name outside GitHub Pages
+          PAGES_REPO_NWO: ${{ github.repository }}
+
+      - name: Serve _site
+        if: ${{ !inputs.base_url }}
+        run: |
+          python3 -m http.server 4000 --bind 127.0.0.1 --directory _site > /tmp/http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:4000/ && exit 0; sleep 1; done
+          cat /tmp/http.log; exit 1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/slides/package-lock.json
+
+      - name: Install test dependencies
+        working-directory: tests/slides
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run slide tests
+        working-directory: tests/slides
+        run: npx playwright test
+
+      - name: Upload PDFs and traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: slide-test-results
+          path: tests/slides/test-results/
+          retention-days: 14
+          if-no-files-found: ignore
