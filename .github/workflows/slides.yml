@@ -51,6 +51,8 @@ jobs:
         run: bundle exec jekyll build --trace
         env:
           JEKYLL_ENV: production
+          # jekyll-github-metadata (github-pages gem) needs the repo name outside GitHub Pages
+          PAGES_REPO_NWO: ${{ github.repository }}
 
       - name: Serve _site
         if: ${{ !inputs.base_url }}
