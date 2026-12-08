@@ -48,7 +48,8 @@ jobs:
 
       - name: Build site
         if: ${{ !inputs.base_url }}
-        run: bundle exec jekyll build --trace
+        # --baseurl "": without a token jekyll-github-metadata guesses a project-page baseurl
+        run: bundle exec jekyll build --trace --baseurl ""
         env:
           JEKYLL_ENV: production
           # jekyll-github-metadata (github-pages gem) needs the repo name outside GitHub Pages
