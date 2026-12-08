@@ -4,8 +4,7 @@
 .jekyll-metadata
 _site/
 .bundle/
-vendor/
-vendor/**/*
+/vendor/
 _site/**/*
 Gemfile.lock
 vendor/bundle
