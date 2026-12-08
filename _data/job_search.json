@@ -370,6 +370,18 @@
       "via": null,
       "applied": "2026-12-06",
       "updated": "2026-12-06"
+    },
+    {
+      "company": "Zip",
+      "role": "Support Operations Lead",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-07",
+      "updated": "2026-12-07"
     }
   ]
 }
