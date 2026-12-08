@@ -34,6 +34,10 @@ jobs:
         run: bundle exec jekyll build
         env:
           JEKYLL_ENV: production
+          # jekyll-github-metadata (via github-pages) needs the repo name and
+          # an API token outside the Pages builder.
+          PAGES_REPO_NWO: ${{ github.repository }}
+          JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Installed outside the bundle so the github-pages lockfile stays untouched.
       - name: Install html-proofer
