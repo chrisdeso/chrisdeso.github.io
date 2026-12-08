@@ -6,6 +6,7 @@ links:
   code: Code
   demo: Try it
   competition: Kaggle competition
+  npm: npm package
 status:
   active: Current
   shipped: Shipped
