@@ -1,16 +1,22 @@
-## Where
+<!-- now:start -->
+**Now** · [from chrisdeso.com/now](https://chrisdeso.com/now/) · updated Dec 7, 2026
 
-- `git status` [chrisdeso](https://github.com/chrisdeso)
+CS @ Texas State University.
 
-### What
+*Shipped*
+- [postdeck, a JavaScript library that turns a blog post into a slideshow (on npm)](https://www.npmjs.com/package/@chrisdeso/postdeck)
+- [rtpscope, a WebRTC call that explains its own quality drops (CS 4372)](https://chrisdeso.com/rtpscope/talk/)
+- [BirdCLEF+ 2026, picking out species in Pantanal field recordings (CS 4347, Kaggle)](https://chrisdeso.com/blog/2026/12/listening-to-the-pantanal/)
 
-- CS Undergrad @ [Texas State University](https://cs.txst.edu) January 2024 - December 2026
-- Stay at Home Dad [2023 - 2026]
-- Support @ [Postman](https://www.postman.com) [2017 - 2022]
-- EFL (English as a Foreign Language) Instructor [before]
+*Building*
+- this site
 
-#### Projects
-- [Memory Visualization](https://chrisdeso.com/Memory-Visualization/) - A browser-based tool for visualizing C memory — stack frames, heap allocations, and pointer relationships — built with a TypeScript interpreter and visualized using D3.js. ([code](https://github.com/chrisdeso/Memory-Visualization))
+*Looking for*
+- Software or support engineering roles starting January 2027. You can reach me on [LinkedIn](https://linkedin.com/in/chrisdeso).
+- [Where my search stands](https://chrisdeso.com/job-search/)
 
-#### Misc
-- Crowdsourcing forum moderation using the Discourse API & Postman - [link](https://blog.postman.com/we-are-always-watching-the-postman-community-forum/)
+*Reading*
+- American Hagwon by Min Jin Lee
+<!-- now:end -->
+
+[chrisdeso.com](https://chrisdeso.com) · [LinkedIn](https://linkedin.com/in/chrisdeso)

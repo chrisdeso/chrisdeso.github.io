@@ -1,0 +1,12 @@
+{
+  "name": "chrisdeso-slide-tests",
+  "private": true,
+  "description": "Playwright smoke tests for the slide decks on chrisdeso.com",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "pdf-lib": "1.17.1"
+  }
+}
