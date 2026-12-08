@@ -361,7 +361,7 @@ body:not(.presenting):not(.print-slides) .title-slide :is(.clip, .map) { margin-
 }
 .filters button:hover { color: var(--text); }
 .filters button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
-.prose :is(.js-stats, .js-legend, .js-table, .js-tip, .js-chart) { font-family: var(--font-sans); letter-spacing: 0; }
+.prose :is(.js-summary, .js-funnel, .js-list, .js-legend, .js-table, .js-tip, .js-chart) { font-family: var(--font-sans); letter-spacing: 0; }
 .prose > p.meta:not(.meta-line) { font-family: var(--font-sans); font-size: var(--step--1); color: var(--text-3); margin: 0; }
 .nowrap { white-space: nowrap; }
 
