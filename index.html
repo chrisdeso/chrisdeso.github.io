@@ -8,7 +8,7 @@ layout: default
 </section>
 
 <section class="block home-block" aria-labelledby="writing-h">
-  <header class="block-head"><h2 id="writing-h">Writing</h2><p class="section-note">Writeups of things I built, and shorter notes.</p></header>
+  <header class="block-head"><h2 id="writing-h"><a class="head-link" href="{{ '/blog/' | relative_url }}">Writing{% include icon.html %}</a></h2><p class="section-note">Writeups of things I built, and shorter notes.</p></header>
   {% if site.posts.size > 0 %}
   <ul class="rows">
     {% for post in site.posts limit: 5 %}{% include post-row.html post=post %}{% endfor %}
@@ -20,7 +20,7 @@ layout: default
 </section>
 
 <section class="block home-block" aria-labelledby="now-h">
-  <header class="block-head"><h2 id="now-h">Now</h2><p class="section-note">What has my attention this month.</p></header>
+  <header class="block-head"><h2 id="now-h"><a class="head-link" href="{{ '/now/' | relative_url }}">Now{% include icon.html %}</a></h2><p class="section-note">What has my attention this month.</p></header>
   {%- comment -%} One sentence per /now section, item names only: the projects already have rows above. {%- endcomment %}
   <p class="now-line">
     {%- for section in now.sections %}
@@ -46,7 +46,7 @@ layout: default
 </section>
 
 <section class="block home-block block-panel" aria-labelledby="work-h">
-  <header class="block-head"><h2 id="work-h">Stuff I'm working on</h2><p class="section-note">Projects and coursework, with links to the code.</p></header>
+  <header class="block-head"><h2 id="work-h"><a class="head-link" href="{{ '/projects/' | relative_url }}">Stuff I'm working on{% include icon.html %}</a></h2><p class="section-note">Projects and coursework, with links to the code.</p></header>
   {%- assign featured = site.projects | where: 'featured', true | sort: 'order' %}
   <ul class="rows">
     {% for p in featured %}{% include project-row.html project=p %}{% endfor %}
