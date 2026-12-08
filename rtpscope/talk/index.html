@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/vendor/postdeck/0.1.0/postdeck.min.css">
+<script defer src="/assets/vendor/postdeck/0.1.0/postdeck.min.js"></script>
 <script>
 (function () {
   var t = new URLSearchParams(location.search).get("theme");
@@ -72,7 +74,6 @@ kbd { border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 
 @media (max-width: 400px) { .site-nav { gap: clamp(1rem, .96rem + .11vw, 1.25rem); } }
 .skip { position: absolute; left: 8px; top: -100px; z-index: 50; background: var(--bg); color: var(--text); padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 6px; }
 .skip:focus { top: 8px; }
-body.presenting .skip { display: none; }
 .site-footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-3); }
 .site-footer a { color: var(--text-2); }
 .meta { font-size: 13px; color: var(--text-3); margin: 0; }
@@ -86,18 +87,20 @@ body.presenting .skip { display: none; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .btn.primary:hover { background: var(--accent-2); border-color: var(--accent-2); color: var(--bg); }
 .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+/* postdeck puts its Present button in .present-bar (data-postdeck-button); style it as the primary button */
+.present-bar .pd-present { margin: 0; order: -1; }
+.present-bar .pd-present button { font: 500 14px/1 var(--sans); min-height: 0; padding: 9px 14px; gap: 8px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: var(--bg); }
+.present-bar .pd-present button:hover { background: var(--accent-2); border-color: var(--accent-2); }
 .hint { font-size: 13px; color: var(--text-3); margin: 0 0 8px; }
 
 section.slide { margin: 64px 0 0; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
 section.slide h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.015em; font-weight: 650; margin: 0 0 16px; text-wrap: balance; }
 section.slide h1 { margin: 0; }
-.slide-only { display: none; }
-.notes { display: none; }
-body.show-notes .notes { display: block; margin: 20px 0 0; padding: 12px 16px; border-left: 3px solid var(--line-2); background: var(--surface); border-radius: 0 8px 8px 0; font-size: 15px; color: var(--text-2); }
-body.show-notes .notes::before { content: "Speaker notes"; display: block; font-weight: 600; font-size: 14px; color: var(--text-2); margin-bottom: 4px; }
+[data-postdeck-notes="post"] aside.notes { display: block; margin: 20px 0 0; padding: 12px 16px; border-left: 3px solid var(--line-2); background: var(--surface); border-radius: 0 8px 8px 0; font-size: 15px; color: var(--text-2); }
+[data-postdeck-notes="post"] aside.notes::before { content: "Speaker notes"; display: block; font-weight: 600; font-size: 14px; color: var(--text-2); margin-bottom: 4px; }
 .notes ul { margin: 0; padding-left: 18px; }
 .notes li + li { margin-top: 4px; }
-.post-only p, .post p { margin: 14px 0; }
+[data-only="post"] p { margin: 14px 0; }
 .muted { color: var(--text-2); }
 .small { font-size: 14px; color: var(--text-2); }
 
@@ -228,6 +231,7 @@ tr.hi td { color: var(--text); font-weight: 600; }
 .side-ladder div.on i { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .verdict { font-size: 14px; line-height: 1.5; color: var(--text-2); margin: 10px 0 0; }
 .verdict b { color: var(--accent); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .side-ladder div i { transition: background .15s; } }
 
 .appendix h2 { font-size: 24px; margin: 0 0 12px; }
 .appendix { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); }
@@ -241,8 +245,6 @@ tr.hi td { color: var(--text); font-weight: 600; }
 .join-url { margin: 4px 0 0; font: 600 15px/1.3 var(--mono); color: var(--text); }
 .join-url span { white-space: nowrap; }
 .join-note { margin: 0; font-size: 14px; color: var(--text-2); }
-.join.slide-only { display: none; }
-body.presenting .join.slide-only { display: flex; }
 body.qr-off .qr-block { display: none !important; }
 .demo-grid { display: grid; gap: 20px; }
 .demo-grid > * { min-width: 0; }
@@ -264,90 +266,82 @@ body.qr-off .qr-block { display: none !important; }
   .fig-scroll > svg { min-width: 640px; }
   .title-slide .wordmark { font-size: 44px; }
   .present-bar .hint-keys { display: none; }
-  .slide-help { display: none; }
 }
 
-/* present mode */
-body.presenting { overflow: hidden; background: var(--stage); }
-body.presenting .site-header, body.presenting .site-footer, body.presenting .prose > :not(section.slide), body.presenting .post-only { display: none !important; }
-body.presenting .wrap { max-width: none; padding: 0; }
-body.presenting section.slide { display: none; }
-body.presenting section.slide.current {
-  display: flex; flex-direction: column; position: fixed; left: 50%; top: 50%; width: 1600px; height: 900px; margin: 0;
-  transform: translate(-50%, -50%) scale(var(--s, 1)); transform-origin: center; padding: 56px 96px 0; border: 0;
-  background: var(--bg); font-size: 28px; line-height: 1.45; overflow: hidden;
-}
-body.presenting .slide-only { display: block; }
-body.presenting .slide h2 { font-size: 58px; line-height: 1.08; letter-spacing: -.03em; margin: 0 0 30px; max-width: 24ch; }
-body.presenting .slide .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; padding-bottom: 20px; gap: 24px; }
-body.presenting .slide .body > * { flex-shrink: 0; }
-body.presenting .slide .body.grid-2, body.presenting .slide .body.grid-75, body.presenting .slide .body.grid-57 { display: grid; align-content: safe center; }
-body.presenting .slide .dg, body.presenting .slide .chart { max-height: var(--h, 560px); }
-body.presenting .slide h2 { max-width: 40ch; }
-body.presenting .slide .wide { margin-left: 0; margin-right: 0; }
-body.presenting .slide .points li { padding-left: 34px; }
-body.presenting .slide .points li::before { width: 10px; height: 10px; top: .62em; }
-body.presenting .slide .points li + li { margin-top: 16px; }
-body.presenting .slide .grid-2 { grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-body.presenting .slide .grid-75 { grid-template-columns: 7fr 5fr; gap: 56px; align-items: center; }
-body.presenting .slide .grid-57 { grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
-body.presenting .slide .fig-scroll > svg { min-width: 0; }
-body.presenting .slide figure { margin: 0; }
-body.presenting .slide figcaption { font-size: 22px; }
-body.presenting .slide table { font-size: 24px; }
-body.presenting .slide th { font-size: 20px; }
-body.presenting .slide .stats { gap: 24px 56px; }
-body.presenting .slide .stat b { font-size: 56px; }
-body.presenting .slide .stat span { font-size: 22px; margin-top: 6px; }
-body.presenting .slide .stat { padding-top: 14px; border-top-width: 3px; }
-body.presenting .slide .callout { font-size: 22px; padding: 14px 20px; }
-body.presenting .slide .legend { font-size: 22px; }
-body.presenting .slide .rung { font-size: 21px; grid-template-columns: 90px 1fr auto; }
-body.presenting .slide .rung .bar { height: 22px; }
-body.presenting .slide .rung small { font-size: 18px; }
-body.presenting .slide .small { font-size: 22px; }
-body.presenting .slide .matrix td.cell { font-size: 40px; }
-body.presenting .title-slide .wordmark { font-size: 150px; margin: 30px 0 20px; }
-body.presenting .title-slide .sub { font-size: 34px; }
-body.presenting .title-slide .names { font-size: 26px; gap: 10px 48px; margin-top: 30px; }
-body.presenting .title-slide .names small { font-size: 21px; }
-body.presenting .trace { height: 170px; }
-body.presenting .trace-cap { font-size: 20px; }
-body.presenting .demo-fallback h3 { font-size: 40px; }
-body.presenting .demo-fallback p, body.presenting .demo-fallback ol { font-size: 23px; }
-body.presenting .demo-fallback .state { font-size: 20px; }
-body.presenting .demo-url { font-size: 18px; }
-body.presenting .btn { font-size: 19px; padding: 12px 18px; }
-body.presenting .replay { --hud-font: 16.5px; }
-body.presenting .replay-grid { grid-template-columns: 1fr 470px; gap: 28px; }
-body.presenting .replay-ctl .t { font-size: 20px; }
-body.presenting .replay-ctl select { font-size: 18px; }
-body.presenting .play { width: 52px; height: 52px; }
-body.presenting .hud-cap, body.presenting .verdict { font-size: 19px; }
-body.presenting .side-ladder div { font-size: 18px; grid-template-columns: 80px 1fr; }
-body.presenting .side-ladder div i { height: 34px; font-size: 16px; }
-body.presenting .slide .ladder.big { gap: 22px; }
-body.presenting .slide .ladder.big .rung { font-size: 30px; grid-template-columns: 110px 1fr auto; }
-body.presenting .slide .ladder.big .rung .bar { height: 44px; border-radius: 6px; }
-body.presenting .slide .ladder.big .rung small { font-size: 26px; color: var(--text-2); }
-body.presenting .title-top { grid-template-columns: minmax(0, 1fr) 250px; gap: 48px; }
-body.presenting .title-top .qr { width: 230px; }
-body.presenting .title-top .join-url { font-size: 18px; }
-body.presenting .demo-url { display: none; }
-body.presenting .slide .concepts { font-size: 25px; }
-body.presenting .slide .concepts td, body.presenting .slide .concepts th { padding: 9px 14px; }
-body.presenting .slide .concepts td:nth-child(2) { color: var(--text-2); }
-body.presenting .slide .chart .band { font-size: 18px; }
-body.presenting .slide .chart text { font-size: 17px; }
-body.presenting .slide .chart .ttl { font-size: 19px; }
-body.presenting .slide .chart .lab { font-size: 19px; }
-body.presenting .slide .chart .val { font-size: 18px; }
-body.presenting .slide .dg .s { font-size: 16px; }
-body.presenting .slide .matrix th { font-size: 20px; padding: 14px 24px; }
-body.presenting .slide .matrix td.cell { font-size: 96px; padding: 28px 48px; }
+/* present and print (postdeck): the stage is 1600x900 (data-postdeck-size), as before.
+   [data-pd-mode] is set on <html> while presenting, printing, and in the speaker window,
+   so the printed slides use the same sizes as the projected ones. */
+.prose[data-postdeck] { --pd-bg: var(--bg); --pd-fg: var(--text); --pd-stage: var(--stage); --pd-accent: var(--accent); --pd-font: var(--sans); --pd-font-size: 28px; --pd-pad: 56px 96px 0; }
+[data-pd-mode] section.slide { border: 0; line-height: 1.45; }
+[data-pd-mode] .slide h2 { font-size: 58px; line-height: 1.08; letter-spacing: -.03em; margin: 0 0 30px; max-width: 24ch; }
+[data-pd-mode] .slide .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; padding-bottom: 20px; gap: 24px; }
+[data-pd-mode] .slide .body > * { flex-shrink: 0; }
+[data-pd-mode] .slide .body.grid-2, [data-pd-mode] .slide .body.grid-75, [data-pd-mode] .slide .body.grid-57 { display: grid; align-content: safe center; }
+[data-pd-mode] .slide .dg, [data-pd-mode] .slide .chart { max-height: var(--h, 560px); }
+[data-pd-mode] .slide h2 { max-width: 40ch; }
+[data-pd-mode] .slide .wide { margin-left: 0; margin-right: 0; }
+[data-pd-mode] .slide .points li { padding-left: 34px; }
+[data-pd-mode] .slide .points li::before { width: 10px; height: 10px; top: .62em; }
+[data-pd-mode] .slide .points li + li { margin-top: 16px; }
+[data-pd-mode] .slide .grid-2 { grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+[data-pd-mode] .slide .grid-75 { grid-template-columns: 7fr 5fr; gap: 56px; align-items: center; }
+[data-pd-mode] .slide .grid-57 { grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
+[data-pd-mode] .slide .fig-scroll > svg { min-width: 0; }
+[data-pd-mode] .slide figure { margin: 0; }
+[data-pd-mode] .slide figcaption { font-size: 22px; }
+[data-pd-mode] .slide table { font-size: 24px; }
+[data-pd-mode] .slide th { font-size: 20px; }
+[data-pd-mode] .slide .stats { gap: 24px 56px; }
+[data-pd-mode] .slide .stat b { font-size: 56px; }
+[data-pd-mode] .slide .stat span { font-size: 22px; margin-top: 6px; }
+[data-pd-mode] .slide .stat { padding-top: 14px; border-top-width: 3px; }
+[data-pd-mode] .slide .callout { font-size: 22px; padding: 14px 20px; }
+[data-pd-mode] .slide .legend { font-size: 22px; }
+[data-pd-mode] .slide .rung { font-size: 21px; grid-template-columns: 90px 1fr auto; }
+[data-pd-mode] .slide .rung .bar { height: 22px; }
+[data-pd-mode] .slide .rung small { font-size: 18px; }
+[data-pd-mode] .slide .small { font-size: 22px; }
+[data-pd-mode] .slide .matrix td.cell { font-size: 40px; }
+[data-pd-mode] .title-slide .wordmark { font-size: 150px; line-height: 1; letter-spacing: -.035em; margin: 30px 0 20px; }
+[data-pd-mode] .title-slide .sub { font-size: 34px; }
+[data-pd-mode] .title-slide .names { font-size: 26px; gap: 10px 48px; margin-top: 30px; }
+[data-pd-mode] .title-slide .names small { font-size: 21px; }
+[data-pd-mode] .trace { height: 170px; }
+[data-pd-mode] .trace-cap { font-size: 20px; }
+[data-pd-mode] .demo-fallback h3 { font-size: 40px; }
+[data-pd-mode] .demo-fallback p, [data-pd-mode] .demo-fallback ol { font-size: 23px; }
+[data-pd-mode] .demo-fallback .state { font-size: 20px; }
+[data-pd-mode] .demo-url { font-size: 18px; }
+[data-pd-mode] .btn { font-size: 19px; padding: 12px 18px; }
+[data-pd-mode] .replay { --hud-font: 16.5px; }
+[data-pd-mode] .replay-grid { grid-template-columns: 1fr 470px; gap: 28px; }
+[data-pd-mode] .replay-ctl .t { font-size: 20px; }
+[data-pd-mode] .replay-ctl select { font-size: 18px; }
+[data-pd-mode] .play { width: 52px; height: 52px; }
+[data-pd-mode] .hud-cap, [data-pd-mode] .verdict { font-size: 19px; }
+[data-pd-mode] .side-ladder div { font-size: 18px; grid-template-columns: 80px 1fr; }
+[data-pd-mode] .side-ladder div i { height: 34px; font-size: 16px; }
+[data-pd-mode] .slide .ladder.big { gap: 22px; }
+[data-pd-mode] .slide .ladder.big .rung { font-size: 30px; grid-template-columns: 110px 1fr auto; }
+[data-pd-mode] .slide .ladder.big .rung .bar { height: 44px; border-radius: 6px; }
+[data-pd-mode] .slide .ladder.big .rung small { font-size: 26px; color: var(--text-2); }
+[data-pd-mode] .title-top { grid-template-columns: minmax(0, 1fr) 250px; gap: 48px; }
+[data-pd-mode] .title-top .qr { width: 230px; }
+[data-pd-mode] .title-top .join-url { font-size: 18px; }
+[data-pd-mode] .demo-url { display: none; }
+[data-pd-mode] .slide .concepts { font-size: 25px; }
+[data-pd-mode] .slide .concepts td, [data-pd-mode] .slide .concepts th { padding: 9px 14px; }
+[data-pd-mode] .slide .concepts td:nth-child(2) { color: var(--text-2); }
+[data-pd-mode] .slide .chart .band { font-size: 18px; }
+[data-pd-mode] .slide .chart text { font-size: 17px; }
+[data-pd-mode] .slide .chart .ttl { font-size: 19px; }
+[data-pd-mode] .slide .chart .lab { font-size: 19px; }
+[data-pd-mode] .slide .chart .val { font-size: 18px; }
+[data-pd-mode] .slide .dg .s { font-size: 16px; }
+[data-pd-mode] .slide .matrix th { font-size: 20px; padding: 14px 24px; }
+[data-pd-mode] .slide .matrix td.cell { font-size: 96px; padding: 28px 48px; }
 .closing { margin: 0; font-weight: 500; }
-.s-foot { margin-top: auto; height: 84px; display: none; align-items: center; gap: 28px; border-top: 1px solid var(--line); font-size: 18px; font-weight: 500; color: var(--text-2); }
-body.presenting .s-foot { display: flex; }
+.s-foot { margin-top: auto; height: 84px; display: flex; align-items: center; gap: 28px; border-top: 1px solid var(--line); font-size: 18px; font-weight: 500; color: var(--text-2); }
 .s-foot .brandmark { font-family: var(--sans); font-weight: 700; color: var(--text-2); letter-spacing: -.01em; }
 .s-foot .ticks { flex: 1; display: flex; gap: 22px; align-items: flex-end; }
 .s-foot .grp { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -357,20 +351,7 @@ body.presenting .s-foot { display: flex; }
 .s-foot .tk i { flex: 1; height: 4px; border-radius: 2px; background: var(--line-2); }
 .s-foot .tk i.on { background: var(--accent); height: 12px; }
 .s-foot .count { font-variant-numeric: tabular-nums; }
-body.presenting.hide-steps [data-step].hidden-step, body.presenting [data-step].hidden-step { visibility: hidden; }
 
-.slide-ui { display: none; }
-body.presenting .slide-ui { display: block; }
-.slide-toolbar { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 6px; z-index: 20; }
-.slide-toolbar button { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--raised); color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
-.slide-toolbar button:hover { color: var(--accent); border-color: var(--accent); }
-.slide-toolbar svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-body.slides-idle .slide-toolbar, body.slides-idle .slide-help { opacity: 0; pointer-events: none; }
-body.slides-idle.presenting { cursor: none; }
-.slide-help { position: fixed; left: max(14px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); font-size: 14px; color: var(--text-2); z-index: 20; }
-@media (prefers-reduced-motion: no-preference) { .slide-toolbar, .slide-help { transition: opacity .3s; } .side-ladder div i { transition: background .15s; } }
-.slide-notes { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(1000px, 92vw); max-height: 42vh; overflow: auto; background: var(--raised); color: var(--text); border: 1px solid var(--line-2); border-radius: 12px; padding: 16px 22px; font-size: 17px; line-height: 1.5; z-index: 30; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
-.slide-notes ul { margin: 0; padding-left: 20px; }
 
 .lecture { margin: -8px 0 16px; font-size: 15px; line-height: 1.4; font-weight: 500; color: var(--accent); }
 .trade td, .trade th { padding: 10px 12px; }
@@ -387,30 +368,35 @@ body.slides-idle.presenting { cursor: none; }
 .chart .thr-lab { fill: var(--fault); font-size: 14px; }
 .demo-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 @media (min-width: 700px) { .demo-grid { grid-template-columns: minmax(0, 1fr) 220px; align-items: start; } }
-body.presenting .slide .lecture { margin: -14px 0 26px; font-size: 27px; }
-body.presenting .slide p { margin: 0; }
-body.presenting .slide .trade { font-size: 25px; }
-body.presenting .slide .trade td, body.presenting .slide .trade th { padding: 18px 16px; }
-body.presenting .slide .bignum { font-size: 150px; margin-bottom: 18px; }
-body.presenting .slide .formula { font-size: 32px; }
-body.presenting .slide .axis-note { font-size: 20px; }
-body.presenting .slide .chart .thr-lab { font-size: 18px; }
-body.presenting .slide .dg.arch text { font-size: 19px; }
-body.presenting .slide .chart.tight text { font-size: 22px; }
-body.presenting .slide .chart.tight .ttl { font-size: 23px; }
-body.presenting .slide .dg.arch .t { font-size: 22px; }
-body.presenting .slide .dg.arch .s { font-size: 18px; }
-body.presenting .demo-slide h2 { font-size: 44px; margin-bottom: 18px; }
-body.presenting .slide .body.demo-grid { display: grid; grid-template-columns: 864px minmax(0, 1fr); gap: 48px; align-content: safe center; align-items: center; }
-body.presenting .demo-frame { width: 864px; height: 648px; aspect-ratio: auto; }
-body.presenting .demo-side .qr { width: 300px; border-radius: 14px; }
-body.presenting .demo-side .join-url { font-size: 24px; margin-top: 10px; }
-body.presenting .demo-side .join-note { font-size: 22px; }
-body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex-start; }
+[data-pd-mode] .slide .lecture { margin: -14px 0 26px; font-size: 27px; }
+[data-pd-mode] .slide p { margin: 0; }
+[data-pd-mode] .slide .trade { font-size: 25px; }
+[data-pd-mode] .slide .trade td, [data-pd-mode] .slide .trade th { padding: 18px 16px; }
+[data-pd-mode] .slide .bignum { font-size: 150px; margin-bottom: 18px; }
+[data-pd-mode] .slide .formula { font-size: 32px; }
+[data-pd-mode] .slide .axis-note { font-size: 20px; }
+[data-pd-mode] .slide .chart .thr-lab { font-size: 18px; }
+[data-pd-mode] .slide .dg.arch text { font-size: 19px; }
+[data-pd-mode] .slide .chart.tight text { font-size: 22px; }
+[data-pd-mode] .slide .chart.tight .ttl { font-size: 23px; }
+[data-pd-mode] .slide .dg.arch .t { font-size: 22px; }
+[data-pd-mode] .slide .dg.arch .s { font-size: 18px; }
+[data-pd-mode] .demo-slide h2 { font-size: 44px; margin-bottom: 18px; }
+[data-pd-mode] .slide .body.demo-grid { display: grid; grid-template-columns: 864px minmax(0, 1fr); gap: 48px; align-content: safe center; align-items: center; }
+[data-pd-mode] .demo-frame { width: 864px; height: 648px; aspect-ratio: auto; }
+[data-pd-mode] .demo-side .qr { width: 300px; border-radius: 14px; }
+[data-pd-mode] .demo-side .join-url { font-size: 24px; margin-top: 10px; }
+[data-pd-mode] .demo-side .join-note { font-size: 22px; }
+[data-pd-mode] .demo-side .demo-bar { flex-direction: column; align-items: flex-start; }
 
+/* Printing the page as a post (Ctrl+P): no site chrome or controls.
+   "Print / Save PDF" (or P while presenting, or ?print) prints the slides instead:
+   postdeck sets [data-pd-mode=print], one 1600x900 slide per page, notes hidden. */
 @media print {
-  .site-header, .site-footer, .present-bar, .hint, .slide-ui, .replay-ctl { display: none !important; }
-  section.slide { break-inside: avoid; }
+  html:not([data-pd-mode]) :is(.site-header, .site-footer, .skip, .present-bar, .hint, .replay-ctl, .demo-bar) { display: none !important; }
+  html:not([data-pd-mode]) section.slide { break-inside: avoid; }
+  [data-pd-mode="print"] .demo-bar { display: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
 </head>
@@ -429,25 +415,27 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
 </header>
 <div class="wrap">
 <main id="main">
-<article class="prose">
+<article class="prose" data-postdeck data-postdeck-size="1600x900">
+<header class="post-head" data-only="post">
 <p class="meta"><a href="/projects/rtpscope/">rtpscope</a> / <a href="/rtpscope/">project brief</a> / final presentation, Mon 7 Dec 2026</p>
 <h1 class="page-title">rtpscope, the final talk</h1>
 <p class="lede">CS 4372 Multimedia Systems at Texas State, Fall 2026, Group 5. Read it as a post, or press Present to run the same sections as slides.</p>
-<div class="present-bar">
-  <button type="button" class="btn primary" id="present-btn" aria-pressed="false">&#9654; Present</button>
+<div class="present-bar" data-postdeck-button>
+  <button type="button" class="btn" id="print-btn">Print / Save PDF</button>
   <button type="button" class="btn" id="notes-btn" aria-pressed="false">Speaker notes</button>
   <button type="button" class="btn" id="theme-btn">Light / dark</button>
 </div>
-<p class="hint"><span class="hint-keys"><kbd>Shift</kbd>+<kbd>F</kbd> present, arrow keys move, <kbd>N</kbd> notes, <kbd>S</kbd> speaker window, <kbd>F</kbd> full screen, <kbd>T</kbd> theme, <kbd>Esc</kbd> leave.</span> Every number on the slides is traced to a file in the <a href="#sources">sources</a> table at the end.</p>
+<p class="hint"><span class="hint-keys"><kbd>Shift</kbd>+<kbd>F</kbd> present, arrow keys move, <kbd>N</kbd> notes, <kbd>S</kbd> speaker window, <kbd>F</kbd> full screen, <kbd>G</kbd> all slides, <kbd>P</kbd> print, <kbd>T</kbd> theme, <kbd>Esc</kbd> leave.</span> Print / Save PDF prints one slide per landscape page. Every number on the slides is traced to a file in the <a href="#sources">sources</a> table at the end.</p>
+</header>
 
 <section class="slide title-slide" data-who="Chris">
 <div class="body">
   <div class="title-top">
     <div>
-      <p class="wordmark">rtpscope</p>
+      <h2 class="wordmark">rtpscope</h2>
       <p class="sub">When the network gets worse, a video call has to give something up. We built a call that chooses what to give up, and a testbed that measures the cost.</p>
     </div>
-    <div class="join slide-only qr-block">
+    <div class="join qr-block" data-only="slides">
       <div class="qr" role="img" aria-label="QR code for call.chrisdeso.com, room talk"><svg viewBox="0 0 37 37" aria-hidden="true" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#000" d="M4 4.5h7m2 0h1m1 0h5m1 0h4m1 0h7m-29 1h1m5 0h1m3 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m2 0h4m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h5m4 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m3 0h4m1 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h2m2 0h6m1 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h1m4 0h5m-20 1h1m2 0h1m1 0h2m1 0h1m1 0h1m5 0h1m3 0h2m1 0h1m-23 1h2m1 0h1m3 0h3m5 0h1m3 0h4m1 0h1m2 0h1m-29 1h2m4 0h1m1 0h2m1 0h2m4 0h1m1 0h1m1 0h2m1 0h4m-26 1h1m1 0h2m2 0h1m1 0h1m3 0h3m1 0h2m1 0h4m1 0h2m-28 1h1m3 0h1m1 0h2m3 0h1m5 0h1m2 0h3m2 0h1m1 0h2m-29 1h1m1 0h1m1 0h2m1 0h1m1 0h2m8 0h3m-22 1h1m1 0h2m1 0h8m4 0h1m4 0h7m-28 1h1m1 0h1m6 0h1m2 0h8m1 0h1m1 0h2m1 0h1m-23 1h17m5 0h1m-26 1h2m1 0h1m1 0h1m1 0h1m7 0h1m3 0h3m1 0h1m2 0h1m-29 1h1m3 0h1m1 0h1m2 0h5m3 0h1m5 0h2m2 0h2m-27 1h2m3 0h1m1 0h1m2 0h2m1 0h1m1 0h3m1 0h3m3 0h2m-29 1h1m2 0h1m1 0h2m2 0h1m1 0h1m2 0h3m1 0h1m1 0h5m1 0h1m-19 1h1m1 0h4m2 0h1m1 0h1m1 0h1m3 0h1m1 0h3m-29 1h7m2 0h1m2 0h3m1 0h2m2 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h3m2 0h1m2 0h1m1 0h1m1 0h1m3 0h3m-27 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h4m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h4m1 0h2m2 0h3m2 0h6m-28 1h1m1 0h3m1 0h1m2 0h5m4 0h1m1 0h2m2 0h3m1 0h1m-29 1h1m5 0h1m3 0h1m3 0h1m1 0h2m1 0h3m2 0h1m2 0h1m-28 1h7m1 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1"/></svg></div>
       <p class="join-url"><span>call.chrisdeso.com,</span> <span>room talk</span></p>
       <p class="join-note">Join now for the demo. Mic and camera start off.</p>
@@ -462,14 +450,14 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
   </figure>
   <p class="names"><span class="person">Chris de Sousa<small>call, adaptation</small></span><span class="person">Harrison Crabb<small>testbed, fault table</small></span><span class="person">Caleb Webster<small>receiver, buffer, sync</small></span></p>
 </div>
-<p class="post-only">Project 5 of the course asks for a real-time audio and video conference with QoS: capture, buffering, sync and network statistics, with injected bandwidth limits, delay, jitter and loss, and measured latency, A/V sync, frame rate and quality. Each section below is one slide. The sources list at the end gives the file behind every number.</p>
-<div class="notes"><ul>
+<p data-only="post">Project 5 of the course asks for a real-time audio and video conference with QoS: capture, buffering, sync and network statistics, with injected bandwidth limits, delay, jitter and loss, and measured latency, A/V sync, frame rate and quality. Each section below is one slide. The sources list at the end gives the file behind every number.</p>
+<aside class="notes"><ul>
 <li>About 20 seconds.</li>
 <li>We are Group 5. Project 5 asked for a real-time audio and video call with QoS, and for measurements of what a bad network does to it.</li>
 <li>The line is the send bitrate from one of our recorded runs. The shaded part is a 500 kbit/s cap. You will see this run again in the replay.</li>
 <li>Scan the code now if you want to be in the live demo. Mic and camera start off. A room holds up to 10 people.</li>
 <li>Order: I cover the problem, our choice, the protocols and the demo. Harrison has the testbed and results, Caleb the receiver, buffer and lip sync. Caleb closes with what we found.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Chris">
@@ -507,13 +495,13 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
   <figcaption>When the link carries less than 1.2 Mb/s, the encoder quantizes harder and our ladder lowers the resolution.</figcaption>
   </figure>
 </div>
-<p class="post-only">RGB at 8 bits per color: 1280 x 720 x 24 bits x 30 fps = 663.6 Mb/s. YCbCr 4:2:0 keeps full-resolution luma and quarter-resolution chroma, 12 bits per pixel on average: 331.8 Mb/s. Our top level caps VP8 at 1.2 Mb/s, about 276:1 from 4:2:0.</p>
-<div class="notes"><ul>
+<p data-only="post">RGB at 8 bits per color: 1280 x 720 x 24 bits x 30 fps = 663.6 Mb/s. YCbCr 4:2:0 keeps full-resolution luma and quarter-resolution chroma, 12 bits per pixel on average: 331.8 Mb/s. Our top level caps VP8 at 1.2 Mb/s, about 276:1 from 4:2:0.</p>
+<aside class="notes"><ul>
 <li>About 40 seconds.</li>
 <li>Raw 720p at 30 fps in RGB is 664 Mb/s. Chroma subsampling to 4:2:0, from Classes 5 and 8, halves that to 332. The tiny green bar is our top level, 1.2 Mb/s: the encoder compresses about 276 to 1.</li>
 <li>VP8 does what we covered for JPEG and MPEG: convert to YCbCr 4:2:0, split into blocks, transform with an integer DCT, quantize, and predict inter frames from earlier frames with motion vectors.</li>
 <li>Because inter frames depend on earlier frames, one lost packet can leave the decoder waiting for a key frame. The receiver asks for one with a PLI over RTCP. The viewer sees that wait as a freeze.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Chris">
@@ -531,12 +519,12 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
   </div>
   <p>Our bet: give up pixels first and early, so frames keep moving and delay stays low.</p>
 </div>
-<div class="notes"><ul>
+<aside class="notes"><ul>
 <li>About 40 seconds.</li>
 <li>When bandwidth drops, the encoder can quantize harder and shrink the picture, which costs pixels. It can send fewer frames, or freeze when an inter frame loses its reference. Or the receiver can wait longer for late packets, which costs delay.</li>
 <li>A streaming player can buffer seconds ahead. A call cannot, so it mostly trades pixels against frames.</li>
 <li>This is also the map of the talk. I show how we give up pixels, Harrison measures frames under faults, Caleb measures delay and sync.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Chris">
@@ -554,15 +542,15 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
   </table>
   </div>
 </div>
-<p class="post-only">WebRTC also encrypts the media (SRTP, with keys from DTLS) and finds a path between browsers (ICE, with a TURN relay as a fallback).</p>
-<div class="notes"><ul>
+<p data-only="post">WebRTC also encrypts the media (SRTP, with keys from DTLS) and finds a path between browsers (ICE, with a TURN relay as a fallback).</p>
+<aside class="notes"><ul>
 <li>About 30 seconds.</li>
 <li>WebRTC is what the browser gives us: capture, the codecs, sending and a bandwidth estimate. We build on top of it.</li>
 <li>RTP is the protocol the 11/11 lecture lists for Internet telephony. The sequence number shows loss, the timestamp says when to play.</li>
 <li>UDP because a call cannot wait. If TCP loses one packet, every packet behind it waits for the resend. TCP vs UDP is also from the 11/11 lecture.</li>
 <li>TCP only for setup and stats, where every message must arrive and a few milliseconds do not matter.</li>
 <li>If asked: media is encrypted (SRTP, keys from DTLS) and ICE finds the path, falling back to TURN. Not in the course, so not on the slide.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Chris">
@@ -599,13 +587,13 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
   </svg>
   </figure>
 </div>
-<p class="post-only">The server is a small aiohttp app. It relays the setup messages (SDP and ICE) between browsers in a room over a WebSocket and writes each browser's once-a-second stats row to a CSV. A TURN relay (coturn) forwards media only when two browsers cannot reach each other directly.</p>
-<div class="notes"><ul>
+<p data-only="post">The server is a small aiohttp app. It relays the setup messages (SDP and ICE) between browsers in a room over a WebSocket and writes each browser's once-a-second stats row to a CSV. A TURN relay (coturn) forwards media only when two browsers cannot reach each other directly.</p>
+<aside class="notes"><ul>
 <li>About 30 seconds.</li>
 <li>Video (VP8) and audio (Opus) travel in RTP over UDP. Keys come from a DTLS handshake on the same port, then packets are encrypted with SRTP.</li>
 <li>RTCP runs alongside: receiver reports carry loss, jitter and round-trip time; transport-wide feedback drives Chrome's congestion controller (GCC), which gives us the bandwidth estimate we adapt on.</li>
 <li>The server only relays SDP and ICE candidates and hands out TURN logins (HMAC-SHA1, expire after 12 h). It never touches media.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Chris">
@@ -625,15 +613,15 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
     </ul>
   </div>
 </div>
-<p class="post-only"><code>decide()</code> in <code>adapt.js</code> is a pure function of the bandwidth estimate, RTT and loss, so its tests run on made-up traces without a browser. <code>setParameters()</code> changes <code>maxBitrate</code> and <code>scaleResolutionDownBy</code> on the running encoder, with no new SDP. We compare four strategies: S0 holds 720p (<code>degradationPreference = "maintain-resolution"</code>), S1 leaves everything to Chrome, S2 is the ladder and S3 adds a rule for RTT more than 60 ms above its minimum.</p>
-<div class="notes"><ul>
+<p data-only="post"><code>decide()</code> in <code>adapt.js</code> is a pure function of the bandwidth estimate, RTT and loss, so its tests run on made-up traces without a browser. <code>setParameters()</code> changes <code>maxBitrate</code> and <code>scaleResolutionDownBy</code> on the running encoder, with no new SDP. We compare four strategies: S0 holds 720p (<code>degradationPreference = "maintain-resolution"</code>), S1 leaves everything to Chrome, S2 is the ladder and S3 adds a rule for RTT more than 60 ms above its minimum.</p>
+<aside class="notes"><ul>
 <li>About 50 seconds.</li>
 <li>DASH from the 11/11 lecture: the client estimates bandwidth and asks for the highest rate it can sustain, chunk by chunk. A call has no chunks, so the sender does the same thing once a second on the live encoder.</li>
 <li>Each level is a resolution and a bitrate cap: 720p at 1.2 Mb/s, 480p at 0.6, 360p at 0.3. The caps keep bits per pixel between 0.043 and 0.049 at 30 fps, so quantization stays about the same as resolution falls.</li>
 <li>Down is fast because staying too high costs freezes and seconds of queueing. Up is slow and backs off, so a link that sits between two levels does not flap.</li>
 <li>setParameters changes the encoder in place. There is no offer/answer, so the video does not glitch.</li>
 <li>We compare S0 fixed 720p, S1 Chrome alone, S2 the ladder, S3 the ladder plus an RTT rule.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide demo-slide" data-who="Chris">
@@ -662,7 +650,7 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
     </div>
   </div>
 </div>
-<div class="notes"><ul>
+<aside class="notes"><ul>
 <li>Hard stop at 2:00. If nothing loads within 20 seconds, go to the next slide. The replay works offline.</li>
 <li>Say: scan the code to join. Up to 10 people fit in the room. Your mic and camera start off; press Mic or Cam to turn them on.</li>
 <li>The frame shows the whole app at 1280 x 960, scaled to fit: the join page first, then the call. It joins with camera and mic on (cam=on, mic=on) and S2. Switch the laptop to the test pattern and turn Stats on. Watch the laptop's tile on a phone.</li>
@@ -671,13 +659,13 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
 <li>Always finish with throttle.sh off.</li>
 <li>The call is a mesh, so each phone that joins adds one more upload from the laptop. If the laptop's tile drops before the cap goes on, that is why.</li>
 <li>Backup if the deployed app is down: on the laptop run deploy/demo.sh with its IP (coturn and the server on port 8087), open this page with ?demo=https://localhost:8087, accept the certificate once in a new tab, then press Retry. The QR code hides itself then, because it points to the deployed app.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Chris">
 <h2>What the ladder did when we capped the link at 500 kbit/s</h2>
 <div class="body">
-  <div class="replay" data-noadvance>
+  <div class="replay" data-noadvance data-play>
     <div class="replay-grid">
       <div>
         <svg class="chart replay-chart" viewBox="0 0 1000 490" role="img" aria-label="Replay chart of one recorded run with our ladder: bandwidth estimate and send bitrate, the level chosen by decide(), and received frame rate, with the frame rate of a fixed-720p run for comparison. Time axis: seconds into the run, 0 to 125; the cap is on from about 45 to 75 s."></svg>
@@ -698,15 +686,15 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
     <div class="legend"><span><i></i>Chrome's estimate</span><span><i class="ink"></i>bitrate sent</span><span><i class="dash"></i>level's bitrate cap</span><span><i class="ghost"></i>fixed 720p, frames per second</span><span><i class="fault"></i>500 kbit/s cap on</span></div>
   </div>
 </div>
-<p class="post-only">This player runs the real <code>decide()</code>, copied unchanged from <code>adapt.js</code>, on the bandwidth estimate, RTT and loss that browser A logged each second in run <code>final-bw-1/S2</code>. Its level and reason match the logged ones on every tick. The other values (send rate, received fps, latency, PSNR-lite) are the recorded ones. The bottom panel adds received fps from the fixed-720p run (S0) of the same batch. Press <kbd>A</kbd> in present mode to play or pause.</p>
-<div class="notes"><ul>
+<p data-only="post">This player runs the real <code>decide()</code>, copied unchanged from <code>adapt.js</code>, on the bandwidth estimate, RTT and loss that browser A logged each second in run <code>final-bw-1/S2</code>. Its level and reason match the logged ones on every tick. The other values (send rate, received fps, latency, PSNR-lite) are the recorded ones. The bottom panel adds received fps from the fixed-720p run (S0) of the same batch. Press <kbd>A</kbd> in present mode to play or pause.</p>
+<aside class="notes"><ul>
 <li>About 50 seconds.</li>
 <li>This is the real decide() from adapt.js, running in this page on the logged stats. It reproduces the logged level and reason on all 126 ticks.</li>
 <li>At 45.5 seconds the cap goes on. The estimate falls from 2211 to 253 kbit/s, and decide() steps to 480p at 47.8 seconds and to 360p at 48.5, about 2 seconds after the fault.</li>
 <li>Below our bottom level Chrome still scaled the picture down to 180p on its own. S2 does not set a degradation preference, so Chrome's own adaptation keeps running; we did not check which internal rule picks 180p.</li>
 <li>At 85 seconds the first climb to 480p fails a second later, so the wait doubles to 10 ticks. The next climbs hold: 480p at 96 seconds, 720p at 108.</li>
 <li>The grey line is the fixed-720p run from the same batch. It drops to 3 to 5 fps early in the cap and stays below 30 fps until the cap ends.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Harrison">
@@ -731,15 +719,15 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
   </svg>
   </figure>
 </div>
-<p class="post-only">The testbed's logger does not touch the call app. A script injected before the page's own scripts records every peer connection, and each second the runner pulls <code>getStats()</code> from both browsers into one CSV. Loopback carries both directions, so a 500 kbit/s cap is shared by A to B and B to A.</p>
-<div class="notes"><ul>
+<p data-only="post">The testbed's logger does not touch the call app. A script injected before the page's own scripts records every peer connection, and each second the runner pulls <code>getStats()</code> from both browsers into one CSV. Loopback carries both directions, so a 500 kbit/s cap is shared by A to B and B to A.</p>
+<aside class="notes"><ul>
 <li>About 1 minute.</li>
 <li>One command runs a whole test on one laptop, with no sudo. unshare -rn gives us a private network namespace where we may run tc on its own loopback.</li>
 <li>tc with tbf caps the rate. netem adds delay, jitter and loss. Only UDP goes through it, so media is shaped and the setup messages are not.</li>
 <li>Two headless Chromium tabs join the same room. A hook records getStats() from both into one CSV, one row per second.</li>
 <li>Each run is 125 seconds: 45 clean, 30 with the fault, 50 clean.</li>
 <li>Bandwidth cap: all four strategies, 3 runs each. Delay, jitter and loss: S2 and S3, one run each.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Harrison">
@@ -842,15 +830,15 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
   </figure>
   <p data-step="1">Our ladder stepped down <b>2.0 s</b> after the cap; Chrome alone took 8.5 s. The cost is 10 dB of PSNR-lite.</p>
 </div>
-<p class="post-only">Fixed 720p keeps the highest PSNR-lite but drops to about half the frame rate and queues frames for seconds. Part of the PSNR gap was there before the fault: the S2 runs sat at 540p (36.0 dB) while S0 was pinned at 720p (38.5 dB), because the pre-fault median includes Chrome's start-up ramp. Full table: <code>results/bw-n3.md</code>.</p>
-<div class="notes"><ul>
+<p data-only="post">Fixed 720p keeps the highest PSNR-lite but drops to about half the frame rate and queues frames for seconds. Part of the PSNR gap was there before the fault: the S2 runs sat at 540p (36.0 dB) while S0 was pinned at 720p (38.5 dB), because the pre-fault median includes Chrome's start-up ramp. Full table: <code>results/bw-n3.md</code>.</p>
+<aside class="notes"><ul>
 <li>About 1 minute 15 seconds.</li>
 <li>Read the chart by rows. Fixed 720p (S0): 14.6 fps, 16 freezes, p95 latency 3.5 seconds. Frames queue behind the cap.</li>
 <li>Our ladder (S2): 27.3 fps, 6 freezes, p95 latency 0.49 seconds. Ranges if asked: S2 fps 26.9 to 28.7, S0 freezes 16 to 23.</li>
 <li>The last column is the price: PSNR on the test pattern is 28.3 dB for our ladder and 38.5 dB for fixed 720p. In course terms we gave up spatial quality to keep the frame rate.</li>
 <li>Part of that gap was there before the fault. S2 sat at 540p (36.0 dB) during Chrome's start-up ramp while S0 was pinned at 720p (38.5 dB).</li>
 <li>Latency here is Chrome's estimate: half the RTT plus jitter-buffer delay. Caleb measures delay directly.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Harrison">
@@ -913,8 +901,8 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
     <p>quality drops in the delay test were blamed on the real cause. All 3 were labelled bandwidth, because the estimate fell first.</p>
   </div>
 </div>
-<p class="post-only">Chrome's congestion control (Google Congestion Control) is delay-based: it watches how one-way delay changes between packet groups and lowers its estimate when queues seem to build. A sudden 150 ms of added delay looks like that, so the estimate drops from 2247 to 373 kbit/s even with spare capacity. The rules in <code>testbed/analyze.py</code> check loss, then bandwidth, then delay, so a falling estimate wins and all three drops in this scenario (720p to 180p, 270p and 360p) were labelled bandwidth. With one run each, S3 matched S2 under the delay ramp (27.3 fps and 11 freezes for S2, 26.3 and 6 for S3, both stepping down 0.6 s after the ramp began). Both held 29.6 fps with no freezes under 30 ms jitter, and 30 fps with no freezes under 8 % loss.</p>
-<div class="notes"><ul>
+<p data-only="post">Chrome's congestion control (Google Congestion Control) is delay-based: it watches how one-way delay changes between packet groups and lowers its estimate when queues seem to build. A sudden 150 ms of added delay looks like that, so the estimate drops from 2247 to 373 kbit/s even with spare capacity. The rules in <code>testbed/analyze.py</code> check loss, then bandwidth, then delay, so a falling estimate wins and all three drops in this scenario (720p to 180p, 270p and 360p) were labelled bandwidth. With one run each, S3 matched S2 under the delay ramp (27.3 fps and 11 freezes for S2, 26.3 and 6 for S3, both stepping down 0.6 s after the ramp began). Both held 29.6 fps with no freezes under 30 ms jitter, and 30 fps with no freezes under 8 % loss.</p>
+<aside class="notes"><ul>
 <li>About 1 minute 15 seconds.</li>
 <li>Testbed scenario: clean, then 150 ms delay with 10 ms jitter at 15 seconds, then 60 ms with 40 ms jitter at 35, clean again at 55. No rate limit at all.</li>
 <li>Chrome's congestion control watches how one-way delay changes between packet groups. A sudden jump in delay looks like a queue building, so the estimate drops within a second, from 2247 to 373 kbit/s.</li>
@@ -922,7 +910,7 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
 <li>Our fault table checks causes in order: loss, bandwidth, delay. A network cause outranks the side effect it produces. The estimate fell, so bandwidth won: 0 of 3 drops got the right label. The rules did what they say; the input fooled them.</li>
 <li>Fix: when the estimate falls while RTT rises and no rate limit is set, call it delay. One scenario, three drops, so treat it as an observation.</li>
 <li>Same reason our S3 delay rule added little: the bandwidth rule fired first. Under 30 ms jitter and 8 % loss both strategies held about 30 fps with no freezes; NACK and PLI are the likely reason for loss, but we did not count them.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Caleb">
@@ -947,15 +935,15 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
   </figure>
   <p class="formula" data-step="1">play delay = 95th percentile of the arrival spread over the last 10 s + 10 ms</p>
 </div>
-<p class="post-only">aiortc has a class called JitterBuffer, but it only reorders packets into frames and hands each frame on the moment it is complete, which plays the network's jitter straight to the screen. Caleb's buffer decides when each decoded frame plays. Transit time includes the unknown clock difference between the machines, but that is the same for every frame, so only its spread matters. The target stays between 20 ms and 1 s. More delay is taken at once; delay is given back at 1 % per second so audio can absorb it by skipping samples and playback never jumps.</p>
-<div class="notes"><ul>
+<p data-only="post">aiortc has a class called JitterBuffer, but it only reorders packets into frames and hands each frame on the moment it is complete, which plays the network's jitter straight to the screen. Caleb's buffer decides when each decoded frame plays. Transit time includes the unknown clock difference between the machines, but that is the same for every frame, so only its spread matters. The target stays between 20 ms and 1 s. More delay is taken at once; delay is given back at 1 % per second so audio can absorb it by skipping samples and playback never jumps.</p>
+<aside class="notes"><ul>
 <li>About 1 minute.</li>
 <li>Browsers do not let us replace their jitter buffer, so this is a receive-only Python client, built on aiortc, that joins the same room with the same signaling.</li>
 <li>The 11/11 lecture drew this picture: network delay varies, so the client buffers and plays out after a delay to keep playout continuous. Caleb built that buffer.</li>
 <li>The rule: transit is arrival time minus media time. The base is the smallest transit in the last 10 seconds. The target is the 95th percentile of transit minus base, plus 10 ms, kept between 20 ms and 1 second.</li>
 <li>The textbook adaptive playout rule (Kurose and Ross) uses the mean plus 4 times the deviation. We use a percentile of the spread instead.</li>
 <li>A late frame arrives after its play time. A higher target gives fewer late frames and more delay for everything. The next slide measures that trade.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Caleb">
@@ -995,15 +983,15 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
     <div class="stat"><b>11</b><span>late frames in 30 s of jitter</span></div>
   </div>
 </div>
-<p class="post-only">Values are medians. Under 8 % loss the same receiver measured 616 ms median and 1196 ms p95 end-to-end with a 442 ms target and 58 late frames. Under the 500 kbit/s cap the receiver barely saw a change (122 ms median), because aiortc's own bandwidth estimate (REMB) already held the sender near 240 kb/s, so the cap hardly bound. When the jitter stopped, end-to-end delay rose to about 299 ms and stayed there for the rest of the run, while the video buffer target fell to about 47 ms. Giving delay back at 1 % per second (10 ms each second) would undo that rise in under 10 s, so something held the delay up; we have not traced what. The loss run shows the same pattern: 869 ms after the fault with a 20 ms target.</p>
-<div class="notes"><ul>
+<p data-only="post">Values are medians. Under 8 % loss the same receiver measured 616 ms median and 1196 ms p95 end-to-end with a 442 ms target and 58 late frames. Under the 500 kbit/s cap the receiver barely saw a change (122 ms median), because aiortc's own bandwidth estimate (REMB) already held the sender near 240 kb/s, so the cap hardly bound. When the jitter stopped, end-to-end delay rose to about 299 ms and stayed there for the rest of the run, while the video buffer target fell to about 47 ms. Giving delay back at 1 % per second (10 ms each second) would undo that rise in under 10 s, so something held the delay up; we have not traced what. The loss run shows the same pattern: 869 ms after the fault with a 20 ms target.</p>
+<aside class="notes"><ul>
 <li>About 1 minute.</li>
 <li>With 40 ms delay and 30 ms jitter, the target rises from 20 to 141 ms (median), and measured end-to-end delay from 114 to 214 ms. The p95 goes from 116 to 222 ms.</li>
 <li>About 100 ms more delay bought smooth playout, with 11 late frames in the 30 seconds of jitter. About 40 ms of that is the delay netem adds; the rest is the bigger buffer.</li>
 <li>End-to-end delay comes from a barcode of the sender's clock drawn on each frame. Both ends ran on one machine, so the clocks agree.</li>
 <li>Under 8 % loss: 616 ms median, 1196 ms p95, target 442 ms, 58 late frames, 12.3 seconds of audio concealed.</li>
 <li>If asked about the jump to about 299 ms after the jitter ends: we have not traced it. At that moment the audio target jumped from about 69 to 151 ms, and both streams play at the larger delay. The 1 % per second give-back would undo the rise in under 10 seconds, so something held the delay up. The loss run shows the same pattern.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Caleb">
@@ -1045,14 +1033,14 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
   </figure>
   <p>Audio and video use separate RTP clocks, 48 kHz and 90 kHz. RTCP sender reports tie both to the sender's wall clock, and a flash and a 1 kHz beep each second measure the offset at the output.</p>
 </div>
-<p class="post-only">The browsers also report their own estimate through <code>estimatedPlayoutTimestamp</code>. In the bandwidth runs (fault phase, median of 3) that estimate put audio behind video by 74 ms for S2 and 108 ms for fixed 720p, against about 15 ms in the clean phases. Those numbers are Chrome's estimate; the chart above is measured at the output.</p>
-<div class="notes"><ul>
+<p data-only="post">The browsers also report their own estimate through <code>estimatedPlayoutTimestamp</code>. In the bandwidth runs (fault phase, median of 3) that estimate put audio behind video by 74 ms for S2 and 108 ms for fixed 720p, against about 15 ms in the clean phases. Those numbers are Chrome's estimate; the chart above is measured at the output.</p>
+<aside class="notes"><ul>
 <li>About 1 minute.</li>
 <li>Audio and video have separate RTP clocks, 48 kHz and 90 kHz, that start at random values. Each RTCP sender report pairs an RTP timestamp with the sender's wall clock, so every frame and every sample maps to sender time.</li>
 <li>Both streams play sender time t at our time t plus the larger of the two buffer delays. Until both sender reports arrive, each stream plays on its own clock.</li>
 <li>The sender flashes a square and beeps at 1 kHz for the first 100 ms of each second. The receiver times both on what it plays. The beep detector is a Goertzel filter at 1 kHz.</li>
 <li>Class 13 showed the McGurk effect: what we see changes what we hear, so sync matters. BT.1359 puts the noticeable point at 45 ms audio early or 125 ms audio late, and the acceptable limit at 90 ms early or 185 ms late. Our worst p95 during a fault is 53 ms. If that was audio early, the worst 5 % of seconds pass the 45 ms mark but stay inside 90 ms.</li>
-</ul></div>
+</ul></aside>
 </section>
 
 <section class="slide" data-who="Caleb">
@@ -1069,17 +1057,17 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
   </ul>
   <p class="closing">github.com/chrisdeso/rtpscope. Questions?</p>
 </div>
-<p class="post-only">PSNR-lite compares the colour bars at 320x180 in RGB, so it mostly tracks resolution and misses freezes; we did not compute SSIM or PSNR on luma. The fault table rests on one scenario and 3 drops. Bandwidth tests have 3 runs per strategy; delay, jitter, loss and the receiver tests have one, all on one laptop over loopback. Headless runs use Chrome's fake microphone, and latency in browser runs is Chrome's estimate.</p>
-<div class="notes"><ul>
+<p data-only="post">PSNR-lite compares the colour bars at 320x180 in RGB, so it mostly tracks resolution and misses freezes; we did not compute SSIM or PSNR on luma. The fault table rests on one scenario and 3 drops. Bandwidth tests have 3 runs per strategy; delay, jitter, loss and the receiver tests have one, all on one laptop over loopback. Headless runs use Chrome's fake microphone, and latency in browser runs is Chrome's estimate.</p>
+<aside class="notes"><ul>
 <li>About 40 seconds, then questions.</li>
 <li>Reacting in 2 seconds on Chrome's own estimate beat holding 720p: 27.3 against 14.6 fps, 6 against 16 freezes, p95 latency 0.49 against 3.5 seconds. It also beat leaving the choice to Chrome. The price was 10 dB of PSNR-lite.</li>
 <li>Chrome's estimator reads added delay as lost bandwidth. That made our RTT rule redundant and fooled the fault table.</li>
 <li>Limits: PSNR-lite compares the colour bars at 320x180 in RGB, so it mostly tracks resolution and misses freezes. The fault table has one scenario and 3 drops. Bandwidth has 3 runs per strategy, the rest one run, all on one laptop over loopback.</li>
 <li>Next: maintain-resolution with a 180p level, SSIM on luma, CPU-load faults, NACK and PLI counts, real Wi-Fi traces.</li>
-</ul></div>
+</ul></aside>
 </section>
 
-<section class="post-only appendix" id="who">
+<section class="appendix" data-only="post" id="who">
 <h2>Contributions</h2>
 <div class="table-scroll">
 <table>
@@ -1094,7 +1082,7 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
 <p class="small">From the git history of each branch and section 4 of the final report.</p>
 </section>
 
-<section class="post-only appendix" id="sources">
+<section class="appendix" data-only="post" id="sources">
 <h2>Sources</h2>
 <p>Paths are in the <a href="https://github.com/chrisdeso/rtpscope">rtpscope repo</a> unless marked. Files under <code>runs/</code> are the raw per-run CSVs on the laptop that made them; that folder is gitignored, and <code>results/</code> holds the committed summaries. The charts on this page are redrawn from these files. Runs were made at commit <code>d7b475f</code>; <code>adapt.js</code> is unchanged between that commit and the one the replay copies. The same table is in <a href="SOURCES.md">SOURCES.md</a> next to this page.</p>
 <div class="table-scroll">
@@ -1136,31 +1124,17 @@ body.presenting .demo-side .demo-bar { flex-direction: column; align-items: flex
 </footer>
 </div>
 
-<div class="slide-ui">
-  <div class="slide-toolbar" role="toolbar" aria-label="Presentation controls">
-    <button type="button" data-act="prev" aria-label="Previous slide" title="Previous"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <button type="button" data-act="next" aria-label="Next slide" title="Next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button type="button" data-act="notes" aria-label="Notes" title="Notes (N)"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 10h14M5 15h9"/></svg></button>
-    <button type="button" data-act="fs" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    <button type="button" data-act="exit" aria-label="Exit presentation" title="Exit (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  </div>
-  <div class="slide-help">Arrow keys move, N notes, S speaker window, F full screen, T theme, A replay, Esc exit</div>
-  <div class="slide-notes" hidden></div>
-</div>
 
 <script>
 var REPLAY = {"cols":["t","est","rtt","loss","send","sfps","sh","rh","rfps","frz","psnr","lat","rung","reason","s0fps","s0frz","arh","arfps","alat","apsnr","ajit","ajb","aav"],"fault":[45.5,75.5],"rows":[[0.0,2210818,1.0,0.0,null,31,180,180,31,0,27.2,0,0,"ok",30,0,180,31,0,27.1,1,null,null],[1.0,2210818,1.0,0.0,170,29,180,180,29,0,27.1,3,0,"ok",30,0,180,31,2,27.1,0,1,null],[2.0,2210818,1.0,0.0,209,30,180,180,30,0,27.1,5,0,"ok",30,0,180,30,5,27.1,0,4,null],[3.0,2210818,1.0,0.0,167,30,180,180,30,0,27.1,1,0,"ok",30,0,180,29,1,27.1,0,1,null],[4.0,2210818,1.0,0.0,169,29,180,180,30,0,27.1,2,0,"ok",30,0,180,31,1,27.1,0,0,null],[5.0,2210818,1.0,0.0,167,30,180,180,30,0,27.1,7,0,"ok",30,0,180,30,5,27.1,0,5,null],[6.0,2210818,1.0,0.0,309,30,270,270,30,0,29.2,1,0,"ok",30,0,270,29,3,29.2,0,2,null],[7.0,2210818,1.0,0.0,369,29,270,270,30,0,29.2,1,0,"ok",30,0,270,30,2,29.2,0,2,null],[8.0,2210818,1.0,0.0,369,30,360,360,30,0,38.4,4,0,"ok",30,0,360,30,4,38.4,0,3,-64],[9.0,2210818,1.0,0.0,364,30,360,360,30,0,38.4,8,0,"ok",30,0,360,29,8,38.4,0,7,-65],[10.0,2210818,1.0,0.0,378,30,360,360,31,0,38.4,1,0,"ok",30,0,360,30,1,38.4,0,1,-66],[11.0,2210818,1.0,0.0,363,29,360,360,29,0,38.4,1,0,"ok",29,0,360,31,2,38.4,0,1,-69],[12.0,2210818,1.0,0.0,554,30,540,540,30,0,35.5,10,0,"ok",29,0,540,30,5,35.5,1,4,-61],[13.0,2210818,1.0,0.0,683,30,540,540,30,0,35.5,19,0,"ok",31,0,540,29,10,35.5,0,10,-61],[14.0,2210818,1.0,0.0,612,29,540,540,29,0,35.5,20,0,"ok",29,0,540,30,19,35.5,0,18,-46],[15.0,2210818,1.0,0.0,632,30,540,540,31,0,35.5,16,0,"ok",30,0,540,31,11,35.5,0,11,-47],[16.0,2210818,1.0,0.0,617,30,540,540,30,0,35.5,19,0,"ok",30,0,540,29,14,35.5,0,14,-46],[17.0,2210818,1.0,0.0,632,29,540,540,29,0,35.5,30,0,"ok",29,0,540,30,26,35.5,0,26,-31],[18.0,2210818,1.0,0.0,701,30,540,540,30,0,35.5,40,0,"ok",31,0,540,30,33,35.5,1,32,-30],[19.0,2210818,1.0,0.0,652,30,540,540,30,0,35.5,47,0,"ok",30,0,540,30,41,35.5,0,41,-35],[20.0,2210818,1.0,0.0,644,29,540,540,31,0,35.5,40,0,"ok",29,0,540,30,25,35.5,0,24,-37],[21.0,2210818,1.0,0.0,636,30,540,540,29,0,35.5,38,0,"ok",31,0,540,30,47,35.5,0,46,-22],[22.0,2210818,1.0,0.0,631,30,540,540,30,0,35.5,38,0,"ok",30,0,540,29,44,35.5,0,43,-23],[23.0,2210818,1.0,0.0,736,30,540,540,30,0,35.5,51,0,"ok",30,0,540,30,43,35.5,0,42,-21],[24.0,2210818,1.0,0.0,564,29,720,720,29,0,37.9,54,0,"ok",30,0,720,30,53,38.0,1,53,-24],[25.0,2210818,1.0,0.0,827,30,720,720,31,0,38.5,50,0,"ok",29,0,720,30,44,38.5,1,43,-24],[26.0,2210818,1.0,0.0,723,30,720,720,30,0,38.5,53,0,"ok",30,0,720,29,44,38.5,0,44,-25],[27.0,2210818,1.0,0.0,711,29,720,720,29,0,38.5,53,0,"ok",29,0,720,29,52,38.5,0,52,-24],[28.0,2210818,1.0,0.0,766,30,720,720,31,0,38.5,54,0,"ok",30,0,720,30,60,38.5,0,59,-5],[29.0,2210818,1.0,0.0,720,30,720,720,30,0,38.5,50,0,"ok",30,0,720,30,63,38.5,0,62,-2],[30.0,2210818,1.0,0.0,704,29,720,720,29,0,38.5,55,0,"ok",30,0,720,30,58,38.5,0,58,-4],[31.0,2210818,1.0,0.0,697,30,720,720,31,0,38.5,62,0,"ok",30,0,720,30,58,38.5,0,57,-2],[32.0,2210818,1.0,0.0,688,30,720,720,30,0,38.5,48,0,"ok",30,0,720,30,74,38.5,0,74,-4],[33.0,2210818,1.0,0.0,710,30,720,720,30,0,38.5,57,0,"ok",31,0,720,30,54,38.5,0,54,-7],[34.0,2210818,1.0,0.0,737,29,720,720,29,0,38.5,60,0,"ok",29,0,720,30,63,38.5,0,63,-7],[35.0,2210818,1.0,0.0,720,30,720,720,31,0,38.5,51,0,"ok",30,0,720,30,69,38.5,0,69,-7],[36.0,2210818,1.0,0.0,697,30,720,720,30,0,38.5,54,0,"ok",31,0,720,30,60,38.5,0,60,-6],[37.0,2210818,1.1,0.0,697,29,720,720,29,0,38.5,59,0,"ok",29,0,720,30,59,38.5,0,58,-6],[38.0,2210818,1.0,0.0,699,30,720,720,31,0,38.5,52,0,"ok",30,0,720,30,68,38.5,0,68,-8],[39.0,2210818,1.0,0.0,761,30,720,720,30,0,38.5,52,0,"ok",30,0,720,30,65,38.5,0,65,-8],[40.0,2210818,1.0,0.0,686,29,720,720,29,0,38.5,56,0,"ok",30,0,720,30,59,38.5,0,58,-9],[41.0,2210818,1.0,0.0,700,30,720,720,31,0,38.5,55,0,"ok",30,0,720,30,66,38.5,0,66,-7],[42.0,2210818,1.0,0.0,697,30,720,720,30,0,38.5,48,0,"ok",30,0,720,30,72,38.5,0,71,-5],[43.0,2210818,1.0,0.0,690,30,720,720,30,0,38.5,58,0,"ok",31,0,720,29,54,38.5,0,54,-4],[44.0,2210818,1.0,0.0,774,29,720,720,29,0,38.5,57,0,"ok",29,0,720,30,63,38.5,0,63,-4],[45.0,2210818,1.0,0.0,709,30,720,720,31,0,38.5,48,0,"ok",29,0,720,30,68,38.5,1,68,-2],[46.5,2210818,1.0,0.0,713,30,720,null,null,null,null,null,0,"ok",null,null,720,21,54,38.5,9,54,148],[47.8,252645,883.4,0.0,436,17,720,180,1,1,25.5,409,1,"bandwidth low",3,1,720,1,489,38.5,12,47,193],[48.5,224444,827.0,0.0,187,13,180,135,28,2,25.3,349,2,"bandwidth low",null,1,720,null,413,38.5,12,null,193],[49.2,237449,815.2,0.496,148,26,135,135,28,2,25.3,349,2,"bandwidth low (already lowest)",null,1,720,null,408,38.5,12,null,193],[50.0,257595,407.4,0.0,85,17,180,180,25,2,26.0,349,2,"bandwidth low (already lowest)",null,2,135,70,204,23.8,38,1,1209],[51.0,257595,1.0,0.0,82,30,180,180,29,2,26.8,72,2,"bandwidth low (already lowest)",3,3,180,29,1,25.7,910,0,310],[52.0,257596,1.0,0.0,106,30,180,180,29,2,27.0,114,2,"bandwidth low (already lowest)",3,4,180,35,1,26.7,472,1,-171],[53.0,187851,24.3,0.0,140,30,180,180,28,2,27.1,180,2,"bandwidth low (already lowest)",null,4,180,44,13,26.7,46,0,-591],[54.0,213220,1.0,0.0,137,30,180,180,28,2,27.1,223,2,"bandwidth low (already lowest)",40,7,180,30,2,26.8,8,1,-593],[55.0,246148,1.0,0.0,99,30,180,180,29,2,27.1,273,2,"bandwidth low (already lowest)",4,10,180,29,8,26.9,1,8,-551],[56.0,247318,1.0,0.0,112,31,180,180,30,2,27.1,295,2,"bandwidth low (already lowest)",5,11,180,29,41,27.0,0,40,-487],[57.0,282602,1.0,0.0,141,29,180,180,28,2,27.1,322,2,"holding (no headroom)",5,12,180,29,96,27.1,0,96,-428],[58.0,313209,1.0,0.0,179,30,180,180,30,2,27.1,342,2,"holding (no headroom)",7,12,180,28,164,27.2,1,163,-373],[59.0,196218,34.5,0.0,170,30,180,180,29,2,27.1,376,2,"bandwidth low (already lowest)",14,12,180,28,193,27.2,7,176,-333],[60.0,211744,17.5,0.0,164,29,180,180,30,2,27.1,304,2,"bandwidth low (already lowest)",14,12,180,29,202,27.2,31,193,-293],[61.0,189373,1.0,0.0,98,30,180,180,30,2,27.1,309,2,"bandwidth low (already lowest)",19,12,180,30,245,27.1,6,244,-254],[62.0,220874,1.0,0.0,91,30,180,180,30,2,27.1,386,2,"bandwidth low (already lowest)",25,12,180,28,309,27.1,1,309,-219],[63.0,252366,1.0,0.0,110,29,180,180,30,2,27.1,409,2,"bandwidth low (already lowest)",11,12,180,29,345,27.1,0,345,-138],[64.0,282959,1.0,0.0,132,30,180,180,29,2,27.1,402,2,"holding (no headroom)",8,13,180,30,362,27.1,0,362,-96],[65.0,201718,1.0,0.0,194,30,180,180,30,2,27.1,414,2,"bandwidth low (already lowest)",11,13,180,30,370,27.2,2,369,-102],[66.0,200615,37.0,0.0,141,30,180,180,30,2,27.1,408,2,"bandwidth low (already lowest)",12,13,180,29,381,27.2,1,362,-74],[67.0,226442,37.1,0.0,136,29,180,180,29,2,27.1,424,2,"bandwidth low (already lowest)",17,13,180,30,408,27.2,0,390,-71],[68.0,255176,1.0,0.0,134,30,180,180,31,2,27.1,433,2,"bandwidth low (already lowest)",26,13,180,30,396,27.2,0,395,-58],[69.0,297654,1.0,0.0,147,30,180,180,30,2,27.1,418,2,"holding (no headroom)",20,13,180,29,409,27.2,0,409,-53],[70.0,321524,1.0,0.0,160,29,270,270,29,2,26.9,426,2,"holding (no headroom)",12,13,180,30,414,27.2,0,413,11],[71.0,192637,1.0,0.0,183,30,270,270,31,2,28.9,395,2,"bandwidth low (already lowest)",23,13,180,30,428,27.2,3,427,68],[72.0,202892,19.9,0.0,134,30,270,270,30,2,29.0,411,2,"bandwidth low (already lowest)",10,13,180,30,397,27.2,1,387,122],[73.0,242072,1.0,0.0,156,29,270,270,32,2,29.0,369,2,"bandwidth low (already lowest)",12,13,180,31,391,27.2,0,391,132],[74.0,282346,1.0,0.0,176,30,270,270,29,2,29.0,370,2,"holding (no headroom)",13,13,270,31,398,27.2,1,397,147],[75.0,311305,1.0,0.0,180,29,270,270,30,2,29.1,346,2,"holding (no headroom)",19,13,270,30,359,29.0,1,358,178],[76.0,188038,54.3,0.496,170,30,270,270,31,2,29.1,271,2,"bandwidth low (already lowest)",23,13,270,29,339,29.1,3,311,163],[77.0,215025,1.0,0.0,151,29,270,270,30,2,29.1,110,2,"bandwidth low (already lowest)",27,13,270,31,321,29.0,0,321,140],[78.0,248233,1.0,0.0,124,30,270,270,31,2,29.1,283,2,"bandwidth low (already lowest)",28,13,270,31,301,29.0,0,300,161],[79.0,294039,1.0,0.0,151,31,270,270,31,2,29.1,264,2,"holding (no headroom)",31,13,270,30,282,29.1,0,281,141],[80.0,315998,1.0,0.0,168,29,270,270,29,2,29.1,263,2,"holding (no headroom)",29,13,270,29,288,29.1,0,288,144],[81.0,344647,1.0,0.0,219,29,270,270,30,2,29.1,248,2,"holding (1/5 good)",31,13,270,31,262,29.1,0,262,114],[82.0,368646,1.0,0.0,221,30,270,270,30,2,29.1,249,2,"holding (2/5 good)",30,13,270,30,261,29.1,0,261,115],[83.0,400051,1.0,0.0,273,29,270,270,30,2,29.2,229,2,"holding (3/5 good)",31,13,270,31,240,29.1,0,240,93],[84.0,427924,1.0,0.0,239,29,270,270,29,2,29.2,229,2,"holding (4/5 good)",30,13,270,30,234,29.2,0,233,95],[85.0,442580,1.0,0.0,242,30,270,270,31,2,29.2,214,1,"climbing",30,13,270,30,214,29.2,0,214,79],[86.0,480691,1.0,0.0,267,30,360,360,30,2,36.7,216,2,"bandwidth low",31,13,360,30,221,36.6,0,220,78],[87.0,487679,1.0,0.0,190,29,270,270,29,2,28.9,225,2,"holding (1/10 good)",29,13,270,31,221,29.0,0,221,75],[88.0,487679,1.0,0.0,249,30,270,270,31,2,29.2,200,2,"holding (2/10 good)",30,13,270,29,198,29.2,0,197,75],[89.0,522493,1.0,0.0,322,31,270,270,31,2,29.2,203,2,"holding (3/10 good)",30,13,270,29,207,29.2,0,207,77],[90.0,556220,1.0,0.0,306,29,270,270,29,2,29.2,198,2,"holding (4/10 good)",31,13,270,31,201,29.2,0,201,75],[91.0,567034,1.0,0.0,269,29,270,270,29,2,29.2,202,2,"holding (5/10 good)",30,13,270,31,181,29.2,0,180,56],[92.0,590486,1.0,0.0,260,29,270,270,30,2,29.2,215,2,"holding (6/10 good)",31,13,270,29,182,29.2,0,182,58],[93.0,590486,1.0,0.0,267,29,270,270,29,2,29.2,193,2,"holding (7/10 good)",29,13,270,30,186,29.2,0,186,59],[94.0,590486,1.0,0.0,291,30,270,270,31,2,29.2,194,2,"holding (8/10 good)",31,13,270,31,195,29.2,0,195,46],[95.0,590486,1.0,0.0,307,30,270,270,30,2,29.2,181,2,"holding (9/10 good)",30,13,270,29,163,29.2,0,163,43],[96.0,598278,1.0,0.0,287,29,360,360,30,2,30.0,189,1,"climbing",30,13,270,30,173,29.2,0,172,43],[97.0,598278,1.0,0.0,308,30,480,480,30,2,33.6,186,1,"holding (no headroom)",30,13,360,30,164,38.0,0,164,43],[98.0,630772,1.0,0.0,440,30,480,480,30,2,34.1,161,1,"holding (no headroom)",30,13,480,30,173,30.1,1,173,46],[99.0,687828,1.0,0.0,538,30,480,480,31,2,34.2,185,1,"holding (1/10 good)",30,13,480,29,175,34.2,0,175,71],[100.0,735749,1.0,0.0,577,29,480,480,29,2,34.2,164,1,"holding (2/10 good)",31,13,480,31,171,34.2,0,170,72],[101.0,798428,1.0,0.0,618,30,480,480,30,2,34.2,166,1,"holding (3/10 good)",30,13,480,31,154,34.2,0,153,52],[102.0,854059,1.0,0.0,520,30,480,480,30,2,34.2,182,1,"holding (4/10 good)",30,13,480,29,147,34.2,0,146,53],[103.0,905059,1.0,0.0,513,29,480,480,30,2,34.2,165,1,"holding (5/10 good)",30,13,480,30,156,34.2,0,155,51],[104.0,940850,1.0,0.0,556,30,480,480,30,2,34.2,166,1,"holding (6/10 good)",29,13,480,31,159,34.2,0,159,54],[105.0,1014346,1.0,0.0,577,30,480,480,30,2,34.2,175,1,"holding (7/10 good)",32,13,480,29,144,34.2,0,144,51],[106.0,1040104,1.0,0.0,586,29,480,480,31,2,34.2,162,1,"holding (8/10 good)",29,13,480,30,149,34.2,0,149,51],[107.0,1057792,1.0,0.0,639,30,480,480,30,2,34.2,158,1,"holding (9/10 good)",30,13,480,30,162,34.2,0,161,50],[108.0,1120648,1.0,0.0,604,30,480,480,30,2,34.2,145,0,"climbing",30,13,480,30,147,34.2,0,146,51],[109.0,2775152,1.0,0.0,823,30,720,720,30,2,38.2,146,0,"ok",30,13,480,30,149,34.2,0,148,52],[110.0,2775152,1.0,0.0,801,29,720,720,30,2,38.5,152,0,"ok",30,13,720,30,146,37.9,2,145,49],[111.0,2775152,1.0,0.0,743,30,720,720,30,2,38.5,140,0,"ok",30,13,720,31,140,38.5,0,139,34],[112.0,2775152,1.0,0.0,722,30,720,720,30,2,38.5,150,0,"ok",30,13,720,29,134,38.5,0,133,34],[113.0,2775152,1.0,0.0,762,29,720,720,29,2,38.5,157,0,"ok",30,13,720,31,128,38.5,0,127,35],[114.0,2775152,1.0,0.0,725,30,720,720,31,2,38.5,140,0,"ok",30,13,720,30,132,38.5,0,132,33],[115.0,2775152,1.0,0.0,706,30,720,720,30,2,38.5,138,0,"ok",30,13,720,29,133,38.5,0,133,34],[116.0,2775152,1.0,0.0,694,29,720,720,30,2,38.5,127,0,"ok",30,13,720,31,128,38.5,0,128,36],[117.0,2775152,1.0,0.0,702,30,720,720,31,2,38.5,124,0,"ok",31,13,720,30,130,38.5,0,130,38],[118.0,2775152,1.0,0.0,795,30,720,720,30,2,38.5,114,0,"ok",30,13,720,29,142,38.5,0,141,39],[119.0,2775152,1.0,0.0,687,30,720,720,30,2,38.5,122,0,"ok",30,13,720,31,133,38.5,0,133,41],[120.0,2775152,1.0,0.0,704,29,720,720,30,2,38.5,118,0,"ok",30,13,720,30,127,38.5,0,127,39],[121.0,2775152,1.0,0.0,701,30,720,720,30,2,38.5,108,0,"ok",30,13,720,30,137,38.5,0,136,40],[122.0,2775152,1.0,0.0,696,30,720,720,30,2,38.5,119,0,"ok",30,13,720,30,137,38.5,0,137,39],[123.0,2775152,1.0,0.0,748,29,720,720,29,2,38.5,120,0,"ok",29,13,720,30,124,38.5,0,124,40],[124.0,2775152,1.0,0.0,734,30,720,720,31,2,38.6,115,0,"ok",32,13,720,30,132,38.5,1,131,40],[125.0,2775152,1.0,0.0,699,30,720,720,29,2,38.6,115,0,"ok",29,13,720,29,141,38.5,0,141,38]]};
 (function () {
   "use strict";
+  // Presenting, steps, notes, speaker window, full screen and print come from postdeck
+  // (/assets/vendor/postdeck/). This script keeps the page's own controls, the slide
+  // footers, the live demo and the replay player.
   var root = document.documentElement;
-  var prose = document.querySelector(".prose");
-  var slides = Array.prototype.slice.call(prose.querySelectorAll(":scope > section.slide"));
-  var idx = 0, step = 0, presenting = false, speaker = null, startTime = null, idleTimer = null;
-  var ui = document.querySelector(".slide-ui");
-  var notesEl = ui.querySelector(".slide-notes");
-  var toolbar = ui.querySelector(".slide-toolbar");
-  var presentBtn = document.getElementById("present-btn");
-  var notesBtn = document.getElementById("notes-btn");
+  var article = document.querySelector("article[data-postdeck]");
+  var slides = Array.prototype.slice.call(article.querySelectorAll(":scope > section.slide"));
   var hooks = [];
 
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -1174,161 +1148,31 @@ var REPLAY = {"cols":["t","est","rtt","loss","send","sfps","sh","rh","rfps","frz
     store("rtpscope-talk-theme", t);
   }
   document.getElementById("theme-btn").addEventListener("click", toggleTheme);
+  // T toggles the theme in the post and while presenting; postdeck does not use T.
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.key !== "t" && e.key !== "T")) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    toggleTheme();
+  });
+
+  // Speaker notes in the post: postdeck shows them when the root has data-postdeck-notes="post".
+  var notesBtn = document.getElementById("notes-btn");
   notesBtn.addEventListener("click", function () {
-    var on = document.body.classList.toggle("show-notes");
+    var on = !article.hasAttribute("data-postdeck-notes");
+    if (on) article.setAttribute("data-postdeck-notes", "post"); else article.removeAttribute("data-postdeck-notes");
     notesBtn.setAttribute("aria-pressed", on ? "true" : "false");
   });
 
-  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
-  var fsOk = !!(root.requestFullscreen || root.webkitRequestFullscreen);
-  function requestFs() {
-    try { var r = root.requestFullscreen ? root.requestFullscreen() : root.webkitRequestFullscreen(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
-  }
-  function exitFs() {
-    try { var r = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
-  }
-  function toggleFs() { if (fsEl()) exitFs(); else requestFs(); }
-  if (!fsOk) toolbar.querySelector('[data-act="fs"]').hidden = true;
+  // Print / Save PDF: postdeck lays out one slide per page. Without postdeck, print the post.
+  document.getElementById("print-btn").addEventListener("click", function () {
+    if (window.postdeck) window.postdeck.print(); else window.print();
+  });
 
-  function scale() {
-    root.style.setProperty("--s", Math.min(window.innerWidth / 1600, window.innerHeight / 900));
-  }
-  function steps(s) { return Array.prototype.slice.call(s.querySelectorAll("[data-step]")); }
-  function maxStep(s) { return steps(s).reduce(function (m, el) { return Math.max(m, +el.getAttribute("data-step")); }, 0); }
-  function notesHtml(s) { var n = s.querySelector(".notes"); return n ? n.innerHTML : "<p>No notes.</p>"; }
-  function title(s) { var h = s.querySelector("h2") || s.querySelector(".wordmark"); return h ? h.textContent : ""; }
+  // Slide hooks: the demo loads when its slide shows; the replay pauses when its slide goes.
+  document.addEventListener("postdeck:change", function (e) { hooks.forEach(function (h) { h(e.detail.slide, true); }); });
+  document.addEventListener("postdeck:exit", function () { hooks.forEach(function (h) { h(null, false); }); });
+
   function who(s) { return s.getAttribute("data-who") || ""; }
-
-  function render() {
-    slides.forEach(function (s, i) { s.classList.toggle("current", i === idx); });
-    var s = slides[idx];
-    steps(s).forEach(function (el) { el.classList.toggle("hidden-step", +el.getAttribute("data-step") > step); });
-    notesEl.innerHTML = notesHtml(s);
-    if (history.replaceState) history.replaceState(null, "", location.pathname + location.search + "#slide-" + (idx + 1));
-    hooks.forEach(function (h) { h(s, presenting); });
-    updateSpeaker();
-  }
-  function go(i, atEnd) {
-    idx = Math.max(0, Math.min(slides.length - 1, i));
-    step = atEnd ? maxStep(slides[idx]) : 0;
-    render();
-  }
-  function next() { if (step < maxStep(slides[idx])) { step++; render(); } else if (idx < slides.length - 1) go(idx + 1); }
-  function prev() { if (step > 0) { step--; render(); } else if (idx > 0) go(idx - 1, true); }
-  function firstVisible() {
-    for (var i = 0; i < slides.length; i++) if (slides[i].getBoundingClientRect().bottom > 80) return i;
-    return 0;
-  }
-  function enter(i, wantFs) {
-    presenting = true;
-    document.body.classList.add("presenting");
-    presentBtn.setAttribute("aria-pressed", "true");
-    scale();
-    if (!startTime) startTime = Date.now();
-    if (wantFs && fsOk && !fsEl()) requestFs();
-    go(i || 0);
-    showUi();
-  }
-  function exit() {
-    if (!presenting) return;
-    presenting = false;
-    document.body.classList.remove("presenting", "slides-idle");
-    presentBtn.setAttribute("aria-pressed", "false");
-    notesEl.hidden = true;
-    slides.forEach(function (s) { s.classList.remove("current"); });
-    document.querySelectorAll(".hidden-step").forEach(function (el) { el.classList.remove("hidden-step"); });
-    hooks.forEach(function (h) { h(null, false); });
-    if (fsEl()) exitFs();
-    if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
-    slides[idx].scrollIntoView();
-    presentBtn.focus({ preventScroll: true });
-  }
-  presentBtn.addEventListener("click", function () { if (presenting) exit(); else enter(firstVisible(), true); });
-
-  function showUi() {
-    if (!presenting) return;
-    document.body.classList.remove("slides-idle");
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(function () { if (!toolbar.contains(document.activeElement)) document.body.classList.add("slides-idle"); }, 2200);
-  }
-  ["mousemove", "pointerdown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, showUi, { passive: true }); });
-  toolbar.addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-act]"); if (!b) return;
-    var act = b.getAttribute("data-act");
-    if (act === "prev") prev(); else if (act === "next") next(); else if (act === "fs") toggleFs();
-    else if (act === "notes") notesEl.hidden = !notesEl.hidden; else if (act === "exit") exit();
-    if (e.detail > 0) b.blur();
-  });
-
-  function openSpeaker() {
-    speaker = window.open("", "rtpscope-speaker", "width=820,height=620");
-    if (!speaker) return;
-    var d = speaker.document;
-    d.open();
-    d.write('<!doctype html><meta charset="utf-8"><title>Speaker notes</title><style>' +
-      'body{font:20px/1.5 system-ui,sans-serif;margin:24px 28px;background:#131313;color:#ececea}' +
-      '#bar{display:flex;gap:16px;align-items:baseline;font:14px ui-monospace,monospace;color:#a8a8a4}' +
-      '#who{color:#4fd1ae;font-weight:600}#timer{margin-left:auto;font-size:30px;color:#4fd1ae;font-variant-numeric:tabular-nums}' +
-      'h1{font-size:28px;line-height:1.2;margin:10px 0 14px}ul{padding-left:22px}li+li{margin-top:8px}' +
-      '#next{margin-top:24px;padding-top:12px;border-top:1px solid #2b2b2a;color:#a8a8a4;font-size:16px}' +
-      'button{font:14px system-ui;background:#1c1c1b;color:#ececea;border:1px solid #3d3d3b;border-radius:6px;padding:6px 12px;margin-right:6px;cursor:pointer}' +
-      '</style><div id="bar"><span id="pos"></span><span id="who"></span><span id="timer">0:00</span></div>' +
-      '<h1 id="ttl"></h1><div id="notes"></div><div id="next"></div>' +
-      '<p><button id="b-prev">Previous</button><button id="b-next">Next</button><button id="b-reset">Reset timer</button></p>');
-    d.close();
-    d.getElementById("b-prev").onclick = function () { prev(); };
-    d.getElementById("b-next").onclick = function () { next(); };
-    d.getElementById("b-reset").onclick = function () { startTime = Date.now(); };
-    d.addEventListener("keydown", onKey);
-    updateSpeaker();
-  }
-  function updateSpeaker() {
-    if (!speaker || speaker.closed) return;
-    var d = speaker.document, s = slides[idx], n = slides[idx + 1];
-    if (!d.getElementById("pos")) return;
-    d.getElementById("pos").textContent = "Slide " + (idx + 1) + " / " + slides.length + (maxStep(s) ? ", step " + step + " of " + maxStep(s) : "");
-    d.getElementById("who").textContent = who(s);
-    d.getElementById("ttl").textContent = title(s);
-    d.getElementById("notes").innerHTML = notesHtml(s);
-    d.getElementById("next").textContent = n ? "Next: " + title(n) + " (" + who(n) + ")" : "Last slide";
-  }
-  setInterval(function () {
-    if (!speaker || speaker.closed || !startTime) return;
-    var el = speaker.document.getElementById("timer"); if (!el) return;
-    var t = Math.floor((Date.now() - startTime) / 1000);
-    el.textContent = Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2);
-  }, 500);
-
-  function onKey(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    var t = e.target, tag = t && t.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
-    var k = e.key;
-    if (k === "F" && e.shiftKey) { e.preventDefault(); if (presenting) exit(); else enter(firstVisible(), true); return; }
-    if (k === "t" || k === "T") { toggleTheme(); return; }
-    if (!presenting) return;
-    if ((k === " " || k === "Enter") && tag === "BUTTON") return;
-    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "ArrowDown") { e.preventDefault(); next(); }
-    else if (k === "ArrowLeft" || k === "PageUp" || k === "ArrowUp") { e.preventDefault(); prev(); }
-    else if (k === "Home") go(0);
-    else if (k === "End") go(slides.length - 1);
-    else if (k === "Escape") exit();
-    else if (k === "n" || k === "N") notesEl.hidden = !notesEl.hidden;
-    else if (k === "s" || k === "S") openSpeaker();
-    else if (k === "f") { if (fsOk) toggleFs(); }
-    else if (k === "a" || k === "A") { var r = slides[idx].querySelector(".replay"); if (r && r._toggle) r._toggle(); }
-  }
-  document.addEventListener("keydown", onKey);
-  document.addEventListener("click", function (e) {
-    if (!presenting || e.button !== 0 || e.defaultPrevented) return;
-    if (e.target.closest("a, button, input, select, textarea, label, iframe, [data-noadvance], .slide-toolbar, .slide-notes")) return;
-    var sel = window.getSelection && window.getSelection();
-    if (sel && !sel.isCollapsed) return;
-    next();
-  });
-  window.addEventListener("resize", scale);
-  document.addEventListener("fullscreenchange", function () { scale(); showUi(); });
-
   (function footers() {
     var groups = [];
     slides.forEach(function (s, i) {
@@ -1346,12 +1190,10 @@ var REPLAY = {"cols":["t","est","rtt","loss","send","sfps","sh","rh","rfps","frz
       });
       h += '</span><span class="count">' + (i + 1) + ' / ' + slides.length + '</span>';
       var f = document.createElement("footer");
-      f.className = "s-foot slide-only"; f.setAttribute("aria-hidden", "true"); f.innerHTML = h;
+      f.className = "s-foot"; f.setAttribute("data-only", "slides"); f.setAttribute("aria-hidden", "true"); f.innerHTML = h;
       s.appendChild(f);
     });
   })();
-
-  window.rtpTalk = { hooks: hooks, go: go, next: next, prev: prev, enter: enter, exit: exit, slides: slides, state: function () { return { idx: idx, step: step, presenting: presenting }; } };
 
   (function demo() {
     var box = document.querySelector(".demo"); if (!box) return;
@@ -1561,7 +1403,8 @@ var REPLAY = {"cols":["t","est","rtt","loss","send","sfps","sh","rh","rfps","frz
       playBtn.innerHTML = on ? '<svg viewBox="0 0 16 16"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg>';
       if (on) { if (t >= +range.max) t = 0; last = performance.now(); requestAnimationFrame(frame); }
     }
-    el._toggle = function () { setPlaying(!playing); };
+    // A while presenting: postdeck sends postdeck:play to the [data-play] element.
+    el.addEventListener("postdeck:play", function (e) { e.preventDefault(); setPlaying(!playing); });
     playBtn.addEventListener("click", function () { setPlaying(!playing); });
     range.addEventListener("input", function () { t = +range.value; draw(); });
     svg.addEventListener("click", function (e) {
@@ -1572,8 +1415,6 @@ var REPLAY = {"cols":["t","est","rtt","loss","send","sfps","sh","rh","rfps","frz
     t = 40; draw();
   })();
 
-  var m = location.hash.match(/^#slide-(\d+)$/);
-  if (m) enter(+m[1] - 1, false);
 })();
 </script>
 </body>
