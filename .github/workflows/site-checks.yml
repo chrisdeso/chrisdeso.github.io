@@ -72,8 +72,8 @@ jobs:
 
       # Root-relative links resolve against _site, and absolute links to the
       # site itself are remapped to the build so new pages don't fail on PRs.
-      # LinkedIn and the Google Fonts preconnect origins reject bots or 404 on
-      # their bare roots; 429 (rate limited) counts as reachable.
+      # LinkedIn and npmjs.com return 999/403 to bots, and the Google Fonts
+      # preconnect origins 404 on their bare roots; 429 (rate limited) counts as reachable.
       # /Memory-Visualization/ is a separate project-site repo (see above).
       # TODO: /resume/ is a known broken link (the _site/resume exclude below)
       - name: Check links (lychee)
@@ -90,6 +90,7 @@ jobs:
             --max-retries 2
             --timeout 30
             --exclude 'linkedin\.com'
+            --exclude '^https://www\.npmjs\.com/'
             --exclude '^https://fonts\.(googleapis|gstatic)\.com/?$'
             --exclude '^https?://localhost'
             --exclude '/Memory-Visualization/'
