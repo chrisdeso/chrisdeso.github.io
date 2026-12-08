@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06",
+  "generated": "2026-12-07",
   "ghost_days": 30,
   "applications": [
     {
@@ -184,7 +184,7 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
+      "outcome": "Ghosted",
       "via": null,
       "applied": "2026-11-06",
       "updated": "2026-11-06"
@@ -196,7 +196,7 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
+      "outcome": "Ghosted",
       "via": null,
       "applied": "2026-11-06",
       "updated": "2026-11-06"
@@ -342,10 +342,10 @@
         "Recruiter outreach",
         "Recruiter screen"
       ],
-      "outcome": "Pending",
+      "outcome": "Withdrawn",
       "via": null,
       "applied": null,
-      "updated": "2026-11-25"
+      "updated": "2026-12-07"
     },
     {
       "company": "Stripe",
