@@ -1,0 +1,49 @@
+# External uptime check for https://chrisdeso.com, run from GitHub's infrastructure so it
+# keeps working when the homelab (Prometheus/Gatus/ntfy) or its internet link is down.
+# Failures open a GitHub issue labelled `uptime` (GitHub emails the repo owner); recovery
+# closes it. Logic and local-test instructions: .github/scripts/uptime-check.sh
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # GitHub may delay or skip scheduled runs under load
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Print issue actions instead of performing them"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HC_UPTIME_PING_URL: ${{ secrets.HC_UPTIME_PING_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Check site and sync issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: .github/scripts/uptime-check.sh
+
+      # Optional dead-man's switch for this workflow itself: add a repo secret
+      # HC_UPTIME_PING_URL (a healthchecks.io ping URL) and healthchecks.io alerts when
+      # runs stop arriving (e.g. schedule disabled after 60 days of repo inactivity).
+      - name: Heartbeat
+        if: ${{ env.HC_UPTIME_PING_URL != '' }}
+        run: curl -fsS -m 10 --retry 3 -o /dev/null "$HC_UPTIME_PING_URL"
