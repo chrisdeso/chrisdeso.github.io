@@ -191,8 +191,11 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
 
   function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
   function last(a) { return a.stages[a.stages.length - 1]; }
-  // 0 for an entry point (applied or recruited), then 1..6 through the steps.
-  function depth(a) { return ENTRIES.indexOf(last(a)) >= 0 ? 0 : STEPS.indexOf(last(a)) + 1; }
+  // 0 for an entry point (applied or recruited), then 1..6 through the steps. A later entry
+  // (re-applying after a screen) does not undo progress, so depth is the furthest step in the list.
+  function stageDepth(s) { return ENTRIES.indexOf(s) >= 0 ? 0 : STEPS.indexOf(s) + 1; }
+  function depth(a) { return Math.max.apply(null, a.stages.map(stageDepth)); }
+  function furthest(a) { return a.stages.reduce(function (f, s) { return stageDepth(s) >= stageDepth(f) ? s : f; }); }
   function label(s) { return LABEL[s] || s; }
   function stageName(s) { return detail === 'broad' ? BROAD[s] : label(s); }
   function quietDays(a) {
@@ -217,7 +220,11 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
 
   function path(a) {
     var p = [];
-    a.stages.forEach(function (s) { var n = stageName(s); if (p[p.length - 1] !== n) p.push(n); });
+    // Only the first entry point is a node; a re-application later in the list would loop back.
+    a.stages.forEach(function (s, i) {
+      if (i > 0 && ENTRIES.indexOf(s) >= 0) return;
+      var n = stageName(s); if (p[p.length - 1] !== n) p.push(n);
+    });
     p.push(terminal(a).node);
     return p;
   }
@@ -332,7 +339,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
       var li = el('li'), who = el('div', 'who'), st = el('div', 'st');
       who.append(el('p', 'js-co', a.company), el('p', 'meta-line', a.role + ' · ' + (LANE_SHORT[a.lane] || a.lane)));
       var moving = depth(a) >= 1;
-      st.append(el('span', 'js-chip ' + (moving ? 'moving' : 'waiting'), moving ? label(last(a)) : 'Awaiting reply'));
+      st.append(el('span', 'js-chip ' + (moving ? 'moving' : 'waiting'), moving ? label(furthest(a)) : 'Awaiting reply'));
       var d = a.updated || a.applied, q = quietDays(a);
       if (d) st.append(el('span', 'js-quiet', 'Last contact ' + short(day(d)) + (q != null ? ' · ' + plural(q, 'day', 'days') + ' ago' : '')));
       li.append(who, st);
@@ -348,9 +355,16 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     switch (a.outcome) {
       case 'Pending': what = label(last(a)); t = { cls: null }; break;
       case 'Ghosted':
-        when = new Date(Math.min(+when + GHOST_DAYS * 864e5, Date.now()));
-        what = 'Ghosted, no word since ' + short(day(d)); break;
-      case 'Withdrawn': what = depth(a) ? 'Withdrew after ' + label(last(a)).toLowerCase() : 'Withdrew'; break;
+        // Dated when the silence passed ghost_days. If the last contact is more recent than that
+        // (a re-application to a company that had already gone quiet), date it on that contact.
+        if (+when + GHOST_DAYS * 864e5 <= Date.now()) {
+          when = new Date(+when + GHOST_DAYS * 864e5);
+          what = 'Ghosted, no word since ' + short(day(d));
+        } else {
+          what = a.stages.length > 1 && ENTRIES.indexOf(last(a)) >= 0 ? 'Re-applied, still ghosted' : 'Ghosted';
+        }
+        break;
+      case 'Withdrawn': what = depth(a) ? 'Withdrew after ' + label(furthest(a)).toLowerCase() : 'Withdrew'; break;
       default: what = t.chip;
     }
     return { a: a, when: when, what: what, cls: t.cls };
@@ -415,7 +429,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   // Everything a view needs. Mark per-application elements with data-app="<id>" so hover focus works.
   function ctx(list) {
     return { list: list, apps: apps, lane: lane, detail: detail, d3: window.d3,
-      css: css, el: el, pct: pct, last: last, depth: depth, label: label, stageName: stageName, path: path,
+      css: css, el: el, pct: pct, last: last, furthest: furthest, depth: depth, label: label, stageName: stageName, path: path,
       terminal: terminal, quietDays: quietDays, nodeColor: nodeColor, rank: rank,
       ENTRIES: ENTRIES, STEPS: STEPS, LANE_COLOR: LANE_COLOR, LANE_SHORT: LANE_SHORT, BUCKETS: BUCKETS,
       showTip: showTip, showBucketTip: showBucketTip, hideTip: hideTip, focus: focus, generated: data.generated };
@@ -500,7 +514,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
       var role = document.createElement('div'); role.className = 'js-role'; role.textContent = a.role;
       c.append(name, role);
       var l = document.createElement('td'); l.className = 'lane'; l.textContent = LANE_SHORT[a.lane] || a.lane;
-      var f = document.createElement('td'); f.textContent = label(last(a));
+      var f = document.createElement('td'); f.textContent = label(furthest(a));
       var s = document.createElement('td');
       var chip = document.createElement('span'); chip.className = 'js-chip ' + t.cls; chip.textContent = t.chip;
       s.append(chip);
