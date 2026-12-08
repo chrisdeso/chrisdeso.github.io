@@ -80,12 +80,13 @@
       "lane": "Support",
       "stages": [
         "Recruiter outreach",
-        "Recruiter screen"
+        "Recruiter screen",
+        "Applied"
       ],
       "outcome": "Ghosted",
       "via": null,
-      "applied": null,
-      "updated": "2026-10-03"
+      "applied": "2026-11-29",
+      "updated": "2026-11-29"
     },
     {
       "company": "Highspring",
@@ -384,12 +385,23 @@
       "updated": "2026-12-07"
     },
     {
+      "company": "YugabyteDB",
+      "role": "Support Engineer",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-03",
+      "updated": "2026-12-03"
+    },
+    {
       "company": "IBM",
       "role": "Entry Level Software Engineer 2027",
       "lane": "SWE",
       "stages": [
-        "Applied",
-        "Assessment"
+        "Applied"
       ],
       "outcome": "Pending",
       "via": null,
