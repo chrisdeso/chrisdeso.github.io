@@ -383,6 +383,114 @@
       "via": null,
       "applied": "2026-12-07",
       "updated": "2026-12-07"
+    },
+    {
+      "company": "Accruent",
+      "role": "Associate Software Engineer",
+      "lane": "SWE",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-13",
+      "updated": "2026-12-13"
+    },
+    {
+      "company": "ModernLoop",
+      "role": "Support and Sales Engineer",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-13",
+      "updated": "2026-12-13"
+    },
+    {
+      "company": "Zoho",
+      "role": "Technical Support Engineer - Enterprise Accounts",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-13",
+      "updated": "2026-12-13"
+    },
+    {
+      "company": "General Motors",
+      "role": "Automation Integration Engineer - HR Technology",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-14",
+      "updated": "2026-12-14"
+    },
+    {
+      "company": "Procore",
+      "role": "Software Engineer (UIAM Permissions)",
+      "lane": "SWE",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-14",
+      "updated": "2026-12-14"
+    },
+    {
+      "company": "Profound",
+      "role": "Support Engineer",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-14",
+      "updated": "2026-12-14"
+    },
+    {
+      "company": "WGI",
+      "role": "Software Engineer I (Corporate Innovation)",
+      "lane": "SWE",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
+      "company": "Wander",
+      "role": "Associate GTM Engineer",
+      "lane": "SWE",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
+      "company": "Cytora (Applied Systems)",
+      "role": "Solutions & Implementation Engineer",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-15",
+      "updated": "2026-12-15"
     }
   ]
 }
