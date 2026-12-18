@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08",
+  "generated": "2026-12-17",
   "ghost_days": 30,
   "applications": [
     {
@@ -45,7 +45,7 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
+      "outcome": "Ghosted",
       "via": null,
       "applied": "2026-11-10",
       "updated": "2026-11-10"
@@ -80,13 +80,12 @@
       "lane": "Support",
       "stages": [
         "Recruiter outreach",
-        "Recruiter screen",
-        "Applied"
+        "Recruiter screen"
       ],
       "outcome": "Ghosted",
       "via": null,
-      "applied": "2026-11-29",
-      "updated": "2026-11-29"
+      "applied": null,
+      "updated": "2026-10-03"
     },
     {
       "company": "Highspring",
@@ -123,12 +122,13 @@
         "Recruiter screen",
         "Hiring manager screen",
         "Assessment",
-        "Panel / final round"
+        "Panel / final round",
+        "Offer"
       ],
       "outcome": "Pending",
       "via": null,
       "applied": "2026-10-20",
-      "updated": "2026-12-07"
+      "updated": "2026-12-15"
     },
     {
       "company": "Brivo",
@@ -137,10 +137,10 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Auto-rejected",
-      "via": "email",
+      "outcome": "Ghosted",
+      "via": null,
       "applied": "2026-10-21",
-      "updated": "2026-11-30"
+      "updated": "2026-10-21"
     },
     {
       "company": "OpenAI",
@@ -197,10 +197,10 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Auto-rejected",
-      "via": "email",
+      "outcome": "Ghosted",
+      "via": null,
       "applied": "2026-11-06",
-      "updated": "2026-12-02"
+      "updated": "2026-11-06"
     },
     {
       "company": "Planview",
@@ -221,7 +221,7 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
+      "outcome": "Ghosted",
       "via": null,
       "applied": "2026-11-14",
       "updated": "2026-11-14"
@@ -257,7 +257,7 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
+      "outcome": "Ghosted",
       "via": null,
       "applied": "2026-11-15",
       "updated": "2026-11-15"
@@ -282,10 +282,10 @@
         "Applied",
         "Recruiter screen"
       ],
-      "outcome": "Rejected",
-      "via": "email",
+      "outcome": "Pending",
+      "via": null,
       "applied": "2026-11-16",
-      "updated": "2026-12-01"
+      "updated": "2026-11-25"
     },
     {
       "company": "DTCC",
@@ -385,7 +385,67 @@
       "updated": "2026-12-07"
     },
     {
-      "company": "YugabyteDB",
+      "company": "Accruent",
+      "role": "Associate Software Engineer",
+      "lane": "SWE",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-13",
+      "updated": "2026-12-13"
+    },
+    {
+      "company": "ModernLoop",
+      "role": "Support and Sales Engineer",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-13",
+      "updated": "2026-12-13"
+    },
+    {
+      "company": "Zoho",
+      "role": "Technical Support Engineer - Enterprise Accounts",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-13",
+      "updated": "2026-12-13"
+    },
+    {
+      "company": "General Motors",
+      "role": "Automation Integration Engineer - HR Technology",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-14",
+      "updated": "2026-12-14"
+    },
+    {
+      "company": "Procore",
+      "role": "Software Engineer (UIAM Permissions)",
+      "lane": "SWE",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-14",
+      "updated": "2026-12-14"
+    },
+    {
+      "company": "Profound",
       "role": "Support Engineer",
       "lane": "Support",
       "stages": [
@@ -393,32 +453,44 @@
       ],
       "outcome": "Pending",
       "via": null,
-      "applied": "2026-12-03",
-      "updated": "2026-12-03"
+      "applied": "2026-12-14",
+      "updated": "2026-12-14"
     },
     {
-      "company": "IBM",
-      "role": "Entry Level Software Engineer 2027",
+      "company": "WGI",
+      "role": "Software Engineer I (Corporate Innovation)",
       "lane": "SWE",
       "stages": [
         "Applied"
       ],
       "outcome": "Pending",
       "via": null,
-      "applied": "2026-12-03",
-      "updated": "2026-12-03"
+      "applied": "2026-12-15",
+      "updated": "2026-12-15"
     },
     {
-      "company": "Eve Legal",
-      "role": "Integrations Engineer",
+      "company": "Wander",
+      "role": "Associate GTM Engineer",
+      "lane": "SWE",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
+      "company": "Cytora (Applied Systems)",
+      "role": "Solutions & Implementation Engineer",
       "lane": "Support",
       "stages": [
         "Applied"
       ],
       "outcome": "Pending",
       "via": null,
-      "applied": "2026-12-07",
-      "updated": "2026-12-07"
+      "applied": "2026-12-15",
+      "updated": "2026-12-15"
     }
   ]
 }
