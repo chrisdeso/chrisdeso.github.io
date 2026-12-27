@@ -1,6 +1,6 @@
 ---
 title: rtpscope
-href: /rtpscope/talk/
+href: /blog/2026/12/rtpscope/
 summary: A browser video call that lowers its own picture quality when the connection gets worse, and says in plain words why the call looks bad.
 pitch: A WebRTC video call built end to end that steps its own quality down as the network degrades, and explains whose fault each drop was.
 detail: WebRTC · JavaScript · Python (aiohttp) · coturn · 720p / 480p / 360p ladder driven by getStats()
@@ -12,7 +12,7 @@ featured: true
 order: 2
 stack: [WebRTC, RTP, Python, JavaScript]
 links:
-  talk: /rtpscope/talk/
+  talk: /blog/2026/12/rtpscope/
   code: https://github.com/chrisdeso/rtpscope
 ---
 Each browser joins a room through a small aiohttp signaling server. Media goes peer

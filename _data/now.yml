@@ -8,7 +8,7 @@ sections:
       - text: postdeck, a JavaScript library that turns a blog post into a slideshow (on npm)
         url: https://www.npmjs.com/package/@chrisdeso/postdeck
       - text: rtpscope, a WebRTC call that explains its own quality drops (CS 4372)
-        url: /rtpscope/talk/
+        url: /blog/2026/12/rtpscope/
       - text: BirdCLEF+ 2026, picking out species in Pantanal field recordings (CS 4347, Kaggle)
         url: /blog/2026/12/listening-to-the-pantanal/
   - label: building

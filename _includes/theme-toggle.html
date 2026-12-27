@@ -1,0 +1,23 @@
+<script>
+    (function () {
+      var btn = document.querySelector(".theme-toggle"), root = document.documentElement;
+      var mq = matchMedia("(prefers-color-scheme: dark)");
+      function current() { return root.getAttribute("data-theme") || (mq.matches ? "dark" : "light"); }
+      function sync() { btn.setAttribute("aria-pressed", current() === "dark" ? "true" : "false"); }
+      btn.addEventListener("click", function () {
+        var t = current() === "dark" ? "light" : "dark";
+        var system = mq.matches ? "dark" : "light";
+        // Picking the system's theme drops the override, so the page follows the OS again.
+        if (t === system) {
+          root.removeAttribute("data-theme");
+          try { localStorage.removeItem("chrisdeso-theme"); } catch (e) {}
+        } else {
+          root.setAttribute("data-theme", t);
+          try { localStorage.setItem("chrisdeso-theme", t); } catch (e) {}
+        }
+        sync();
+      });
+      if (mq.addEventListener) mq.addEventListener("change", sync);
+      sync();
+    })();
+  </script>

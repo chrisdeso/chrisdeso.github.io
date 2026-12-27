@@ -1,0 +1,329 @@
+/* The rtpscope talk. Loads after site.css, which has the base tokens, the header, footer and
+   post details, and after postdeck. */
+:root {
+  --raised: #ffffff;
+  --line-2: #c8c8c4;
+  --accent-2: #0a5c4c;
+  --fault: #a15712;
+  --fault-soft: rgba(161, 87, 18, .12);
+  --ghost: color-mix(in srgb, var(--text-3) 75%, var(--bg));
+  --stage: #e8e8e5;
+  --hud-bg: #0d1110;
+  --hud-text: #e6ece9;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --raised: #222221; --line-2: #3d3d3b; --accent-2: #8ee5cd; --fault: #f0a35e; --fault-soft: rgba(240, 163, 94, .13); --stage: #080808; --hud-bg: #080808;
+  }
+}
+:root[data-theme="dark"] {
+  --raised: #222221; --line-2: #3d3d3b; --accent-2: #8ee5cd; --fault: #f0a35e; --fault-soft: rgba(240, 163, 94, .13); --stage: #080808; --hud-bg: #080808;
+}
+.talk { font: 17px/1.65 var(--sans); font-variant-ligatures: no-contextual; text-rendering: auto; }
+.talk :is(svg text, code, kbd, .hud) { font-variant-ligatures: none; }
+.talk code, .talk kbd { font-size: .86em; }
+.talk :not(pre) > code { background: var(--surface); padding: 1px 5px; border-radius: 4px; }
+.talk kbd { border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: .78em; }
+
+.present-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0; }
+.btn { font: 500 14px/1 var(--sans); color: var(--text); background: var(--raised); border: 1px solid var(--line-2); border-radius: 8px; padding: 9px 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.btn[hidden] { display: none; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+/* postdeck puts its Present button in .present-bar (data-postdeck-button); style it as the primary button */
+.present-bar .pd-present { margin: 0; order: -1; }
+.present-bar .pd-present button { font: 500 14px/1 var(--sans); min-height: 0; padding: 9px 14px; gap: 8px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: var(--bg); }
+.present-bar .pd-present button:hover { background: var(--accent-2); border-color: var(--accent-2); }
+.hint { font-size: 13px; color: var(--text-3); }
+
+section.slide { margin: 64px 0 0; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+section.slide h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.015em; font-weight: 650; margin: 0 0 16px; text-wrap: balance; }
+html:not([data-pd-mode]) .talk section h2 { font-size: var(--step-1); font-weight: 600; letter-spacing: -.02em; }
+[data-postdeck-notes="post"] aside.notes { display: block; margin: 20px 0 0; padding: 12px 16px; border-left: 3px solid var(--line-2); background: var(--surface); border-radius: 0 8px 8px 0; font-size: 15px; color: var(--text-2); }
+[data-postdeck-notes="post"] aside.notes::before { content: "Speaker notes"; display: block; font-weight: 600; font-size: 14px; color: var(--text-2); margin-bottom: 4px; }
+aside.notes:empty { display: none !important; }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li + li { margin-top: 4px; }
+/* reading text in the post, as in the other posts; charts, tables and slide text stay sans */
+.talk p[data-only="post"], .appendix > p { font-family: var(--font-serif); font-size: var(--step-0); line-height: 1.6; letter-spacing: -.005em; text-wrap: pretty; margin: var(--space-s) 0; }
+
+.points { list-style: none; padding: 0; margin: 0 0 16px; }
+.points li { position: relative; padding-left: 22px; }
+.points li + li { margin-top: 8px; }
+.points li::before { content: ""; position: absolute; left: 4px; top: .7em; width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
+.points.plain li::before { background: var(--line-2); }
+
+figure { margin: 20px 0; }
+figcaption { font-size: 14px; color: var(--text-2); margin-top: 8px; }
+.fig-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* :where keeps this below .play svg and leaves the site's icons alone */
+:where(section.slide) svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--sans); font-size: 15px; fill: var(--text-2); font-variant-numeric: tabular-nums; }
+.dg .t { font-family: var(--sans); font-weight: 600; font-size: 20px; fill: var(--text); }
+.dg .s { font-size: 16px; fill: var(--text-3); }
+html:not([data-pd-mode]) .dg:not(.arch) text:not(.t, .s) { font-size: 17px; }
+.dg.arch text { font-size: 19px; }
+.dg.arch .t { font-size: 22px; }
+.dg.arch .s { font-size: 18px; }
+.dg .a { fill: var(--accent); }
+.dg .f { fill: var(--fault); }
+.dg .bx { fill: var(--raised); stroke: var(--line-2); stroke-width: 1.5; }
+.dg .bx.hi { stroke: var(--accent); stroke-width: 2; fill: var(--accent-soft); }
+.dg .zone { fill: none; stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 6 6; }
+.dg .ar { fill: none; stroke: var(--text-2); stroke-width: 1.8; }
+.dg .ar.acc { stroke: var(--accent); stroke-width: 3; }
+.dg .ar.dash { stroke-dasharray: 6 5; }
+.dg .ar.dot { stroke-dasharray: 2 5; stroke-linecap: round; }
+.dg .ar.f { stroke: var(--fault); }
+.dg .life { stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 4 6; }
+.dg .mk { fill: var(--text-2); }
+.dg .mk.acc { fill: var(--accent); }
+.dg .faultband { fill: var(--fault-soft); }
+.dg .lab-bg { fill: var(--bg); }
+
+.chart text { font-family: var(--sans); font-size: 17px; fill: var(--text-3); font-variant-numeric: tabular-nums; }
+.chart .ttl { font-family: var(--sans); font-size: 19px; font-weight: 500; fill: var(--text-2); }
+.chart .lab { font-family: var(--sans); font-size: 19px; fill: var(--text-2); }
+.chart .lab.hi { fill: var(--text); font-weight: 600; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .fault { fill: var(--fault-soft); }
+.chart .band { fill: var(--fault); font-size: 18px; }
+.chart .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.chart .ln.acc { stroke: var(--accent); }
+.chart .ln.ink { stroke: var(--text-2); }
+.chart .ln.ghost { stroke: var(--ghost); stroke-width: 2; }
+.chart .rng { stroke-width: 4; stroke-linecap: round; opacity: .35; }
+.chart .rng.acc { stroke: var(--accent); }
+.chart .rng.ink { stroke: var(--text-2); }
+.chart .dot.acc { fill: var(--accent); }
+.chart .dot.ink { fill: var(--text-2); }
+.chart .val { font-size: 18px; font-weight: 500; }
+.chart .val.acc, .chart .end.acc { fill: var(--accent); }
+.chart .val.ink, .chart .end.ink { fill: var(--text-2); }
+.chart .end { font-size: 17px; }
+.chart .ph { stroke: var(--text); stroke-width: 1.5; }
+.trace { width: 100%; height: 110px; }
+.trace .fault { fill: var(--fault-soft); }
+.trace .ln { fill: none; stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--text-2); }
+td.n, th.n { text-align: right; }
+td.n { font-family: var(--mono); font-size: .92em; }
+.table-scroll { overflow-x: auto; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px 32px; margin: 20px 0; }
+.stat { border-top: 2px solid var(--line); padding-top: 10px; }
+.stat b { display: block; font-size: 30px; font-weight: 650; line-height: 1.1; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.stat b.acc { color: var(--accent); }
+.stat span { display: block; font-size: 13.5px; color: var(--text-2); margin-top: 4px; line-height: 1.35; }
+
+.ladder { display: grid; gap: 6px; margin: 8px 0 16px; }
+.rung { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rung .fill { height: 14px; border-radius: 3px; background: var(--accent); }
+.rung .fill.r1 { width: 50%; opacity: .7; } .rung .fill.r2 { width: 25%; opacity: .45; }
+.rung small { color: var(--text-3); font-size: 13px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--text-2); margin: 6px 0; }
+.legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; background: var(--accent); border-radius: 2px; }
+.legend i.ink { background: var(--text-2); } .legend i.ghost { background: var(--ghost); } .legend i.fault { height: 12px; background: var(--fault-soft); border: 1px solid var(--fault); }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--text-3) 0 5px, transparent 5px 9px); }
+.grid-2, .grid-75 { display: grid; gap: 20px; }
+.grid-2 { align-items: start; }
+
+.title-slide .wordmark { font-size: 54px; font-weight: 700; letter-spacing: -.035em; line-height: 1; margin: 8px 0 12px; }
+.title-slide .sub { font-size: 20px; color: var(--text-2); max-width: 34em; margin: 0 0 18px; }
+.title-slide .names { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 16px; margin: 14px 0 0; }
+.title-slide .names .person { display: flex; flex-direction: column; font-weight: 600; }
+.title-slide .names small { color: var(--text-2); font-size: 14px; font-weight: 400; }
+.trace-cap { font-size: 13.5px; color: var(--text-2); margin: 4px 0 0; }
+
+.demo-frame { position: relative; aspect-ratio: 4 / 3; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.demo-frame iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 960px; border: 0; background: #fff; display: none; transform: scale(var(--k, .5)); transform-origin: 0 0; }
+.demo.live .demo-frame iframe { display: block; }
+.demo.live .demo-fallback { display: none; }
+.demo-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 6% 8%; gap: 10px; }
+.demo-fallback .state { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--text-2); display: flex; align-items: center; gap: 10px; }
+.demo[data-state="idle"] .state { display: none; }
+.demo-fallback .state::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--line-2); }
+.demo[data-state="checking"] .state::before { background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .demo[data-state="checking"] .state::before { animation: pulse 1s infinite alternate; } }
+.demo[data-state="down"] .state::before { background: var(--fault); }
+@keyframes pulse { to { opacity: .25; } }
+/* until the call loads, the post shows a short panel instead of an empty 4:3 frame */
+html:not([data-pd-mode]) .demo:not(.live) .demo-frame { aspect-ratio: auto; }
+html:not([data-pd-mode]) .demo-fallback { position: static; padding: 24px; }
+.demo-fallback h3 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.demo-fallback p { margin: 0; color: var(--text-2); font-size: 15px; max-width: 40em; }
+.demo-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+
+.replay { --hud-font: 13px; }
+.replay-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.replay-grid > div, .replay-side > div, .grid-2 > *, .grid-75 > * { min-width: 0; }
+.replay-ctl { display: flex; gap: 12px; align-items: center; margin: 10px 0 0; }
+.replay-ctl input[type=range] { flex: 1; accent-color: var(--accent); min-width: 0; }
+.replay-ctl .t { font: 500 14px var(--mono); color: var(--text-2); min-width: 72px; text-align: right; font-variant-numeric: tabular-nums; }
+.replay-ctl select { font: 13px var(--mono); background: var(--raised); color: var(--text); border: 1px solid var(--line-2); border-radius: 6px; padding: 6px; }
+.play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--bg); cursor: pointer; display: grid; place-items: center; flex: none; }
+.play svg { width: 16px; height: 16px; fill: currentColor; }
+.hud { background: var(--hud-bg); color: var(--hud-text); border-radius: 10px; padding: 14px 16px; font: var(--hud-font)/1.55 var(--mono); white-space: pre; overflow-x: auto; min-height: 7.6em; }
+.hud-cap { font-size: 13px; color: var(--text-2); margin: 6px 0 12px; }
+.side-ladder { display: grid; gap: 6px; }
+.side-ladder div { font: 13px var(--sans); font-variant-numeric: tabular-nums; color: var(--text-3); }
+.side-ladder div i { height: 22px; border-radius: 4px; border: 1.5px solid var(--line-2); display: flex; align-items: center; padding: 0 8px; font-style: normal; font-size: 12px; }
+.side-ladder div.on { color: var(--text); }
+.side-ladder div.on i { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.verdict { font-size: 14px; line-height: 1.5; color: var(--text-2); margin: 10px 0 0; }
+@media (prefers-reduced-motion: no-preference) { .side-ladder div i { transition: background .15s; } }
+
+.appendix h2 { font-size: 24px; margin: 0 0 12px; }
+.appendix { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); }
+.src td { width: 50%; word-break: break-word; } .src td code { word-break: break-all; }
+
+.ladder.big { gap: 12px; }
+.title-top { display: grid; gap: 20px; align-items: center; }
+.join { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.qr { width: 200px; background: #fff; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
+.qr svg { display: block; width: 100%; height: auto; }
+.join-url { margin: 4px 0 0; font: 600 15px/1.3 var(--mono); color: var(--text); }
+.join-url span { white-space: nowrap; }
+.join-note { margin: 0; font-size: 14px; color: var(--text-2); }
+body.qr-off .qr-block { display: none !important; }
+.demo-grid { display: grid; gap: 20px; }
+.demo-grid > * { min-width: 0; }
+@media (min-width: 700px) {
+  .title-top { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+@media (min-width: 700px) {
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  html:not([data-pd-mode]) .replay-side { display: grid; grid-template-columns: 410px minmax(0, 1fr); gap: 16px; align-items: start; }
+}
+@media (max-width: 640px) {
+  .talk { font-size: 16px; }
+  .fig-scroll > svg { min-width: 700px; }
+  .hint { display: none; }
+  .trade { min-width: 460px; }
+  .replay { --hud-font: min(11px, 2.8vw); }
+  html:not([data-pd-mode]) .demo-side .qr { display: none; }
+}
+
+/* present and print (postdeck): the stage is 1600x900 (data-postdeck-size), as before.
+   [data-pd-mode] is set on <html> while presenting, printing, and in the speaker window,
+   so the printed slides use the same sizes as the projected ones. */
+.talk[data-postdeck] { --pd-bg: var(--bg); --pd-fg: var(--text); --pd-stage: var(--stage); --pd-accent: var(--accent); --pd-font: var(--sans); --pd-font-size: 28px; --pd-pad: 56px 96px 0; }
+[data-pd-mode] section.slide { border: 0; line-height: 1.45; }
+[data-pd-mode] .slide h2 { font-size: 58px; line-height: 1.08; letter-spacing: -.03em; margin: 0 0 30px; max-width: 24ch; }
+[data-pd-mode] .slide .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; padding-bottom: 20px; gap: 24px; }
+[data-pd-mode] .slide .body > * { flex-shrink: 0; }
+[data-pd-mode] .slide .body.grid-2, [data-pd-mode] .slide .body.grid-75 { display: grid; align-content: safe center; }
+[data-pd-mode] .slide .dg, [data-pd-mode] .slide .chart { max-height: var(--h, 560px); }
+[data-pd-mode] .slide h2 { max-width: 40ch; }
+[data-pd-mode] .slide .points li { padding-left: 34px; }
+[data-pd-mode] .slide .points li::before { width: 10px; height: 10px; top: .62em; }
+[data-pd-mode] .slide .points li + li { margin-top: 16px; }
+[data-pd-mode] .slide .grid-2 { grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+[data-pd-mode] .slide .grid-75 { grid-template-columns: 7fr 5fr; gap: 56px; align-items: center; }
+[data-pd-mode] .slide .fig-scroll > svg { min-width: 0; }
+[data-pd-mode] .slide figure { margin: 0; }
+[data-pd-mode] .slide figcaption { font-size: 22px; }
+[data-pd-mode] .slide table { font-size: 24px; }
+[data-pd-mode] .slide th { font-size: 20px; }
+[data-pd-mode] .slide .stats { gap: 24px 56px; }
+[data-pd-mode] .slide .stat b { font-size: 56px; }
+[data-pd-mode] .slide .stat span { font-size: 22px; margin-top: 6px; }
+[data-pd-mode] .slide .stat { padding-top: 14px; border-top-width: 3px; }
+[data-pd-mode] .slide .legend { font-size: 22px; }
+[data-pd-mode] .slide .rung { font-size: 21px; grid-template-columns: 90px 1fr auto; }
+[data-pd-mode] .slide .rung .fill { height: 22px; }
+[data-pd-mode] .slide .rung small { font-size: 18px; }
+[data-pd-mode] .title-slide .wordmark { font-size: 150px; line-height: 1; letter-spacing: -.035em; margin: 30px 0 20px; }
+[data-pd-mode] .title-slide .sub { font-size: 34px; }
+[data-pd-mode] .title-slide .names { font-size: 26px; gap: 10px 48px; margin-top: 30px; }
+[data-pd-mode] .title-slide .names small { font-size: 21px; }
+[data-pd-mode] .trace { height: 170px; }
+[data-pd-mode] .trace-cap { font-size: 20px; }
+[data-pd-mode] .demo-fallback h3 { font-size: 40px; }
+[data-pd-mode] .demo-fallback p { font-size: 23px; }
+[data-pd-mode] .demo-fallback .state { font-size: 20px; }
+[data-pd-mode] .btn { font-size: 19px; padding: 12px 18px; }
+[data-pd-mode] .replay { --hud-font: 16.5px; }
+[data-pd-mode] .replay-grid { grid-template-columns: 1fr 470px; gap: 28px; }
+[data-pd-mode] .replay-ctl .t { font-size: 20px; }
+[data-pd-mode] .replay-ctl select { font-size: 18px; }
+[data-pd-mode] .play { width: 52px; height: 52px; }
+[data-pd-mode] .hud-cap, [data-pd-mode] .verdict { font-size: 19px; }
+[data-pd-mode] .side-ladder div { font-size: 18px; }
+[data-pd-mode] .side-ladder div i { height: 34px; font-size: 16px; }
+[data-pd-mode] .slide .ladder.big { gap: 22px; }
+[data-pd-mode] .slide .ladder.big .rung { font-size: 30px; grid-template-columns: 110px 1fr auto; }
+[data-pd-mode] .slide .ladder.big .rung .fill { height: 44px; border-radius: 6px; }
+[data-pd-mode] .slide .ladder.big .rung small { font-size: 26px; color: var(--text-2); }
+[data-pd-mode] .title-top { grid-template-columns: minmax(0, 1fr) 250px; gap: 48px; }
+[data-pd-mode] .title-top .qr { width: 230px; }
+[data-pd-mode] .title-top .join-url { font-size: 18px; }
+.closing { margin: 0; font-weight: 500; }
+.s-foot { margin-top: auto; height: 84px; display: flex; align-items: center; gap: 28px; border-top: 1px solid var(--line); font-size: 18px; font-weight: 500; color: var(--text-2); }
+.s-foot .brandmark { font-family: var(--sans); font-weight: 700; color: var(--text-2); letter-spacing: -.01em; }
+.s-foot .ticks { flex: 1; display: flex; gap: 22px; align-items: flex-end; }
+.s-foot .grp { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.s-foot .grp b { font-size: 16px; font-weight: 500; color: var(--text-2); }
+.s-foot .grp.cur b { color: var(--accent); }
+.s-foot .tk { display: flex; gap: 5px; align-items: flex-end; height: 12px; }
+.s-foot .tk i { flex: 1; height: 4px; border-radius: 2px; background: var(--line-2); }
+.s-foot .tk i.on { background: var(--accent); height: 12px; }
+.s-foot .count { font-variant-numeric: tabular-nums; }
+
+.trade td, .trade th { padding: 10px 12px; }
+.trade td.give { font-size: 1.25em; font-weight: 650; color: var(--text); white-space: nowrap; }
+.bignum { margin: 0; font-size: 56px; line-height: 1; font-weight: 650; letter-spacing: -.03em; color: var(--fault); font-variant-numeric: tabular-nums; }
+.formula { margin: 0; font-size: 17px; font-weight: 500; color: var(--text); }
+.axis-note { margin: 4px 0 0; font-size: 13px; color: var(--text-3); }
+.chart .bar.n { fill: var(--line-2); } .chart .bar.n2 { fill: var(--text-3); } .chart .bar.a { fill: var(--accent); }
+.chart .val.in { fill: var(--bg); font-weight: 600; }
+.chart .val.in.ink { fill: var(--text); }
+.chart .okzone { fill: var(--accent-soft); }
+.chart .p95 { fill: var(--accent); opacity: .45; }
+.chart .thr { stroke: var(--fault); stroke-width: 2; stroke-dasharray: 6 5; }
+/* "end-to-end delay" does not fit beside its line in the narrower post, so these sit above it */
+html:not([data-pd-mode]) .chart .end.ink { text-anchor: end; transform: translate(-8px, -14px); }
+.chart .thr-lab { fill: var(--fault); font-size: 18px; }
+.demo-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+@media (min-width: 700px) { .demo-grid { grid-template-columns: minmax(0, 1fr) 220px; align-items: start; } }
+[data-pd-mode] .slide p { margin: 0; }
+[data-pd-mode] .slide .trade { font-size: 25px; }
+[data-pd-mode] .slide .trade td, [data-pd-mode] .slide .trade th { padding: 18px 16px; }
+[data-pd-mode] .slide .bignum { font-size: 150px; margin-bottom: 18px; }
+[data-pd-mode] .slide .formula { font-size: 32px; }
+[data-pd-mode] .slide .axis-note { font-size: 20px; }
+[data-pd-mode] .slide .chart.tight text { font-size: 22px; }
+[data-pd-mode] .slide .chart.tight .ttl { font-size: 23px; }
+[data-pd-mode] .demo-slide h2 { font-size: 44px; margin-bottom: 18px; }
+[data-pd-mode] .slide .body.demo-grid { display: grid; grid-template-columns: 864px minmax(0, 1fr); gap: 48px; align-content: safe center; align-items: center; }
+[data-pd-mode] .demo-frame { width: 864px; height: 648px; aspect-ratio: auto; }
+[data-pd-mode] .demo-side .qr { width: 300px; border-radius: 14px; }
+[data-pd-mode] .demo-side .join-url { font-size: 24px; margin-top: 10px; }
+[data-pd-mode] .demo-side .join-note { font-size: 22px; }
+[data-pd-mode] .demo-side .demo-bar { flex-direction: column; align-items: flex-start; }
+
+/* postdeck's own controls: follow the page's theme, sit above the slide's footer, and leave
+   the position to that footer. The notes button waits until a slide has notes. */
+:root[data-theme="light"] .pd-ui { color-scheme: light; }
+:root[data-theme="dark"] .pd-ui { color-scheme: dark; }
+.pd-progress { display: none; }
+/* in a layer that comes before postdeck's (see talk.html), or its own !important would win */
+@layer talk { .no-notes .pd-bar [data-a="notes"] { display: none !important; } }
+@media not all and (min-aspect-ratio: 17/9) { .pd-bar { top: 4px; bottom: auto; } }
+
+/* Printing the page as a post (Ctrl+P): no site chrome or controls.
+   "Print / Save PDF" (or P while presenting, or ?print) prints the slides instead:
+   postdeck sets [data-pd-mode=print], one 1600x900 slide per page, notes hidden. */
+@media print {
+  html:not([data-pd-mode]) :is(.site-header, .site-footer, .skip, .present-bar, .post-nav, .replay-ctl, .demo-bar) { display: none !important; }
+  html:not([data-pd-mode]) section.slide { break-inside: avoid; }
+  [data-pd-mode="print"] .demo-bar { display: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

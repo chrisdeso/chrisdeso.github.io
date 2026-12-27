@@ -1,9 +1,9 @@
-// /rtpscope/talk/: standalone page presented with postdeck (self-hosted under /assets/vendor/postdeck/).
+// /blog/2026/12/rtpscope/: standalone page presented with postdeck (self-hosted under /assets/vendor/postdeck/).
 import { writeFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 import { watchConsole, stubPrint, expectSlideFits, pdfPageCount, stepThrough } from "./helpers.mjs";
 
-const URL = "/rtpscope/talk/";
+const URL = "/blog/2026/12/rtpscope/";
 const ROOT = "article[data-postdeck]";
 
 test.describe("rtpscope talk (postdeck)", () => {
@@ -83,6 +83,29 @@ test.describe("rtpscope talk (postdeck)", () => {
     expect(errors, "no console errors").toEqual([]);
   });
 
+  test("the call opens with camera and mic off, and #sources opens the table", async ({ page }) => {
+    await page.goto(URL);
+    const href = await page.locator("[data-demo-open]").getAttribute("href");
+    expect(href).toContain("room=talk");
+    expect(href).not.toMatch(/(cam|mic)=on/);
+    const table = page.locator("#sources table");
+    await expect(table).toBeHidden();
+    await page.goto(`${URL}#sources`);
+    await expect(table).toBeVisible();
+  });
+
+  test("T and the header button share the site's theme setting", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto(URL);
+    const theme = () => page.evaluate(() => [document.documentElement.getAttribute("data-theme"), localStorage.getItem("chrisdeso-theme")]);
+    await page.keyboard.press("t");
+    expect(await theme()).toEqual(["dark", "dark"]);
+    await page.locator(".theme-toggle").click();
+    expect(await theme()).toEqual([null, null]);
+    await page.goto(`${URL}?theme=dark`);
+    expect(await theme(), "?theme= is not saved").toEqual(["dark", null]);
+  });
+
   test("without JavaScript the talk is still readable", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 1280, height: 800 } });
     const page = await ctx.newPage();
@@ -92,7 +115,10 @@ test.describe("rtpscope talk (postdeck)", () => {
     await expect(root.locator("h1").first()).toBeVisible();
     const headings = root.locator(":scope > section h2");
     expect(await headings.count()).toBeGreaterThan(1);
-    for (const h of await headings.all()) await expect(h).toBeVisible();
+    // the title slide's wordmark is for the slides only; the post has its own title
+    for (const h of await headings.all()) {
+      if (await h.evaluate((el) => !el.closest("[data-only='slides']"))) await expect(h).toBeVisible();
+    }
     // step reveals are not hidden when nothing will reveal them
     for (const s of await root.locator("[data-step]").all()) {
       if (await s.evaluate((el) => !el.closest("[hidden], .notes, [data-only='slides']"))) {
