@@ -1,0 +1,10 @@
+<nav class="post-nav" aria-label="More writing">
+  <a href="{{ '/blog/' | relative_url }}"><span class="k">Back to</span><span class="t">All writing</span></a>
+  {%- if proj.links.talk and proj.links.talk != page.url %}
+  <a class="next" href="{{ proj.links.talk | relative_url }}"><span class="k">Same project</span><span class="t">Slides from the talk</span></a>
+  {%- elsif page.next %}
+  <a class="next" href="{{ page.next.url | relative_url }}"><span class="k">Newer</span><span class="t">{{ page.next.title }}</span></a>
+  {%- elsif page.previous %}
+  <a class="next" href="{{ page.previous.url | relative_url }}"><span class="k">Older</span><span class="t">{{ page.previous.title }}</span></a>
+  {%- endif %}
+</nav>

@@ -5,7 +5,7 @@ CS @ Texas State University.
 
 *Shipped*
 - [postdeck, a JavaScript library that turns a blog post into a slideshow (on npm)](https://www.npmjs.com/package/@chrisdeso/postdeck)
-- [rtpscope, a WebRTC call that explains its own quality drops (CS 4372)](https://chrisdeso.com/rtpscope/talk/)
+- [rtpscope, a WebRTC call that explains its own quality drops (CS 4372)](https://chrisdeso.com/blog/2026/12/rtpscope/)
 - [BirdCLEF+ 2026, picking out species in Pantanal field recordings (CS 4347, Kaggle)](https://chrisdeso.com/blog/2026/12/listening-to-the-pantanal/)
 
 *Building*

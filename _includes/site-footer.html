@@ -1,0 +1,11 @@
+<footer class="site-footer">
+    <div class="bar">
+      <ul>
+        {% if site.email %}<li><a href="mailto:{{ site.email }}">Email</a></li>{% endif %}
+        <li><a href="https://github.com/chrisdeso">GitHub</a></li>
+        <li><a href="https://linkedin.com/in/chrisdeso">LinkedIn</a></li>
+        <li><a href="{{ '/blog/feed.xml' | relative_url }}">RSS</a></li>
+      </ul>
+      <p>&copy; {{ site.time | date: '%Y' }} {{ site.author }}</p>
+    </div>
+  </footer>

@@ -1,0 +1,57 @@
+{%- comment -%}
+  A post that is also a postdeck slide deck. Same header, footer and post details as the other
+  posts. Front matter: css and js are lists of the deck's own files.
+{%- endcomment -%}
+<!doctype html>
+<html lang="{{ site.lang | default: 'en-US' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include theme-head.html %}
+  <script>
+    // ?theme=light or ?theme=dark picks the theme for this visit without saving it.
+    (function () {
+      var t = new URLSearchParams(location.search).get("theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  {% seo %}
+  {% feed_meta %}
+  <link rel="icon" href="{{ '/favicon.ico' | relative_url }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+  <style>@layer talk, postdeck;</style>
+  <link rel="stylesheet" href="{{ '/assets/vendor/postdeck/0.1.0/postdeck.min.css' | relative_url }}">
+  <script defer src="{{ '/assets/vendor/postdeck/0.1.0/postdeck.min.js' | relative_url }}"></script>
+  {% for href in page.css %}<link rel="stylesheet" href="{{ href | relative_url }}">
+  {% endfor -%}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  {% include site-header.html %}
+
+  <main id="main" class="wrap wrap-wide">
+<article class="talk" data-postdeck data-postdeck-size="1600x900">
+<header class="prose" data-only="post">
+  {% include post-head.html %}
+  <div class="present-bar" data-postdeck-button>
+    <button type="button" class="btn" id="print-btn">Print / Save PDF</button>
+    <button type="button" class="btn" id="notes-btn" aria-pressed="false" hidden>Speaker notes</button>
+    <span class="hint">Shift+F to present, arrow keys to move, Esc to leave</span>
+  </div>
+</header>
+
+{{ content }}
+</article>
+
+{% include post-nav.html %}
+  </main>
+
+  {% include site-footer.html %}
+  {% include theme-toggle.html %}
+  {% for src in page.js %}<script src="{{ src | relative_url }}"></script>
+  {% endfor -%}
+</body>
+</html>

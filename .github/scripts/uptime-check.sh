@@ -18,7 +18,7 @@
 set -euo pipefail
 
 SITE="${SITE:-https://chrisdeso.com}"
-PATHS="${PATHS:-/ /blog/ /projects/ /now/ /rtpscope/talk/ /blog/2026/12/listening-to-the-pantanal/}"
+PATHS="${PATHS:-/ /blog/ /projects/ /now/ /blog/2026/12/rtpscope/ /blog/2026/12/listening-to-the-pantanal/}"
 MATCH="${MATCH:-Chris de Sousa}"
 MAX_TIME="${MAX_TIME:-5}"
 CERT_MIN_DAYS="${CERT_MIN_DAYS:-14}"

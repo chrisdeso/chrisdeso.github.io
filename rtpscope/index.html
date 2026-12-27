@@ -210,7 +210,7 @@ canvas.spark { width: 100%; height: 30px; display: block; margin-top: 6px; }
 <p class="lede">A video call we build end to end. It steps its own quality down when the network gets worse and explains every drop it couldn't avoid.</p>
 
 <div class="note">
-  <p>I wrote this brief before we built anything. Some plans changed: the final ladder is 720p, 480p and 360p. The <a href="/rtpscope/talk/">final talk (7 Dec 2026)</a> has what we built and measured.</p>
+  <p>I wrote this brief before we built anything. Some plans changed: the final ladder is 720p, 480p and 360p. The <a href="/blog/2026/12/rtpscope/">final talk (7 Dec 2026)</a> has what we built and measured.</p>
 </div>
 
 <p>rtpscope is a <strong>video call app we build ourselves</strong>: a browser client plus a small Python server. It lowers its own video quality (1080p, then 720p, then 480p) when the network gets worse. It also tells you <strong>why</strong> each quality drop happened: the sender's connection, the receiver's connection, a jittery network, or one of the computers. That's our CS 4372 project (Project #5). Progress report <strong>Oct 28</strong>, presentation <strong>Nov 23</strong>, code and final report <strong>Dec 5</strong>.</p>

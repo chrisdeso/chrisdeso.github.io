@@ -1,6 +1,6 @@
 # rtpscope talk: sources
 
-Each number on the talk page (`rtpscope/talk/index.html`) and the file it comes from. Paths are in the rtpscope repo (github.com/chrisdeso/rtpscope) unless marked "course folder". Files under `runs/` are the raw per-run CSVs on the laptop that made them (the folder is gitignored); `results/` holds the committed summaries. Runs were made at commit `d7b475f`; `adapt.js` is unchanged between that commit and the one the replay player copies. The replay's `decide()` reproduces the logged rung and reason on 126 of 126 ticks of `runs/final-bw-1/S2/S2.csv` (sender a).
+Each number on the talk page (`_posts/2026-12-07-rtpscope.html`) and the file it comes from. Paths are in the rtpscope repo (github.com/chrisdeso/rtpscope) unless marked "course folder". Files under `runs/` are the raw per-run CSVs on the laptop that made them (the folder is gitignored); `results/` holds the committed summaries. Runs were made at commit `d7b475f`; `adapt.js` is unchanged between that commit and the one the replay player copies. The replay's `decide()` reproduces the logged rung and reason on 126 of 126 ticks of `runs/final-bw-1/S2/S2.csv` (sender a).
 
 | number | file |
 |---|---|
@@ -26,4 +26,3 @@ Each number on the talk page (`rtpscope/talk/index.html`) and the file it comes 
 | Course concepts per slide: RTP over UDP, UDP without reliability or congestion control, DASH, playout buffering and delay, congestion control (11/11); color and YCbCr 4:2:0 at 12 bits per pixel (Classes 5, 8); DCT and quantization (Classes 6, 7); motion compensation (Classes 8, 9); rate control with maxrate, PSNR and SSIM (Class 10); PSNR (Class 9); QoS (Class 1); Nyquist and McGurk effect (Class 13); perceptual audio coding (Classes 14, 15) | course folder `Lectures/2026-11-11-multimedia-class.pdf`, `Class01_MM.pdf` and `Class05_MM.pdf` to `Class15_MM.pdf`; final report section 2.3; `AUDIT_2026-12-01.md` section 2a |
 | Raw RGB rate 663.6 Mb/s (1280 x 720 x 24 bits x 30 fps); raw 4:2:0 rate 331.8 Mb/s, about 276:1 at the 1.2 Mb/s top rung; compression 113:1 (S2, 180p, 27.3 fps, 167 kb/s) and 917:1 (S0, 720p, 14.6 fps, 176 kb/s) | computed from `results/bw-n3.md` (send kb/s, recv height, recv fps); final report section 3.2 |
 | Who did what | git history of the branches; final report section 4 |
-| Join link on the title and demo slides: `https://call.chrisdeso.com/?room=talk`, QR drawn offline with segno 1.6.6 (error correction M, 4-module quiet zone) | `src/rtpscope/call/static/call.js` (room and strategy parameters) |
