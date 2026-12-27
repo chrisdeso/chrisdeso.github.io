@@ -1,5 +1,6 @@
-// Weekly view for /job-search/: applications sent per calendar week (above the line)
-// and replies received per week (below it), one small block per application.
+// Weekly view for /job-search/: applications sent per calendar week (above the line) and the ones
+// that got a reply (below it, in the week of the last contact), one small block per application.
+// Roles with no application, such as a recruiter's first contact, are left out.
 (function () {
   if (!window.JobViz) return;
 
@@ -8,9 +9,10 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
+      // The figures and the key stay in view when a long chart scrolls sideways.
+      '.jv-wk-sum, .jv-wk-key { position: sticky; left: 0; }',
       '.jv-wk-sum { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--text-2); margin: 0 0 10px; }',
       '.jv-wk-sum b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }',
-      '.js-chart svg.jv-wk-svg { min-width: 0; }',
       '.js-chart text.jv-wk-t { font-size: 11px; fill: var(--text-3); font-variant-numeric: tabular-nums; }',
       '.js-chart text.jv-wk-t.now { fill: var(--text-2); font-weight: 600; }',
       '.js-chart text.jv-wk-c { font-size: 11px; fill: var(--text-2); font-variant-numeric: tabular-nums; }',
@@ -24,34 +26,36 @@
       '.js-chart.focus .jv-wk-b.on { opacity: 1; stroke: var(--text); stroke-width: 1.5; }',
       '.jv-wk-key { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-2); }',
       '.jv-wk-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }',
-      '.jv-wk-key i.hatch { background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(255,255,255,.38) 3px 5px); }',
-      '.jv-wk-key b { color: var(--text); font-weight: 600; margin-left: 4px; }'
+      '.jv-wk-key i.hatch { background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(255,255,255,.38) 3px 5px); }'
     ].join('\n');
     document.head.appendChild(st);
   }
 
   // Dates as whole days since the epoch (UTC), so week maths ignores time zones and DST.
   function dayNum(s) { var p = s.split('-'); return Math.floor(Date.UTC(+p[0], p[1] - 1, +p[2]) / 864e5); }
+  function localDayNum(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
   function weekOf(day) { return Math.floor((day + 3) / 7); } // Monday-based weeks (1970-01-01 was a Thursday)
   function weekStart(w) { return new Date((w * 7 - 3) * 864e5); }
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-  // A reply is anything that came back from the company: a rejection, an offer, or reaching any stage past the first.
-  function replied(c, a) {
-    return ['Rejected', 'Auto-rejected', 'Accepted', 'Declined'].indexOf(a.outcome) >= 0 || c.depth(a) >= 1;
+  // A reply is a decision, or any stage that came after the application was sent.
+  function replied(a) {
+    return ['Rejected', 'Auto-rejected', 'Accepted', 'Declined'].indexOf(a.outcome) >= 0 ||
+      a.stages.lastIndexOf('Applied') < a.stages.length - 1;
   }
 
   function render(container, c) {
-    var d3 = c.d3, list = c.list;
+    var d3 = c.d3, list = c.list.filter(function (a) { return a.stages.indexOf('Applied') >= 0; });
+    if (!list.length) { container.append(c.el('p', 'empty', 'No applications sent in this track.')); return; }
     var buckets = c.BUCKETS;
     var bucketOf = function (a) { for (var i = 0; i < buckets.length; i++) if (buckets[i].test(a)) return i; return buckets.length - 1; };
     var byBucket = function (a, b) { return bucketOf(a) - bucketOf(b) || (a.applied || a.updated).localeCompare(b.applied || b.updated); };
 
     var dated = list.filter(function (a) { return a.applied; });
     var undated = list.filter(function (a) { return !a.applied; }).sort(byBucket);
-    var replies = list.filter(function (a) { return a.updated && replied(c, a); });
+    var replies = list.filter(function (a) { return a.updated && replied(a); });
 
-    var today = weekOf(dayNum(c.generated || new Date().toISOString().slice(0, 10)));
+    var today = weekOf(localDayNum(c.today));
     var weeks = dated.map(function (a) { return weekOf(dayNum(a.applied)); })
       .concat(replies.map(function (a) { return weekOf(dayNum(a.updated)); }));
     var w0 = weeks.length ? Math.min.apply(null, weeks) : today;
@@ -74,10 +78,12 @@
     item(dated.length, 'sent over ' + paceWeeks + (paceWeeks === 1 ? ' week' : ' weeks'));
     item((dated.length / paceWeeks).toFixed(1), 'a week on average');
     item(replies.length, replies.length === 1 ? 'reply so far' : 'replies so far');
-    if (undated.length) item(undated.length, 'with no applied date');
-    container.append(sum);
+    if (undated.length) item(undated.length, 'more undated');
+    var root = c.el('div'), boxWidth = container.clientWidth || 560;
+    root.append(sum);
+    container.append(root);
 
-    // Geometry: one band per week, plus a separate "no date" band at the end.
+    // Geometry: one band per week, plus a separate "undated" band at the end.
     var maxUp = Math.max(1, d3.max(up, function (s) { return s.length; }) || 0, undated.length);
     var maxDown = Math.max(1, d3.max(down, function (s) { return s.length; }) || 0);
     var gap = 1.5;
@@ -86,15 +92,18 @@
     var left = 50, right = 8, top = 20, bottom = 30;
     var cols = nW + (undated.length ? 1 : 0);
     var extraGap = undated.length ? 14 : 0;
-    var minBand = 26;
-    var width = Math.max(container.clientWidth || 560, left + right + cols * minBand + extraGap);
+    var minBand = 20;
+    var width = Math.max(boxWidth, left + right + cols * minBand + extraGap);
     var band = (width - left - right - extraGap) / cols;
     var barW = Math.min(30, Math.max(12, band * 0.62));
     var axisY = top + maxUp * unit + 4;
     var height = axisY + 4 + maxDown * unit + bottom;
     var colX = function (k) { return left + k * band + (k >= nW ? extraGap : 0); };
 
-    var svg = d3.select(container).append('svg')
+    root.style.width = width + 'px';
+    sum.style.maxWidth = boxWidth + 'px';
+
+    var svg = d3.select(root).append('svg')
       .attr('class', 'jv-wk-svg')
       .attr('viewBox', [0, 0, width, height])
       .style('min-width', width + 'px');
@@ -151,39 +160,40 @@
     var lastMonth = -1, labelY = height - 10;
     for (var k = 0; k < nW; k++) {
       var d = weekStart(w0 + k), m = d.getUTCMonth();
-      if (k % every && k !== nowK) continue;
+      if (k !== nowK && (k % every || (every > 1 && Math.abs(k - nowK) === 1))) continue;
       var txt = (m !== lastMonth ? MON[m] + ' ' : '') + d.getUTCDate();
       lastMonth = m;
       svg.append('text').attr('class', 'jv-wk-t' + (k === nowK ? ' now' : '')).attr('text-anchor', 'middle')
-        .attr('x', colX(k) + band / 2).attr('y', labelY).text(k === nowK && band >= 40 ? 'this wk' : txt);
+        .attr('x', colX(k) + band / 2).attr('y', labelY).text(k === nowK && band >= 40 ? 'this week' : txt);
     }
     if (undated.length) {
       svg.append('line').attr('class', 'jv-wk-grid').attr('x1', colX(nW) - extraGap / 2 - 1).attr('x2', colX(nW) - extraGap / 2 - 1)
         .attr('y1', top - 10).attr('y2', axisY);
-      svg.append('text').attr('class', 'jv-wk-t').attr('text-anchor', 'middle')
-        .attr('x', colX(nW) + band / 2).attr('y', labelY).text('no date');
+      // Just under the line, where it cannot run into the week labels on a narrow chart.
+      svg.append('text').attr('class', 'jv-wk-t').attr('text-anchor', band < 48 ? 'end' : 'middle')
+        .attr('x', band < 48 ? width - 2 : colX(nW) + band / 2).attr('y', axisY + 14).text('undated');
     }
 
-    // Own key: status buckets with counts.
+    // Own key: status buckets.
     var key = c.el('ul', 'jv-wk-key');
     buckets.forEach(function (bk) {
-      var n = list.filter(bk.test).length;
-      if (!n) return;
+      if (!list.some(bk.test)) return;
       var li = c.el('li'), sw = c.el('i', bk.hatch ? 'hatch' : null);
       sw.style.backgroundColor = 'var(' + bk.color + ')';
-      li.append(sw, bk.label, c.el('b', null, n));
+      li.append(sw, bk.label);
       key.append(li);
     });
-    container.append(key);
+    key.style.maxWidth = boxWidth + 'px';
+    root.append(key);
+    container.scrollLeft = container.scrollWidth; // on a phone, start at the latest weeks
   }
 
   JobViz.register({
     id: 'weekly',
     label: 'Weekly',
-    caption: 'Each block is one application: stacked above the line in the week it was sent, below the line in the week a reply came back, coloured by where it stands now.',
-    detail: false,
+    caption: 'Applications I sent each week, above the line. The ones that got a reply are below it, in the week of the last contact.',
     legend: false,
-    aria: 'Weekly chart of applications sent per week and replies received per week, coloured by current status',
+    aria: 'Applications sent per week, and the ones that got a reply by week of last contact',
     render: render
   });
 })();

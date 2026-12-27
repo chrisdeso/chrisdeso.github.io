@@ -1,7 +1,7 @@
 ---
 title: Job search
 permalink: /job-search/
-description: Where my 2026+ job search stands, from application to outcome. Updated as things happen.
+description: "Chris de Sousa's job search: every role so far and where it stands."
 ---
 {% assign js = site.data.job_search %}
 <style>
@@ -11,6 +11,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --js-wait: #d9a93a; --js-no: #f06595; --js-data: #66d9e8; --js-wait-text: #d9a93a; --js-no-text: #f06595; } }
   :root[data-theme="dark"] { --js-wait: #d9a93a; --js-no: #f06595; --js-data: #66d9e8; --js-wait-text: #d9a93a; --js-no-text: #f06595; }
 
+  .prose .js-contact { font-family: var(--font-sans); font-size: var(--step--1); color: var(--text-2); }
   #js-filters { margin: 0 0 var(--space-m); }
 
   /* Summary: three figures under a heavy rule, like the home page section heads; no panel. */
@@ -27,10 +28,9 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   .js-bar:hover i { opacity: .45; }
   .js-bar i:hover { opacity: 1; }
   .js-bar i.hatch, .js-key i.hatch { background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(255,255,255,.38) 3px 5px); }
-  .js-key { list-style: none; padding: 0; margin: var(--space-2xs) 0 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: var(--step--2); color: var(--text-2); }
+  .prose .js-key { list-style: none; padding: 0; margin: var(--space-2xs) 0 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: var(--step--2); color: var(--text-2); }
   .js-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .js-key b { color: var(--text); font-weight: 600; margin-left: 4px; font-variant-numeric: tabular-nums; }
-  .js-key small { color: var(--text-3); margin-left: 4px; font-size: inherit; font-variant-numeric: tabular-nums; }
 
   /* Open and recent lists: plain ruled rows, same rhythm as the home page lists. */
   .prose .js-list { list-style: none; margin: 0; padding: 0; }
@@ -73,7 +73,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   .js-chart { margin: var(--space-s) 0 6px; overflow-x: auto; }
   /* The flow chart needs more than the text column; let charts run wider where there is room. */
   @media (min-width: 900px) { .js-chart { width: 800px; margin-inline: calc(50% - 400px); } }
-  .js-chart svg { display: block; min-width: 560px; width: 100%; height: auto; }
+  .js-chart svg { display: block; width: 100%; height: auto; }
   .js-chart text { font: 12px var(--font-sans); fill: var(--text); }
   /* Sankey labels sit on top of strands; a background-colored halo keeps them readable. */
   .js-nodes text { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
@@ -90,10 +90,9 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   .js-table th { text-align: left; font-size: var(--step--2); font-weight: 600; color: var(--text-3); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line-strong); }
   .js-table td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
   .js-table th:last-child, .js-table td:last-child { padding-right: 0; }
-  .js-table tr.on td { background: var(--accent-soft); }
   .js-table .js-co { font-size: var(--step--1); }
   .js-role { color: var(--text-3); font-size: var(--step--2); }
-  #js-views[hidden], #js-detail[hidden], .js-legend[hidden] { display: none; }
+  #js-views[hidden], .js-legend[hidden] { display: none; }
 
   /* Collapsed table: same chevron as the site's other folds. */
   .js-all { margin-top: var(--space-xl); }
@@ -125,8 +124,10 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   }
 </style>
 
-<p class="lede">I'm looking for roles in support engineering, software engineering, and solutions engineering. This page lists every role I've applied to, been contacted about, or been referred to, and where each one stands.</p>
+<p class="lede">I'm looking for support, software, and solutions engineering roles starting January 2027. This page shows every role so far and where each one stands.</p>
+<p class="js-contact">Hiring, or know someone at one of these companies? Email me at chris [at] chrisdeso [dot] com or message me on <a href="https://linkedin.com/in/chrisdeso">LinkedIn</a>.</p>
 <p class="meta meta-line">Updated <time datetime="{{ js.generated }}">{{ js.generated | date: '%b %-d, %Y' }}</time></p>
+<noscript><p>The charts and lists on this page need JavaScript.</p></noscript>
 
 <div class="filters" id="js-filters" role="group" aria-label="Filter by track">
   <button type="button" data-lane="all" aria-pressed="true">All tracks</button>
@@ -140,12 +141,8 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
 <h2>Pipeline</h2>
 <div class="filters" id="js-views" role="group" aria-label="Chart type"></div>
 <p class="dim" id="js-caption">Each strand is one application.</p>
-<div class="filters" id="js-detail" role="group" aria-label="Stage detail">
-  <button type="button" data-detail="broad" aria-pressed="true">Broad stages</button>
-  <button type="button" data-detail="detailed" aria-pressed="false">Every step</button>
-</div>
-<p class="js-legend" id="js-legend"><span><i style="background:var(--st-shipped)"></i>Support engineering</span><span><i style="background:var(--st-coursework)"></i>Software engineering</span><span><i style="background:var(--js-data)"></i>Data &amp; analytics</span></p>
-<div class="js-chart" id="js-chart" role="img" aria-label="Sankey diagram of job applications by stage and outcome"></div>
+<p class="js-legend" id="js-legend"></p>
+<div class="js-chart" id="js-chart" role="group" aria-label="Flow chart"></div>
 <div class="js-tip" id="js-tip" hidden></div>
 <h3>How far they got</h3>
 <div class="js-funnel" id="js-funnel"></div>
@@ -167,26 +164,37 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
 <div class="filters js-more" hidden><button type="button" aria-controls="js-rows" aria-expanded="false"></button></div>
 </details>
 
-<p class="aside">Know someone at one of these companies, or hiring for something similar? I'd love to hear from you at chris [at] chrisdeso [dot] com. "Auto-rejected" means a templated rejection with no human contact. "Ghosted" means no word for {{ js.ghost_days }} days after the last contact.</p>
+<p class="aside">"Auto-rejected" means a templated rejection with no human contact. "No response" means more than {{ js.ghost_days }} days since the last contact.</p>
 
 <script id="js-data" type="application/json">{{ js | jsonify }}</script>
-<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
 <script>
 (function () {
   var data = JSON.parse(document.getElementById('js-data').textContent);
-  var apps = data.applications.map(function (a, i) { return Object.assign({ id: i }, a); });
+  // Every "days since" on the page counts calendar days up to this date, the visitor's own.
+  var TODAY = new Date(); TODAY.setHours(12, 0, 0, 0);
+  var GHOST_DAYS = data.ghost_days || 30;
+  // A pending application that has been quiet for more than ghost_days counts as Ghosted, which the page
+  // words as "No response". Offers never do,
+  // and any other outcome in the data is left alone.
+  var apps = data.applications.map(function (app, i) {
+    var a = Object.assign({ id: i }, app);
+    if (a.outcome === 'Pending' && a.stages.indexOf('Offer') < 0 && quietDays(a) > GHOST_DAYS) a.outcome = 'Ghosted';
+    return a;
+  });
   var ENTRIES = ['Applied', 'Referral', 'Recruiter outreach'];
   var STEPS = ['Recruiter screen', 'Hiring manager screen', 'Assessment', 'Technical interview', 'Panel / final round', 'Offer'];
-  var LABEL = { 'Referral': 'Referred', 'Recruiter outreach': 'Recruiter reached out' };
+  var LABEL = { 'Referral': 'Referred', 'Recruiter outreach': 'Recruiter reached out', 'Offer': 'Offer / negotiation' };
   var LANE_COLOR = { Support: '--st-shipped', SWE: '--st-coursework', Data: '--js-data' };
-  var LANE_SHORT = { Support: 'Support', SWE: 'SWE', Data: 'Data' };
-  var BROAD = { 'Applied': 'Applied', 'Referral': 'Referred', 'Recruiter outreach': 'Recruiter reached out', 'Recruiter screen': 'Screening', 'Hiring manager screen': 'Screening',
-                'Assessment': 'Technical', 'Technical interview': 'Technical', 'Panel / final round': 'Final round', 'Offer': 'Offer' };
-  var lane = 'all', detail = 'broad', view = 'flow';
+  var LANE_NAME = { Support: 'Support engineering', SWE: 'Software engineering', Data: 'Data & analytics' };
+  // The Flow chart groups the steps into fewer stages.
+  var FLOW_STAGE = { 'Applied': 'Applied', 'Referral': 'Referred', 'Recruiter outreach': 'Recruiter reached out', 'Recruiter screen': 'Screening', 'Hiring manager screen': 'Screening',
+                     'Assessment': 'Technical', 'Technical interview': 'Technical', 'Panel / final round': 'Final round', 'Offer': LABEL['Offer'] };
+  var lane = 'all', view = 'flow';
   // Chart views. The Sankey is built in; extra views register from /assets/js/jobviz/*.js.
   var VIEWS = [], viewBox = document.getElementById('js-views');
-  var VIEW_ORDER = ['flow', 'grid', 'timeline', 'weekly'];
+  var VIEW_ORDER = ['flow', 'timeline', 'weekly'];
   function registerView(v) {
     VIEWS.push(v);
     var b = document.createElement('button'); b.type = 'button'; b.dataset.view = v.id; b.textContent = v.label;
@@ -206,10 +214,9 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   function depth(a) { return Math.max.apply(null, a.stages.map(stageDepth)); }
   function furthest(a) { return a.stages.reduce(function (f, s) { return stageDepth(s) >= stageDepth(f) ? s : f; }); }
   function label(s) { return LABEL[s] || s; }
-  function stageName(s) { return detail === 'broad' ? BROAD[s] : label(s); }
   function quietDays(a) {
     var d = a.updated || a.applied;
-    return d ? Math.max(0, Math.floor((Date.now() - new Date(d + 'T12:00:00')) / 864e5)) : null;
+    return d ? Math.max(0, Math.round((TODAY - day(d)) / 864e5)) : null;
   }
 
   // Where an application ended up: sink node label, status text, and color class.
@@ -217,7 +224,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     switch (a.outcome) {
       case 'Auto-rejected': return { node: 'Auto-rejected', chip: 'Auto-rejected', cls: 'rejected' };
       case 'Rejected': return { node: 'Rejected', chip: 'Rejected' + (a.via ? ' via ' + a.via : ''), cls: 'rejected' };
-      case 'Ghosted': return { node: 'Ghosted', chip: 'Ghosted', cls: 'ghosted' };
+      case 'Ghosted': return { node: 'No response', chip: 'No response', cls: 'ghosted' };
       case 'Withdrawn': return { node: 'Withdrew', chip: 'Withdrew', cls: 'ghosted' };
       case 'Accepted': return { node: 'Accepted', chip: 'Accepted', cls: 'moving' };
       case 'Declined': return { node: 'Declined', chip: 'Declined offer', cls: 'ghosted' };
@@ -232,23 +239,25 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     // Only the first entry point is a node; a re-application later in the list would loop back.
     a.stages.forEach(function (s, i) {
       if (i > 0 && ENTRIES.indexOf(s) >= 0) return;
-      var n = stageName(s); if (p[p.length - 1] !== n) p.push(n);
+      var n = FLOW_STAGE[s]; if (p[p.length - 1] !== n) p.push(n);
     });
-    p.push(terminal(a).node);
+    // An open offer ends at its own node; a further "In process" column would make the chart too wide.
+    if (a.outcome !== 'Pending' || furthest(a) !== 'Offer') p.push(terminal(a).node);
     return p;
   }
 
+  // Colour marks a status. Stages are not a status, so their nodes use the text colour.
   function nodeColor(name) {
     if (name === 'Auto-rejected' || name === 'Rejected') return css('--js-no');
-    if (name === 'Ghosted' || name === 'Withdrew' || name === 'Declined') return css('--text-3');
+    if (name === 'No response' || name === 'Withdrew' || name === 'Declined') return css('--text-3');
     if (name === 'Awaiting reply') return css('--js-wait');
-    return css('--accent');
+    if (name === 'In process' || name === 'Accepted') return css('--accent');
+    return css('--text');
   }
 
   // Vertical order within a column: furthest progress on top, dead ends at the bottom.
-  var ORDER = ['Offer', 'Accepted', 'Final round', 'Panel / final round',
-               'Technical', 'Technical interview', 'Assessment', 'Screening', 'Hiring manager screen', 'Recruiter screen',
-               'Referred', 'Recruiter reached out', 'Applied', 'In process', 'Awaiting reply', 'Declined', 'Withdrew', 'Rejected', 'Auto-rejected', 'Ghosted'];
+  var ORDER = [LABEL['Offer'], 'Accepted', 'Final round', 'Technical', 'Screening', 'Referred', 'Recruiter reached out', 'Applied',
+               'In process', 'Awaiting reply', 'Declined', 'Withdrew', 'Rejected', 'Auto-rejected', 'No response'];
   function rank(name) { var i = ORDER.indexOf(name); return i < 0 ? 99 : i; }
 
   function shown() { return apps.filter(function (a) { return lane === 'all' || a.lane === lane; }); }
@@ -267,10 +276,9 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     { key: 'waiting', label: 'Awaiting reply', color: '--js-wait', test: function (a) { return a.outcome === 'Pending' && depth(a) === 0; } },
     { key: 'rejected', label: 'Rejected', color: '--js-no', test: function (a) { return a.outcome === 'Rejected'; } },
     { key: 'auto', label: 'Auto-rejected', color: '--js-no', hatch: true, test: function (a) { return a.outcome === 'Auto-rejected'; } },
-    { key: 'gone', label: 'Ghosted / withdrew', color: '--text-3', test: function (a) { return ['Ghosted', 'Withdrawn', 'Declined'].indexOf(a.outcome) >= 0; } }
+    { key: 'gone', label: 'No response / withdrew', color: '--text-3', test: function (a) { return ['Ghosted', 'Withdrawn', 'Declined'].indexOf(a.outcome) >= 0; } }
   ];
 
-  var GHOST_DAYS = data.ghost_days || 30;
   function day(s) { return new Date(s + 'T12:00:00'); }
   function short(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
   function isOpen(a) { return a.outcome === 'Pending'; }
@@ -316,7 +324,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
       bar.append(seg);
       var li = el('li'), sw = el('i', bk.hatch ? 'hatch' : null);
       sw.style.backgroundColor = 'var(' + bk.color + ')';
-      li.append(sw, bk.label, el('b', null, members.length), el('small', null, pct(members.length, total)));
+      li.append(sw, bk.label, el('b', null, members.length));
       key.append(li);
     });
     bar.setAttribute('aria-label', 'Where they stand: ' + parts.join(', '));
@@ -325,7 +333,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     // Funnel: how many made it at least this far.
     var grid = document.getElementById('js-funnel');
     grid.innerHTML = '';
-    [['Sent', 0], ['Reached a screen', 1], ['Reached interviews', 3], ['Final round', 5], ['Offer', 6]].forEach(function (f) {
+    [['All', 0], ['Screening or later', 1], ['Technical or later', 3], ['Final round or later', 5], [label('Offer'), 6]].forEach(function (f) {
       var n = count(function (a) { return depth(a) >= f[1]; });
       var track = el('div', 'track'), fill = el('div', 'fill');
       fill.style.width = total ? (100 * n / total) + '%' : '0';
@@ -346,7 +354,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     if (!list.length) { ul.append(el('li', 'empty', 'Nothing open right now.')); return; }
     list.forEach(function (a) {
       var li = el('li'), who = el('div', 'who'), st = el('div', 'st');
-      who.append(el('p', 'js-co', a.company), el('p', 'meta-line', a.role + ' · ' + (LANE_SHORT[a.lane] || a.lane)));
+      who.append(el('p', 'js-co', a.company), el('p', 'meta-line', a.role + ' · ' + (LANE_NAME[a.lane] || a.lane)));
       var moving = depth(a) >= 1;
       st.append(el('span', 'js-chip ' + (moving ? 'moving' : 'waiting'), moving ? label(furthest(a)) : 'Awaiting reply'));
       var d = a.updated || a.applied, q = quietDays(a);
@@ -356,7 +364,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     });
   }
 
-  // The latest change on each application. A ghosting is dated when the silence passed ghost_days.
+  // The latest change on each application. A ghosting is dated on the first day past ghost_days.
   function lastEvent(a) {
     var d = a.updated || a.applied;
     if (!d) return null;
@@ -364,13 +372,13 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     switch (a.outcome) {
       case 'Pending': what = label(last(a)); t = { cls: null }; break;
       case 'Ghosted':
-        // Dated when the silence passed ghost_days. If the last contact is more recent than that
-        // (a re-application to a company that had already gone quiet), date it on that contact.
-        if (+when + GHOST_DAYS * 864e5 <= Date.now()) {
-          when = new Date(+when + GHOST_DAYS * 864e5);
-          what = 'Ghosted, no word since ' + short(day(d));
+        // Dated on the first day past ghost_days. If the last contact is more recent than that
+        // (a new application to a company that had already gone quiet), date it on that contact.
+        if (quietDays(a) > GHOST_DAYS) {
+          when.setDate(when.getDate() + GHOST_DAYS + 1);
+          what = 'No response since ' + short(day(d));
         } else {
-          what = a.stages.length > 1 && ENTRIES.indexOf(last(a)) >= 0 ? 'Re-applied, still ghosted' : 'Ghosted';
+          what = last(a) === 'Applied' ? 'Applied, no response' : 'No response';
         }
         break;
       case 'Withdrawn': what = depth(a) ? 'Withdrew after ' + label(furthest(a)).toLowerCase() : 'Withdrew'; break;
@@ -396,11 +404,11 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   function showTip(evt, a) {
     tip.innerHTML = '';
     var strong = document.createElement('strong'); strong.textContent = a.company;
-    var role = document.createElement('small'); role.textContent = a.role;
-    var route = document.createElement('small'); route.textContent = a.stages.map(label).join(' → ');
+    var role = document.createElement('small'); role.textContent = a.role + ' · ' + (LANE_NAME[a.lane] || a.lane);
+    var route = document.createElement('small'); route.textContent = a.stages.map(label).join(', then ');
     var q = quietDays(a);
     var st = document.createElement('small');
-    st.textContent = terminal(a).chip + (a.outcome === 'Pending' && q != null ? ' · ' + q + ' days since last contact' : '');
+    st.textContent = terminal(a).chip + (a.outcome === 'Pending' && q != null ? ' · ' + plural(q, 'day', 'days') + ' since last contact' : '');
     tip.append(strong, role, route, st);
     tip.hidden = false;
     var x = Math.min(evt.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
@@ -409,7 +417,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   function showBucketTip(evt, title, members, total) {
     tip.innerHTML = '';
     tip.append(el('strong', null, title + ' · ' + members.length + ' of ' + total));
-    members.slice(0, 8).forEach(function (a) { tip.append(el('small', null, a.company + ' — ' + a.role)); });
+    members.slice(0, 8).forEach(function (a) { tip.append(el('small', null, a.company + ', ' + a.role)); });
     if (members.length > 8) tip.append(el('small', null, '+' + (members.length - 8) + ' more'));
     tip.hidden = false;
     var x = Math.min(evt.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
@@ -421,27 +429,49 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   function focus(id) {
     chart.classList.toggle('focus', id != null);
     chart.querySelectorAll('[data-app]').forEach(function (l) { l.classList.toggle('on', +l.dataset.app === id); });
-    document.querySelectorAll('#js-rows tr').forEach(function (r) { r.classList.toggle('on', +r.dataset.app === id); });
   }
 
   function currentView() { return VIEWS.filter(function (v) { return v.id === view; })[0] || VIEWS[0]; }
   function renderChart() {
-    var v = currentView(), list = shown();
-    document.getElementById('js-caption').textContent = v.caption || '';
-    document.getElementById('js-detail').hidden = !v.detail;
-    document.getElementById('js-legend').hidden = v.legend === false;
+    var v = currentView(), list = shown(), caption = document.getElementById('js-caption');
+    caption.textContent = v.caption;
+    renderLegend(v, list);
     chart.innerHTML = '';
-    chart.setAttribute('aria-label', v.aria || v.label);
-    if (!list.length) { chart.innerHTML = '<p class="empty">No applications sent yet.</p>'; return; }
+    chart.scrollLeft = 0;
+    chart.removeAttribute('tabindex');
+    chart.setAttribute('aria-label', v.label + ' chart');
+    if (!list.length) { chart.append(el('p', 'empty', 'No applications in this track.')); return; }
+    // Both scripts must have loaded: d3-sankey makes its own window.d3 when the main one is missing.
+    if (!window.d3 || !d3.select || !d3.sankey) { chart.append(el('p', 'empty', 'This chart could not load. The lists below still work.')); return; }
     v.render(chart, ctx(list));
+    var svg = chart.querySelector('svg');
+    if (!svg) return;
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', v.aria + '. The Every application table below lists the same roles.');
+    // A chart wider than its box scrolls: say so, and let the keyboard scroll it.
+    if (chart.scrollWidth > chart.clientWidth + 1) {
+      caption.textContent += ' Scroll the chart sideways to see all of it.';
+      chart.tabIndex = 0;
+    }
+  }
+  // Track colours, for the tracks that are in the chart.
+  function renderLegend(v, list) {
+    var legend = document.getElementById('js-legend');
+    legend.hidden = v.legend === false;
+    legend.innerHTML = '';
+    Object.keys(LANE_NAME).forEach(function (k) {
+      if (!list.some(function (a) { return a.lane === k; })) return;
+      var item = el('span'), sw = el('i');
+      sw.style.background = 'var(' + LANE_COLOR[k] + ')';
+      item.append(sw, LANE_NAME[k]);
+      legend.append(item);
+    });
   }
   // Everything a view needs. Mark per-application elements with data-app="<id>" so hover focus works.
   function ctx(list) {
-    return { list: list, apps: apps, lane: lane, detail: detail, d3: window.d3,
-      css: css, el: el, pct: pct, last: last, furthest: furthest, depth: depth, label: label, stageName: stageName, path: path,
-      terminal: terminal, quietDays: quietDays, nodeColor: nodeColor, rank: rank,
-      ENTRIES: ENTRIES, STEPS: STEPS, LANE_COLOR: LANE_COLOR, LANE_SHORT: LANE_SHORT, BUCKETS: BUCKETS,
-      showTip: showTip, showBucketTip: showBucketTip, hideTip: hideTip, focus: focus, generated: data.generated };
+    return { list: list, d3: window.d3, css: css, el: el, depth: depth, terminal: terminal, nodeColor: nodeColor,
+      LANE_COLOR: LANE_COLOR, BUCKETS: BUCKETS, showTip: showTip, hideTip: hideTip, focus: focus,
+      today: TODAY, ghostDays: GHOST_DAYS };
   }
 
   function renderFlow(chart, c) {
@@ -453,7 +483,8 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
       for (var i = 0; i < p.length - 1; i++) links.push({ source: p[i], target: p[i + 1], value: 1, app: a });
     });
     // Labels sit right of their node, except in the last column where they sit left. Lay out once,
-    // measure the labels, then widen so no label runs into the next column or into a label facing it.
+    // measure the labels, then widen so no label runs into the next column. Labels that face each other
+    // across the last gap are moved apart vertically instead, which keeps the chart inside its box.
     // Layouts wider than the box scroll inside it.
     var height = Math.max(200, list.length * 18 + 60);
     var measure = document.createElement('canvas').getContext('2d');
@@ -469,19 +500,22 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
           links: links.map(function (l) { return Object.assign({}, l); })
         });
     }
-    var width = Math.max(chart.clientWidth, 560), graph = layout(width);
+    var width = chart.clientWidth || 560, graph = layout(width);
     var lastLayer = d3.max(graph.nodes, function (d) { return d.layer; });
-    graph.nodes.forEach(function (d) { d.lw = Math.ceil(measure.measureText(d.name + ' ' + d.value).width); });
+    function labelWidth(d) { return Math.ceil(measure.measureText(d.name + ' ' + d.value).width); }
     var gap = 0;
-    graph.nodes.forEach(function (a) {
-      if (a.layer < lastLayer) gap = Math.max(gap, a.lw + 22);
-      if (a.layer !== lastLayer - 1) return;
-      graph.nodes.forEach(function (b) {
-        if (b.layer === lastLayer && Math.abs((a.y0 + a.y1) - (b.y0 + b.y1)) / 2 < 16) gap = Math.max(gap, a.lw + b.lw + 34);
-      });
-    });
+    graph.nodes.forEach(function (d) { if (d.layer < lastLayer) gap = Math.max(gap, labelWidth(d) + 22); });
     var need = lastLayer * gap + 12;
     if (need > width) { width = need; graph = layout(width); }
+    graph.nodes.forEach(function (a) {
+      if (a.layer !== lastLayer - 1) return;
+      graph.nodes.forEach(function (b) {
+        if (b.layer !== lastLayer || b.x0 - a.x1 >= labelWidth(a) + labelWidth(b) + 24) return;
+        var dist = ((b.y0 + b.y1) - (a.y0 + a.y1)) / 2, move = (16 - Math.abs(dist)) / 2;
+        if (move <= 0) return;
+        a.shift = dist < 0 ? move : -move; b.shift = -a.shift;
+      });
+    });
 
     var svg = d3.select(chart).append('svg').attr('viewBox', [0, 0, width, height]).style('min-width', width + 'px');
     svg.append('g').selectAll('path').data(graph.links).join('path')
@@ -501,7 +535,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
       .attr('rx', 2).attr('fill', function (d) { return nodeColor(d.name); });
     var label = node.append('text')
       .attr('x', function (d) { return d.x1 < width - 2 ? d.x1 + 6 : d.x0 - 6; })
-      .attr('y', function (d) { return (d.y0 + d.y1) / 2; })
+      .attr('y', function (d) { return (d.y0 + d.y1) / 2 + (d.shift || 0); })
       .attr('dy', '0.35em')
       .attr('text-anchor', function (d) { return d.x1 < width - 2 ? 'start' : 'end'; });
     label.append('tspan').text(function (d) { return d.name + ' '; });
@@ -517,12 +551,12 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     body.innerHTML = '';
     list.forEach(function (a) {
       var t = terminal(a);
-      var tr = document.createElement('tr'); tr.dataset.app = a.id;
+      var tr = document.createElement('tr');
       var c = document.createElement('td');
       var name = el('div', 'js-co', a.company);
       var role = document.createElement('div'); role.className = 'js-role'; role.textContent = a.role;
       c.append(name, role);
-      var l = document.createElement('td'); l.className = 'lane'; l.textContent = LANE_SHORT[a.lane] || a.lane;
+      var l = document.createElement('td'); l.className = 'lane'; l.textContent = LANE_NAME[a.lane] || a.lane;
       var f = document.createElement('td'); f.textContent = label(furthest(a));
       var s = document.createElement('td');
       var chip = document.createElement('span'); chip.className = 'js-chip ' + t.cls; chip.textContent = t.chip;
@@ -531,8 +565,6 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
       if (d) s.append(el('span', 'js-quiet', 'Last contact ' + short(day(d))));
       if (d && isOpen(a) && q != null) s.append(el('span', 'js-quiet', plural(q, 'day', 'days') + ' ago'));
       tr.append(c, l, f, s);
-      tr.addEventListener('mouseenter', function () { focus(a.id); });
-      tr.addEventListener('mouseleave', function () { focus(null); });
       body.append(tr);
     });
   }
@@ -559,24 +591,38 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     });
   });
 
-  function render() { renderStats(); renderOpen(); renderRecent(); renderChart(); renderRows(); LIMITED.forEach(limitList); document.getElementById('js-count').textContent = '(' + shown().length + ')'; }
+  // The chart goes last, so a chart that fails to draw leaves the lists complete.
+  function render() {
+    renderStats(); renderOpen(); renderRecent(); renderRows(); LIMITED.forEach(limitList);
+    document.getElementById('js-count').textContent = '(' + shown().length + ')';
+    renderChart();
+  }
 
-  function toggle(groupId, attr, set) {
+  function toggle(groupId, attr, set, draw) {
     document.getElementById(groupId).addEventListener('click', function (e) {
       var btn = e.target.closest('button'); if (!btn) return;
       set(btn.dataset[attr]);
       this.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b === btn); });
-      render();
+      draw();
     });
   }
-  toggle('js-filters', 'lane', function (v) { lane = v; });
-  toggle('js-detail', 'detail', function (v) { detail = v; });
-  toggle('js-views', 'view', function (v) { view = v; });
+  toggle('js-filters', 'lane', function (v) { lane = v; }, render);
+  toggle('js-views', 'view', function (v) { view = v; }, renderChart);
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderChart);
-  var resizeTimer;
-  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderChart, 150); });
-  registerView({ id: 'flow', label: 'Flow', caption: 'Each strand is one application.', detail: true,
-                 aria: 'Sankey diagram of job applications by stage and outcome', render: renderFlow });
+  // The theme button in the header sets data-theme on <html>.
+  new MutationObserver(renderChart).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  // Phones also fire resize when the address bar hides; only a new width needs a redraw.
+  var resizeTimer, drawnWidth = chart.clientWidth;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (chart.clientWidth === drawnWidth) return;
+      drawnWidth = chart.clientWidth;
+      renderChart();
+    }, 150);
+  });
+  registerView({ id: 'flow', label: 'Flow', caption: 'Each strand is one application.',
+                 aria: 'Job applications by stage and outcome', render: renderFlow });
   window.JobViz = { register: registerView };
   render();
   // Label widths are measured, so lay the chart out again once the web font is in.

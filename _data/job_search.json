@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-17",
+  "generated": "2026-12-27",
   "ghost_days": 30,
   "applications": [
     {
@@ -80,12 +80,13 @@
       "lane": "Support",
       "stages": [
         "Recruiter outreach",
-        "Recruiter screen"
+        "Recruiter screen",
+        "Applied"
       ],
       "outcome": "Ghosted",
       "via": null,
-      "applied": null,
-      "updated": "2026-10-03"
+      "applied": "2026-11-29",
+      "updated": "2026-11-29"
     },
     {
       "company": "Highspring",
@@ -137,10 +138,10 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Ghosted",
-      "via": null,
+      "outcome": "Auto-rejected",
+      "via": "email",
       "applied": "2026-10-21",
-      "updated": "2026-10-21"
+      "updated": "2026-11-30"
     },
     {
       "company": "OpenAI",
@@ -197,10 +198,10 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Ghosted",
-      "via": null,
+      "outcome": "Auto-rejected",
+      "via": "email",
       "applied": "2026-11-06",
-      "updated": "2026-11-06"
+      "updated": "2026-12-02"
     },
     {
       "company": "Planview",
@@ -282,10 +283,10 @@
         "Applied",
         "Recruiter screen"
       ],
-      "outcome": "Pending",
-      "via": null,
+      "outcome": "Rejected",
+      "via": "email",
       "applied": "2026-11-16",
-      "updated": "2026-11-25"
+      "updated": "2026-12-01"
     },
     {
       "company": "DTCC",
@@ -306,7 +307,7 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
+      "outcome": "Ghosted",
       "via": null,
       "applied": "2026-11-22",
       "updated": "2026-11-22"
@@ -318,7 +319,7 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
+      "outcome": "Ghosted",
       "via": null,
       "applied": "2026-11-22",
       "updated": "2026-11-22"
@@ -375,6 +376,42 @@
     {
       "company": "Zip",
       "role": "Support Operations Lead",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-07",
+      "updated": "2026-12-07"
+    },
+    {
+      "company": "YugabyteDB",
+      "role": "Support Engineer",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-03",
+      "updated": "2026-12-03"
+    },
+    {
+      "company": "IBM",
+      "role": "Entry Level Software Engineer 2027",
+      "lane": "SWE",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Auto-rejected",
+      "via": "email",
+      "applied": "2026-12-03",
+      "updated": "2026-12-16"
+    },
+    {
+      "company": "Eve Legal",
+      "role": "Integrations Engineer",
       "lane": "Support",
       "stages": [
         "Applied"
@@ -491,6 +528,90 @@
       "via": null,
       "applied": "2026-12-15",
       "updated": "2026-12-15"
+    },
+    {
+      "company": "Nike",
+      "role": "Software Engineer I",
+      "lane": "SWE",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-09",
+      "updated": "2026-12-09"
+    },
+    {
+      "company": "Roadrunner",
+      "role": "Technical Support Engineer",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Auto-rejected",
+      "via": "email",
+      "applied": "2026-12-15",
+      "updated": "2026-12-21"
+    },
+    {
+      "company": "GitHub",
+      "role": "Support Engineer III",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-16",
+      "updated": "2026-12-16"
+    },
+    {
+      "company": "Outset",
+      "role": "Technical Product Support Specialist",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-20",
+      "updated": "2026-12-20"
+    },
+    {
+      "company": "CircleCI",
+      "role": "Support Engineer",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "company": "Render",
+      "role": "Senior Support Specialist",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    {
+      "company": "Render",
+      "role": "Senior Support Operations Specialist",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-25",
+      "updated": "2026-12-25"
     }
   ]
 }

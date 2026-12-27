@@ -16,6 +16,23 @@ env:
   HTML_PROOFER_VERSION: "5.2.3"
 
 jobs:
+  job-search-data:
+    runs-on: ubuntu-latest
+    steps:
+      # The branch itself rather than GitHub's trial merge, with its history: the check compares
+      # with the merge base and reads the branch's commit messages.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check _data/job_search.json
+        run: python3 bin/job-search check --base "origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref || 'main' }}
+
   build-and-check:
     runs-on: ubuntu-latest
     steps:
