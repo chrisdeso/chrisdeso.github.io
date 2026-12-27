@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Update and check _data/job_search.json, the data behind /job-search/.
+
+  bin/job-search add "Company" "Role" Support
+  bin/job-search add "Company" "Role" SWE --stage "Recruiter outreach"
+  bin/job-search stage "Company" "Recruiter screen" --date 2026-12-20
+  bin/job-search outcome "Company" Rejected --via email --role "part of the role"
+  bin/job-search check
+
+"updated" is the date of the last contact or move by either side, not of the last edit. Dates
+default to today. The page shows a pending application as ghosted once it has been quiet for more
+than ghost_days, so nobody has to record that; an offer stays open until an outcome is recorded.
+A re-application is a new row (use add).
+
+check also compares the file with the merge base of HEAD and --base. It fails if an application
+disappeared, a closed one is pending again, or a last-contact date moved back. If that is on
+purpose, say so on a line of its own in a commit message on the branch:
+
+  Job-search-allow: Company - why this is right
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = "_data/job_search.json"
+
+# job-search/index.html has the same names in ENTRIES, STEPS, LANE_COLOR and terminal().
+ENTRIES = ["Applied", "Referral", "Recruiter outreach"]
+STEPS = ["Recruiter screen", "Hiring manager screen", "Assessment", "Technical interview",
+         "Panel / final round", "Offer"]
+LANES = ["Support", "SWE", "Data"]
+OUTCOMES = ["Pending", "Auto-rejected", "Rejected", "Ghosted", "Withdrawn", "Accepted", "Declined"]
+FIELDS = ["company", "role", "lane", "stages", "outcome", "via", "applied", "updated"]
+
+
+def parse_date(text):
+    if not isinstance(text, str) or not re.fullmatch(r"\d{4}-\d\d-\d\d", text):
+        raise ValueError(f"{text!r} is not a YYYY-MM-DD date")
+    return date.fromisoformat(text)
+
+
+def name(app):
+    return f"{app['company']}, {app['role']}"
+
+
+def validate(data):
+    """Return (errors, warnings) for the file on its own."""
+    if not isinstance(data, dict) or not isinstance(data.get("applications"), list):
+        return ["the file needs an \"applications\" list"], []
+    errors, warnings, seen, latest = [], [], set(), None
+    # A day of slack: this may run in a time zone ahead of the one the dates were written in.
+    limit = date.today() + timedelta(days=1)
+
+    def check_date(value, where):
+        try:
+            day = parse_date(value)
+        except ValueError as err:
+            errors.append(f"{where}: {err}")
+            return None
+        if day > limit:
+            errors.append(f"{where}: {value} is in the future")
+        return day
+
+    generated = check_date(data.get("generated"), "generated")
+    days = data.get("ghost_days")
+    if type(days) is not int or days < 1:
+        errors.append(f"ghost_days: {days!r} is not a whole number of days")
+
+    for number, app in enumerate(data["applications"], 1):
+        if not isinstance(app, dict) or sorted(app) != sorted(FIELDS):
+            errors.append(f"application {number}: needs exactly these fields: {', '.join(FIELDS)}")
+            continue
+        if not all(isinstance(app[f], str) and app[f].strip() for f in ("company", "role")):
+            errors.append(f"application {number}: company and role must be text")
+            continue
+        who = name(app)
+        if app["lane"] not in LANES:
+            errors.append(f"{who}: unknown lane {app['lane']!r}")
+        if app["outcome"] not in OUTCOMES:
+            errors.append(f"{who}: unknown outcome {app['outcome']!r}")
+        if app["via"] is not None and not isinstance(app["via"], str):
+            errors.append(f"{who}: via must be text or null")
+        if not isinstance(app["stages"], list) or not app["stages"]:
+            errors.append(f"{who}: stages must be a list with at least one stage")
+        else:
+            for stage in app["stages"]:
+                if stage not in ENTRIES + STEPS:
+                    errors.append(f"{who}: unknown stage {stage!r}")
+        updated = check_date(app["updated"], f"{who}: updated")
+        applied = None
+        if app["applied"] is not None:
+            applied = check_date(app["applied"], f"{who}: applied")
+        if applied and updated and applied > updated:
+            warnings.append(f"{who}: applied {applied} is after the last contact, {updated}")
+        if updated:
+            latest = max(latest or updated, updated)
+        key = (app["company"].casefold(), app["role"].casefold(), str(app["applied"]))
+        if key in seen:
+            errors.append(f"{who}: listed twice with the same applied date")
+        seen.add(key)
+    if generated and latest and generated < latest:
+        warnings.append(f"generated is {generated}, older than the latest contact, {latest}")
+    return errors, warnings
+
+
+def pair_up(old_apps, new_apps):
+    """Pair each old application with its new version, or None if it is gone."""
+    left, pairs = list(new_apps), []
+    # Same applied date first, so a corrected date is only looked for among the rows left over.
+    for fields in (("company", "role", "applied"), ("company", "role")):
+        unpaired = []
+        for old in old_apps:
+            match = next((n for n in left if all(n[f] == old[f] for f in fields)), None)
+            if match is None:
+                unpaired.append(old)
+            else:
+                left.remove(match)
+                pairs.append((old, match))
+        old_apps = unpaired
+    return pairs + [(old, None) for old in old_apps]
+
+
+def compare(old_data, new_data):
+    """Return (company, message) for each change that looks like lost data."""
+    found = []
+    for old, new in pair_up(old_data["applications"], new_data["applications"]):
+        who = name(old)
+        if new is None:
+            found.append((old["company"], f"{who}: was in the file and is gone"))
+            continue
+        if new["updated"] < old["updated"]:
+            found.append((old["company"], f"{who}: last contact went back from {old['updated']} to {new['updated']}"))
+        # A company can write back after going quiet, so a ghosting may reopen on a later contact.
+        replied = old["outcome"] == "Ghosted" and new["updated"] > old["updated"]
+        if old["outcome"] != "Pending" and new["outcome"] == "Pending" and not replied:
+            found.append((old["company"], f"{who}: was {old['outcome']} and is pending again"))
+    return found
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True, text=True).stdout
+
+
+def allowed(company, log):
+    """True if a commit message has "Job-search-allow: <company> - <reason>"."""
+    return re.search(rf"^Job-search-allow:[ \t]*{re.escape(company)}[ \t]*[-:][ \t]*\S", log, re.I | re.M)
+
+
+def report(kind, message):
+    message = " ".join(message.split())
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::{kind} file={DATA}::{message}")
+    else:
+        print(f"{kind}: {message}")
+
+
+def cmd_check(args):
+    data = load(args.file)
+    errors, warnings = validate(data)
+    note = ""
+    if not errors:
+        try:
+            base = git("merge-base", "HEAD", args.base).strip()
+            old = json.loads(git("show", f"{base}:{DATA}"))
+            log = git("log", "--format=%B", f"{base}..HEAD")
+        except subprocess.CalledProcessError as err:
+            sys.exit(f"cannot compare with {args.base}: {err.stderr.strip()}")
+        note = f", compared with {base[:7]}"
+        for company, message in compare(old, data):
+            if allowed(company, log):
+                report("notice", f"{message} (allowed in a commit message)")
+            else:
+                errors.append(f"{message}. If that is right, add a line to a commit message: "
+                              f"Job-search-allow: {company} - reason")
+    for message in warnings:
+        report("warning", message)
+    for message in errors:
+        report("error", message)
+    if errors:
+        sys.exit(1)
+    print(f"{len(data['applications'])} applications OK{note}")
+
+
+def load(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as err:
+        sys.exit(f"cannot read {path}: {err}")
+
+
+def save(path, data, app):
+    data["generated"] = date.today().isoformat()
+    errors, _ = validate(data)
+    if errors:
+        sys.exit("not saved:\n  " + "\n  ".join(errors))
+    Path(path).write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"{name(app)}: {' > '.join(app['stages'])}, {app['outcome']}, last contact {app['updated']}")
+
+
+def find(data, company, role):
+    apps = [a for a in data["applications"] if a["company"].casefold() == company.casefold()]
+    if not apps:
+        sys.exit(f"no application at {company!r}")
+    if role:
+        exact = [a for a in apps if a["role"].casefold() == role.casefold()]
+        apps = exact or [a for a in apps if role.casefold() in a["role"].casefold()]
+        if not apps:
+            sys.exit(f"no role matching {role!r} at {company!r}")
+    if len(apps) > 1:
+        rows = "\n".join(f"  {a['role']} (applied {a['applied']}, {a['outcome']})" for a in apps)
+        sys.exit(f"{len(apps)} applications match, pick one with --role:\n{rows}")
+    return apps[0]
+
+
+def move_date(app, day):
+    if day < app["updated"]:
+        sys.exit(f"{name(app)}: {day} is before the last contact, {app['updated']}")
+    app["updated"] = day
+
+
+def cmd_add(args):
+    data = load(args.file)
+    app = {"company": args.company, "role": args.role, "lane": args.lane, "stages": [args.stage],
+           "outcome": "Pending", "via": None,
+           "applied": args.date if args.stage == "Applied" else None, "updated": args.date}
+    data["applications"].append(app)
+    save(args.file, data, app)
+
+
+def cmd_stage(args):
+    data = load(args.file)
+    app = find(data, args.company, args.role)
+    if app["outcome"] not in ("Pending", "Ghosted"):
+        sys.exit(f"{name(app)} is closed ({app['outcome']}); reopen it with: outcome ... Pending")
+    if args.stage in ENTRIES and args.stage != app["stages"][-1]:
+        if args.stage != "Applied" or app["applied"]:
+            sys.exit(f"{name(app)} already has a first stage; use add for a re-application")
+        app["applied"] = args.date
+    move_date(app, args.date)
+    # Repeating the current stage only moves the date, for news that does not change the stage.
+    if args.stage != app["stages"][-1]:
+        app["stages"].append(args.stage)
+    app["outcome"] = "Pending"
+    save(args.file, data, app)
+
+
+def cmd_outcome(args):
+    data = load(args.file)
+    app = find(data, args.company, args.role)
+    if args.outcome == "Ghosted":
+        if args.date_given:
+            sys.exit("Ghosted keeps the date of the last contact, so it takes no --date")
+    else:
+        move_date(app, args.date)
+    app["outcome"] = args.outcome
+    app["via"] = args.via or ("email" if args.outcome == "Auto-rejected" else None)
+    save(args.file, data, app)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--file", default=ROOT / DATA, help="data file to use instead of the real one")
+    commands = parser.add_subparsers(dest="command", required=True, metavar="command")
+
+    check = commands.add_parser("check", help="check the file, alone and against the main branch")
+    check.add_argument("--base", default="origin/main", help="branch to compare with (default: origin/main)")
+    check.set_defaults(run=cmd_check)
+
+    add = commands.add_parser("add", help="add an application")
+    add.add_argument("company")
+    add.add_argument("role")
+    add.add_argument("lane", choices=LANES)
+    add.add_argument("--stage", choices=ENTRIES, default="Applied", help="how it started (default: Applied)")
+    add.set_defaults(run=cmd_add)
+
+    stage = commands.add_parser("stage", help="record a new stage")
+    stage.add_argument("company")
+    stage.add_argument("stage", choices=ENTRIES + STEPS)
+    stage.set_defaults(run=cmd_stage)
+
+    outcome = commands.add_parser("outcome", help="record how it ended")
+    outcome.add_argument("company")
+    outcome.add_argument("outcome", choices=OUTCOMES)
+    outcome.add_argument("--via", help='how the answer came, e.g. "email"')
+    outcome.set_defaults(run=cmd_outcome)
+
+    for sub in (stage, outcome):
+        sub.add_argument("--role", help="part of the role, when a company has several applications")
+    for sub in (add, stage, outcome):
+        sub.add_argument("--date", help="YYYY-MM-DD (default: today)")
+
+    args = parser.parse_args()
+    if args.command != "check":
+        args.date_given = args.date is not None
+        args.date = args.date or date.today().isoformat()
+        try:
+            parse_date(args.date)
+        except ValueError as err:
+            parser.error(str(err))
+    args.run(args)
+
+
+if __name__ == "__main__":
+    main()

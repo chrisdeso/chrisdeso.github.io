@@ -22,15 +22,12 @@
   ].join('\n');
   document.head.appendChild(style);
 
-  var ghostDays = 30;
-  try { ghostDays = JSON.parse(document.getElementById('js-data').textContent).ghost_days || 30; } catch (e) {}
-
   function day(s) { return new Date(s + 'T12:00:00'); }
   function short(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
   function render(container, c) {
     var d3 = c.d3, css = c.css;
-    var today = day(c.generated);
+    var today = c.today, ghostDays = c.ghostDays;
     var col = {
       no: css('--js-no'), wait: css('--js-wait'), gone: css('--text-3'), accent: css('--accent'),
       text3: css('--text-3'), line: css('--line'), bg: css('--bg') || css('--surface')
@@ -42,7 +39,7 @@
 
     // Normalise dates: start = applied (or last contact when unknown); last contact never before start.
     var rows = c.list.map(function (a) {
-      var upd = day(a.updated || a.applied || c.generated);
+      var d = a.updated || a.applied, upd = d ? day(d) : today;
       var start = a.applied ? day(a.applied) : upd;
       if (upd < start) upd = start;
       var open = a.outcome === 'Pending';
@@ -86,7 +83,8 @@
       .attr('class', 'jv-tl-ax').attr('x', function (d) { return x(d) + 4; }).attr('y', 14)
       .text(function (d) { return mfmt(d); });
     if (pxPerWeek >= 30) {
-      axis.selectAll('text.w').data(d3.timeMonday.range(lo, hi).filter(function (d) { return d.getDate() > 6 && clear(d); })).join('text')
+      var farFromMonth = function (d) { return months.every(function (m) { return Math.abs(x(m) - x(d)) > 26; }); };
+      axis.selectAll('text.w').data(d3.timeMonday.range(lo, hi).filter(function (d) { return d.getDate() > 6 && clear(d) && farFromMonth(d); })).join('text')
         .attr('class', 'jv-tl-ax').attr('x', function (d) { return x(d) + 3; }).attr('y', top - 8)
         .attr('font-size', 10).style('opacity', .8).text(function (d) { return d.getDate(); });
     }
@@ -107,16 +105,9 @@
     // Silent tail: from last contact to today (open) or to the ghost cut-off.
     g.filter(function (r) { return r.silentTo > r.upd; }).each(function (r) {
       var sel = d3.select(this), color = bucketColor(r.a);
-      var x0 = x(r.upd), x1 = x(r.silentTo);
-      var cut = r.open ? x(new Date(+r.upd + ghostDays * DAY)) : x1;
-      sel.append('line').attr('x1', x0).attr('x2', Math.min(x1, cut)).attr('y1', mid).attr('y2', mid)
+      sel.append('line').attr('x1', x(r.upd)).attr('x2', x(r.silentTo)).attr('y1', mid).attr('y2', mid)
         .attr('stroke', r.open ? color : col.gone).attr('stroke-width', 2).attr('stroke-dasharray', '2 3')
         .attr('stroke-opacity', r.open ? .9 : .7);
-      // Past the ghost threshold an open application fades to grey.
-      if (r.open && x1 > cut) {
-        sel.append('line').attr('x1', cut).attr('x2', x1).attr('y1', mid).attr('y2', mid)
-          .attr('stroke', col.gone).attr('stroke-width', 2).attr('stroke-dasharray', '1 4').attr('stroke-linecap', 'round');
-      }
     });
 
     // Active span: applied → last contact.
@@ -146,9 +137,12 @@
         sel.append('path').attr('d', 'M' + (ex - s) + ',' + (mid - s) + 'L' + (ex + s) + ',' + (mid + s) + 'M' + (ex - s) + ',' + (mid + s) + 'L' + (ex + s) + ',' + (mid - s))
           .attr('stroke', color).attr('stroke-width', o === 'Rejected' ? 2 : 1.6).attr('stroke-linecap', 'round')
           .attr('stroke-opacity', o === 'Rejected' ? 1 : .75);
-      } else if (o === 'Ghosted' || o === 'Withdrawn' || o === 'Declined') {
+      } else if (o === 'Ghosted') {
         sel.append('circle').attr('cx', x(r.silentTo)).attr('cy', mid).attr('r', 3.5)
           .attr('fill', 'none').attr('stroke', col.gone).attr('stroke-width', 1.5);
+      } else if (o === 'Withdrawn' || o === 'Declined') {
+        sel.append('line').attr('x1', x(r.upd)).attr('x2', x(r.upd)).attr('y1', mid - 5).attr('y2', mid + 5)
+          .attr('stroke', col.gone).attr('stroke-width', 2.5);
       } else if (o === 'Accepted') {
         sel.append('circle').attr('cx', x(r.upd)).attr('cy', mid).attr('r', 5).attr('fill', col.accent);
       } else if (r.upd > r.start) {
@@ -160,7 +154,7 @@
     // Days of silence for open applications, just right of the today line.
     g.filter(function (r) { return r.open; }).append('text').attr('class', 'jv-tl-q')
       .attr('x', x(today) + 8).attr('y', mid).attr('dy', '0.35em')
-      .attr('fill', function (r) { return r.quiet >= ghostDays ? col.text3 : col.wait; })
+      .attr('fill', col.wait)
       .text(function (r) { return r.quiet + 'd'; });
 
     // Today line on top.
@@ -172,23 +166,25 @@
     // Glyph key (HTML, below the chart).
     var key = c.el('div', 'jv-tl-key');
     function item(draw, text) {
-      var s = d3.create('svg').attr('viewBox', '0 0 22 10');
+      var s = d3.create('svg').attr('viewBox', '0 0 22 10').attr('aria-hidden', 'true');
       draw(s);
       var span = c.el('span'); span.append(s.node(), text); key.append(span);
     }
-    item(function (s) { s.append('line').attr('x1', 3).attr('x2', 19).attr('y1', 5).attr('y2', 5).attr('stroke', col.text3).attr('stroke-width', 4).attr('stroke-linecap', 'round'); }, 'applied → last contact');
-    item(function (s) { s.append('line').attr('x1', 1).attr('x2', 21).attr('y1', 5).attr('y2', 5).attr('stroke', col.wait).attr('stroke-width', 2).attr('stroke-dasharray', '2 3'); }, 'silence since, in days');
+    item(function (s) { s.append('line').attr('x1', 3).attr('x2', 19).attr('y1', 5).attr('y2', 5).attr('stroke', col.text3).attr('stroke-width', 4).attr('stroke-linecap', 'round'); }, 'applied to last contact');
+    item(function (s) { s.append('line').attr('x1', 1).attr('x2', 21).attr('y1', 5).attr('y2', 5).attr('stroke', col.wait).attr('stroke-width', 2).attr('stroke-dasharray', '2 3'); }, 'days since last contact');
     item(function (s) { s.append('path').attr('d', 'M7,1L15,9M7,9L15,1').attr('stroke', col.no).attr('stroke-width', 2).attr('stroke-linecap', 'round'); }, 'rejected');
-    item(function (s) { s.append('circle').attr('cx', 11).attr('cy', 5).attr('r', 3.5).attr('fill', 'none').attr('stroke', col.gone).attr('stroke-width', 1.5); }, 'ghosted after ' + ghostDays + ' days');
-    item(function (s) { s.append('circle').attr('cx', 11).attr('cy', 5).attr('r', 3.5).attr('fill', 'none').attr('stroke', col.text3).attr('stroke-width', 1.5).attr('stroke-dasharray', '2 1.5'); }, 'date applied unknown');
+    item(function (s) { s.append('circle').attr('cx', 11).attr('cy', 5).attr('r', 3.5).attr('fill', 'none').attr('stroke', col.gone).attr('stroke-width', 1.5); }, 'no response for over ' + ghostDays + ' days');
+    if (c.list.some(function (a) { return a.outcome === 'Withdrawn' || a.outcome === 'Declined'; })) {
+      item(function (s) { s.append('line').attr('x1', 11).attr('x2', 11).attr('y1', 0).attr('y2', 10).attr('stroke', col.gone).attr('stroke-width', 2.5); }, 'withdrew');
+    }
+    item(function (s) { s.append('circle').attr('cx', 11).attr('cy', 5).attr('r', 3.5).attr('fill', 'none').attr('stroke', col.text3).attr('stroke-width', 1.5).attr('stroke-dasharray', '2 1.5'); }, 'start date not recorded');
     container.append(key);
   }
 
   JobViz.register({
     id: 'timeline', label: 'Timeline',
-    caption: 'One row per application by date: the bar runs from applying to the last reply, the dashed tail is silence since, and the line on the right is the last update.',
-    detail: false, legend: true,
-    aria: 'Timeline of job applications by date applied, last contact and outcome',
+    caption: 'One row per application, by date. The line on the right is today.',
+    aria: 'Job applications by date applied, last contact and outcome',
     render: render
   });
 })();
