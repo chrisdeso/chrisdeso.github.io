@@ -404,10 +404,10 @@
       "stages": [
         "Applied"
       ],
-      "outcome": "Pending",
-      "via": null,
+      "outcome": "Auto-rejected",
+      "via": "email",
       "applied": "2026-12-03",
-      "updated": "2026-12-03"
+      "updated": "2026-12-16"
     },
     {
       "company": "Eve Legal",
@@ -528,6 +528,90 @@
       "via": null,
       "applied": "2026-12-15",
       "updated": "2026-12-15"
+    },
+    {
+      "company": "Nike",
+      "role": "Software Engineer I",
+      "lane": "SWE",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-09",
+      "updated": "2026-12-09"
+    },
+    {
+      "company": "Roadrunner",
+      "role": "Technical Support Engineer",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Auto-rejected",
+      "via": "email",
+      "applied": "2026-12-15",
+      "updated": "2026-12-21"
+    },
+    {
+      "company": "GitHub",
+      "role": "Support Engineer III",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-16",
+      "updated": "2026-12-16"
+    },
+    {
+      "company": "Outset",
+      "role": "Technical Product Support Specialist",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-20",
+      "updated": "2026-12-20"
+    },
+    {
+      "company": "CircleCI",
+      "role": "Support Engineer",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-22",
+      "updated": "2026-12-22"
+    },
+    {
+      "company": "Render",
+      "role": "Senior Support Specialist",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    {
+      "company": "Render",
+      "role": "Senior Support Operations Specialist",
+      "lane": "Support",
+      "stages": [
+        "Applied"
+      ],
+      "outcome": "Pending",
+      "via": null,
+      "applied": "2026-12-25",
+      "updated": "2026-12-25"
     }
   ]
 }
