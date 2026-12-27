@@ -7,6 +7,8 @@ on:
   pull_request:
     paths:
       - "rtpscope/**"
+      - "job-search/**"
+      - "_data/job_search.json"
       - "assets/**"
       - "_posts/**"
       - "_layouts/**"

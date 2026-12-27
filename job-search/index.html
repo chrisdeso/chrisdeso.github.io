@@ -48,6 +48,10 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   .js-recent .what b { font-weight: 600; }
   .js-recent .what .co { font-family: var(--font-serif); font-size: var(--step-0); }
 
+  /* "Show all" buttons under the long lists. */
+  .js-more { margin: var(--space-xs) 0 0; }
+  .js-more[hidden], .js-list > li[hidden], .js-table tr[hidden] { display: none; }
+
   .js-chip { font-size: var(--step--1); font-weight: 600; white-space: nowrap; }
   .js-chip.waiting { color: var(--js-wait-text); }
   .js-chip.moving { color: var(--st-active); }
@@ -67,6 +71,8 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   .js-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   #js-caption { font-family: var(--font-sans); font-size: var(--step--1); margin: 0 0 var(--space-2xs); }
   .js-chart { margin: var(--space-s) 0 6px; overflow-x: auto; }
+  /* The flow chart needs more than the text column; let charts run wider where there is room. */
+  @media (min-width: 900px) { .js-chart { width: 800px; margin-inline: calc(50% - 400px); } }
   .js-chart svg { display: block; min-width: 560px; width: 100%; height: auto; }
   .js-chart text { font: 12px var(--font-sans); fill: var(--text); }
   /* Sankey labels sit on top of strands; a background-colored halo keeps them readable. */
@@ -131,15 +137,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
 
 <section class="js-summary" id="js-stats" aria-live="polite" aria-label="Summary"></section>
 
-<h2>Open <span class="dim" id="js-open-count"></span></h2>
-<ul class="js-list js-open" id="js-open"></ul>
-
-<h2>Recent activity</h2>
-<ul class="js-list js-recent" id="js-recent"></ul>
-
 <h2>Pipeline</h2>
-<h3>How far they got</h3>
-<div class="js-funnel" id="js-funnel"></div>
 <div class="filters" id="js-views" role="group" aria-label="Chart type"></div>
 <p class="dim" id="js-caption">Each strand is one application.</p>
 <div class="filters" id="js-detail" role="group" aria-label="Stage detail">
@@ -149,6 +147,16 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
 <p class="js-legend" id="js-legend"><span><i style="background:var(--st-shipped)"></i>Support engineering</span><span><i style="background:var(--st-coursework)"></i>Software engineering</span><span><i style="background:var(--js-data)"></i>Data &amp; analytics</span></p>
 <div class="js-chart" id="js-chart" role="img" aria-label="Sankey diagram of job applications by stage and outcome"></div>
 <div class="js-tip" id="js-tip" hidden></div>
+<h3>How far they got</h3>
+<div class="js-funnel" id="js-funnel"></div>
+
+<h2>Open <span class="dim" id="js-open-count"></span></h2>
+<ul class="js-list js-open" id="js-open"></ul>
+<div class="filters js-more" hidden><button type="button" aria-controls="js-open" aria-expanded="false"></button></div>
+
+<h2>Recent activity</h2>
+<ul class="js-list js-recent" id="js-recent"></ul>
+<div class="filters js-more" hidden><button type="button" aria-controls="js-recent" aria-expanded="false"></button></div>
 
 <details class="js-all">
 <summary><h2>Every application <span class="dim" id="js-count"></span></h2></summary>
@@ -156,6 +164,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
   <thead><tr><th>Company</th><th class="lane">Track</th><th>Furthest stage</th><th>Status</th></tr></thead>
   <tbody id="js-rows"></tbody>
 </table>
+<div class="filters js-more" hidden><button type="button" aria-controls="js-rows" aria-expanded="false"></button></div>
 </details>
 
 <p class="aside">Know someone at one of these companies, or hiring for something similar? I'd love to hear from you at chris [at] chrisdeso [dot] com. "Auto-rejected" means a templated rejection with no human contact. "Ghosted" means no word for {{ js.ghost_days }} days after the last contact.</p>
@@ -370,7 +379,7 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     return { a: a, when: when, what: what, cls: t.cls };
   }
   function renderRecent() {
-    var events = shown().map(lastEvent).filter(Boolean).sort(function (x, y) { return y.when - x.when; }).slice(0, 8);
+    var events = shown().map(lastEvent).filter(Boolean).sort(function (x, y) { return y.when - x.when; });
     var ul = document.getElementById('js-recent');
     ul.innerHTML = '';
     if (!events.length) { ul.append(el('li', 'empty', 'Nothing yet.')); return; }
@@ -528,7 +537,29 @@ description: Where my 2026+ job search stands, from application to outcome. Upda
     });
   }
 
-  function render() { renderStats(); renderOpen(); renderRecent(); renderChart(); renderRows(); document.getElementById('js-count').textContent = '(' + shown().length + ')'; }
+  // Long lists show their first LIMIT items until their button is pressed. Extra items stay in the
+  // DOM, hidden. The button holds the expanded state, so a list stays open when the filter changes.
+  var LIMIT = 5, LIMITED = ['js-open', 'js-recent', 'js-rows'];
+  function moreButton(id) { return document.querySelector('.js-more [aria-controls="' + id + '"]'); }
+  function limitList(id) {
+    var items = document.getElementById(id).children, btn = moreButton(id);
+    var expanded = btn.getAttribute('aria-expanded') === 'true';
+    Array.prototype.forEach.call(items, function (item, i) { item.hidden = !expanded && i >= LIMIT; });
+    btn.textContent = expanded ? 'Show fewer' : 'Show all ' + items.length;
+    btn.parentNode.hidden = items.length <= LIMIT;
+  }
+  LIMITED.forEach(function (id) {
+    var btn = moreButton(id);
+    btn.addEventListener('click', function () {
+      var expand = btn.getAttribute('aria-expanded') !== 'true', top = btn.getBoundingClientRect().top;
+      btn.setAttribute('aria-expanded', expand);
+      limitList(id);
+      // Collapsing pulls the button up the page; scroll with it so it stays under the pointer.
+      if (!expand) window.scrollBy(0, btn.getBoundingClientRect().top - top);
+    });
+  });
+
+  function render() { renderStats(); renderOpen(); renderRecent(); renderChart(); renderRows(); LIMITED.forEach(limitList); document.getElementById('js-count').textContent = '(' + shown().length + ')'; }
 
   function toggle(groupId, attr, set) {
     document.getElementById(groupId).addEventListener('click', function (e) {
