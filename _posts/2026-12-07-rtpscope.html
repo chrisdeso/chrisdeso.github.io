@@ -1,7 +1,7 @@
 ---
 layout: talk
 title: "rtpscope: a WebRTC call that explains its own quality drops"
-description: "Our video call lowers its own picture quality when the network gets worse. With the link capped at 500 kbit/s it kept 27.3 frames per second, against 14.6 for a call held at 720p. The cost is a blurrier picture."
+description: "I wrote the adaptation controller for a WebRTC call that held 27.3 fps under a 500 kbit/s cap, versus 14.6 fps at fixed 720p."
 kind: talk
 project: rtpscope
 tags: [webrtc, networking, coursework]
@@ -199,7 +199,7 @@ js: [/assets/js/rtpscope-talk.js]
 </section>
 
 <section class="slide" data-who="Chris">
-<h2>What the ladder did when we capped the link at 500 kbit/s</h2>
+<h2>The ladder under a 500 kbit/s cap</h2>
 <div class="body">
   <div class="replay" data-noadvance data-play>
     <div class="replay-grid">

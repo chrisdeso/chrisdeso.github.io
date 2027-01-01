@@ -18,7 +18,7 @@
   <a class="skip" href="#main">Skip to content</a>
   {% include site-header.html %}
 
-  <main id="main" class="wrap{% if page.slides %} wrap-wide{% endif %}">
+  <main id="main" class="wrap{% if page.url == '/' %} home-page{% endif %}{% if page.slides %} wrap-wide{% endif %}">
     {{ content }}
   </main>
 

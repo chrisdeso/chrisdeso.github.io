@@ -4,10 +4,10 @@ layout: default
 {%- assign now = site.data.now -%}
 <section class="hero">
   <h1>Hi, I'm Chris</h1>
-  <p class="lede">I enjoy the web and learning how things work.</p>
+  <p class="lede">I build software and write up how it works.</p>
 </section>
 
-<section class="block home-block" aria-labelledby="writing-h">
+<section class="block home-block home-writing" aria-labelledby="writing-h">
   <header class="block-head"><h2 id="writing-h"><a class="head-link" href="{{ '/blog/' | relative_url }}">Writing{% include icon.html %}</a></h2><p class="section-note">Writeups of things I built, and shorter notes.</p></header>
   {% if site.posts.size > 0 %}
   <ul class="rows">
@@ -19,23 +19,25 @@ layout: default
   <a class="more" href="{{ '/blog/' | relative_url }}">All writing {% include icon.html %}</a>
 </section>
 
-<section class="block home-block" aria-labelledby="now-h">
-  <header class="block-head"><h2 id="now-h"><a class="head-link" href="{{ '/now/' | relative_url }}">Now{% include icon.html %}</a></h2><p class="section-note">What has my attention this month.</p></header>
-  {%- comment -%} One sentence per /now section, item names only: the projects already have rows above. {%- endcomment %}
-  <p class="now-line">
-    {%- for section in now.sections %}
-    {%- if section.label == 'looking for' %}{% continue %}{% endif %}
-    {%- assign names = '' | split: '' %}
-    {%- for item in section.items %}{% assign n = item.text | split: ', ' | first %}{% assign names = names | push: n %}{% endfor %}
-    {%- if names.size > 1 %}{% assign last = names | last %}{% assign head = names | pop | join: ', ' %}{% assign list = head | append: ' and ' | append: last %}{% else %}{% assign list = names | first %}{% endif %}
-    {{ section.label | capitalize }} {{ list }}.
-    {%- endfor %}
-  </p>
+<section class="block home-block home-now" aria-labelledby="now-h">
+  <header class="block-head"><h2 id="now-h"><a class="head-link" href="{{ '/now/' | relative_url }}">Now{% include icon.html %}</a></h2></header>
+  <div class="now-summary">
+    {% for section in now.sections %}
+    <section class="now-section">
+      <h3>{{ section.label | capitalize }}</h3>
+      <ul class="now-items">
+        {% for item in section.items %}
+        <li{% if item.quiet %} class="now-quiet"{% endif %}>{% if item.url %}<a href="{{ item.url | relative_url }}">{{ item.text }}</a>{% else %}{{ item.text }}{% endif %}{% for link in item.links %}{% if forloop.first %} {% elsif forloop.last %} or {% else %}, {% endif %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}{% if item.links %}.{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
   <p class="meta-line">Updated <time datetime="{{ now.updated | date_to_xmlschema }}">{{ now.updated | date: '%b %-d, %Y' }}</time></p>
   <a class="more" href="{{ '/now/' | relative_url }}">More on the now page {% include icon.html %}</a>
 </section>
 
-<section class="block home-block" aria-labelledby="elsewhere-h">
+<section class="block home-block home-elsewhere" aria-labelledby="elsewhere-h">
   <header class="block-head"><h2 id="elsewhere-h">Elsewhere</h2><p class="section-note">Writing published on other sites.</p></header>
   <ul class="rows">
     <li>
@@ -45,11 +47,11 @@ layout: default
   </ul>
 </section>
 
-<section class="block home-block block-panel" aria-labelledby="work-h">
+<section class="block home-block block-panel home-work" aria-labelledby="work-h">
   <header class="block-head"><h2 id="work-h"><a class="head-link" href="{{ '/projects/' | relative_url }}">Stuff I'm working on{% include icon.html %}</a></h2><p class="section-note">Projects and coursework, with links to the code.</p></header>
   {%- assign featured = site.projects | where: 'featured', true | sort: 'order' %}
   <ul class="rows">
     {% for p in featured %}{% include project-row.html project=p %}{% endfor %}
   </ul>
-  <a class="more" href="{{ '/projects/' | relative_url }}">All work, with the engineering detail {% include icon.html %}</a>
+  <a class="more" href="{{ '/projects/' | relative_url }}">All projects {% include icon.html %}</a>
 </section>
